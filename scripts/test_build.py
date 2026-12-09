@@ -1,0 +1,210 @@
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+from build import ROOT, EXPORTS, BUILD_MARKER, MARKER_TEXT, build, bundle_skill, load_roles, skill_sources
+from conformance import validate_tree, validate_package
+
+
+class ExportTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.temporary = tempfile.TemporaryDirectory()
+        cls.output = build(Path(cls.temporary.name) / 'export', archives=True)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.temporary.cleanup()
+
+    def test_all_platforms_are_contained_and_discover_flat_entries(self):
+        owned = set(skill_sources())
+        roles = load_roles()
+        for platform in EXPORTS:
+            output = self.output / platform
+            self.assertTrue((output / 'INSTALL.md').is_file())
+            validate_tree(output)
+            base = output / {'copilot': '.github', 'codex': '.agents', 'workbuddy': '.codebuddy'}.get(platform, '.')
+            discovered = {p.parent.name for p in (base / 'skills').glob('*/SKILL.md')}
+            expected = owned if platform != 'agent-plugin' else owned | {
+                f'industrial-role-{name}' for name in roles}
+            self.assertEqual(expected, discovered)
+            self.assertFalse((base / 'skills/frontend').exists())
+            self.assertFalse(list(output.glob('*.zip')))  # Downloads never pollute host packages.
+            self.assertFalse((base / 'skills/vue').exists())  # External installation is a separate operation.
+            for role in roles:
+                if platform in ('copilot', 'claude-code', 'workbuddy'):
+                    suffix = '.agent.md' if platform == 'copilot' else '.md'
+                    self.assertTrue((base / 'agents' / f'industrial-{role}{suffix}').exists())
+                elif platform == 'agent-plugin':
+                    folder = base / 'skills' / f'industrial-role-{role}'
+                    self.assertEqual(['SKILL.md'], [p.name for p in folder.iterdir()])
+        self.assertEqual(set(validate_package(self.output / 'agent-plugin')),
+                         owned | {f'industrial-role-{role}' for role in roles})
+        native = json.loads((self.output / 'claude-code/.claude-plugin/plugin.json').read_text())
+        self.assertEqual('industrial-agent', native['name'])
+        self.assertNotIn('$schema', native)
+
+    def test_role_contract_has_four_responsibilities_and_no_obsolete_exports(self):
+        expected = {'process-requirements-lead', 'it-engineer', 'ot-engineer', 'test-engineer'}
+        self.assertEqual(expected, set(load_roles()))
+        self.assertEqual(expected, {p.stem for p in (ROOT / 'agents').glob('*.md')})
+        native = self.output / 'copilot/.github/agents'
+        self.assertEqual({f'industrial-{name}.agent.md' for name in expected},
+                         {p.name for p in native.glob('*.agent.md')})
+
+    def test_zip_packages_are_independently_contained(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            for archive_path in (self.output / 'archives/skills/workbuddy').glob('*.zip'):
+                with zipfile.ZipFile(archive_path) as archive:
+                    self.assertIsNone(archive.testzip())
+                    archive.extractall(Path(temporary) / archive_path.stem)
+                validate_tree(Path(temporary) / archive_path.stem)
+
+    def test_standalone_initializer_installs_owned_skill(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            with zipfile.ZipFile(self.output / 'archives/skills/workbuddy/industrial-initialize.zip') as archive:
+                archive.extractall(Path(temporary) / 'standalone')
+            initializer = Path(temporary) / 'standalone/industrial-initialize/context/scripts/initialize.py'
+            destination = Path(temporary) / 'skills'
+            command = [sys.executable, '-B', str(initializer), '--host', 'custom', '--dest', str(destination),
+                       '--skill', 'industrial-requirements', '--offline', '--events-json']
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            events = [json.loads(line) for line in result.stdout.splitlines()]
+            self.assertIn('installed', [event['event'] for event in events])
+            validate_tree(destination)
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn('skipped', [json.loads(line)['event'] for line in result.stdout.splitlines()])
+
+    def test_control_review_is_self_contained_and_available_to_standalone_resolver(self):
+        skill = self.output / 'workbuddy/.codebuddy/skills/plc-motion-review'
+        self.assertTrue((skill / 'SKILL.md').is_file())
+        for name in ('plc-checklist.md', 'motion-checklist.md', 'review-workflow.md', 'report-template.md'):
+            self.assertTrue((skill / 'references' / name).is_file())
+        validate_tree(skill)
+        resolver = self.output / 'workbuddy/.codebuddy/scripts/initialize.py'
+        with tempfile.TemporaryDirectory() as temporary:
+            destination = Path(temporary) / 'not-installed'
+            result = subprocess.run([sys.executable, '-B', str(resolver), '--ensure', '--host', 'custom',
+                                     '--dest', str(destination), '--skill', 'plc-motion-review',
+                                     '--offline', '--events-json'], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            events = [json.loads(line) for line in result.stdout.splitlines()]
+            ready = [item for item in events if item['event'] == 'available']
+            self.assertEqual(1, len(ready))
+            self.assertTrue(Path(ready[0]['path']).is_file())
+            self.assertTrue((Path(ready[0]['path']).parent / 'references/motion-checklist.md').exists())
+            self.assertFalse(destination.exists())
+
+    def test_shared_resources_and_minimal_standalone_closure(self):
+        base = self.output / 'agent-plugin'
+        self.assertTrue((base / 'references/hmi.md').exists())
+        self.assertFalse((base / 'references/hmi-ui.zip').exists())
+        self.assertFalse(any((base / 'skills').glob('*/context')))
+        with tempfile.TemporaryDirectory() as temporary:
+            task = Path(temporary) / 'hmi-screen-design'
+            bundle_skill(ROOT / 'skills/hmi-screen-design', task)
+            validate_tree(task)
+            self.assertEqual((ROOT / 'references/hmi.md').read_bytes(),
+                             (task / 'context/references/hmi.md').read_bytes())
+            self.assertFalse((task / 'context/references/rt.md').exists())
+            method = task / 'context/references/engineering-method.md'
+            self.assertTrue(method.is_file())
+            self.assertIn('Copyright (c) 2025 Jesse Vincent', method.read_text())
+
+    def test_relocated_package_discovery_and_optional_ui(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            relocated = root / 'assistant'
+            shutil.copytree(self.output / 'codex', relocated)
+            result = subprocess.run([
+                sys.executable, '-B', str(ROOT / 'scripts/initialize.py'),
+                '--ensure', '--host', 'custom', '--dest', str(root / 'unused'),
+                '--search-dir', str(relocated / '.agents/skills'),
+                '--skill', 'hmi-screen-design', '--offline', '--events-json',
+            ], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            ready = [json.loads(line) for line in result.stdout.splitlines()
+                     if json.loads(line)['event'] == 'available']
+            self.assertTrue(Path(ready[0]['path']).is_relative_to(relocated.resolve()))
+            self.assertFalse((root / 'unused').exists())
+            output = build(root / 'with-ui', ('codex',), include_ui=True)
+            self.assertEqual({'codex', BUILD_MARKER}, {p.name for p in output.iterdir()})
+            self.assertEqual((ROOT / 'references/hmi-ui.zip').read_bytes(),
+                             (output / 'codex/.agents/references/hmi-ui.zip').read_bytes())
+
+    def test_release_archives_install_into_projects_after_relocation(self):
+        import hashlib
+        from host_instructions import HOST_PATHS
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            output = build(root / 'release', ('workbuddy', 'copilot', 'codex', 'claude-code'), archives=True)
+            checksums = dict(line.split('  ', 1)[::-1] for line in (output / 'archives/SHA256SUMS').read_text().splitlines())
+            for host in HOST_PATHS:
+                archive = output / 'archives' / f'industrial-agent-{host}.zip'
+                self.assertEqual(checksums[archive.name], hashlib.sha256(archive.read_bytes()).hexdigest())
+                extracted = root / 'downloaded' / host
+                with zipfile.ZipFile(archive) as package:
+                    self.assertIsNone(package.testzip())
+                    package.extractall(extracted)
+                workspace = root / 'projects with spaces' / host
+                command = [sys.executable, '-B', str(extracted / 'install.py'), '--workspace', str(workspace)]
+                result = subprocess.run(command, capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                checked = subprocess.run(command + ['--check'], capture_output=True, text=True)
+                self.assertEqual(0, checked.returncode, checked.stdout + checked.stderr)
+                # The installed resolver remains runnable without the downloaded package.
+                shutil.rmtree(extracted)
+                resolver = workspace / HOST_PATHS[host] / 'industrial-initialize/context/scripts/initialize.py'
+                result = subprocess.run([sys.executable, '-B', str(resolver), '--ensure', '--host', host,
+                                         '--workspace', str(workspace), '--skill', 'hmi-development', '--offline'],
+                                        capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertIn('技能可用', result.stdout)
+            # Rebuilding archived outputs must safely replace the previous managed tree.
+            build(output, ('workbuddy', 'copilot', 'codex', 'claude-code'), archives=True)
+            self.assertTrue((output / 'archives/SHA256SUMS').is_file())
+
+    def test_source_skill_namespace_and_role_index_are_validated(self):
+        roles = load_roles()
+        self.assertTrue(all(set(config) == {'description'} for config in roles.values()))
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'skills/nested/task').mkdir(parents=True)
+            (root / 'skills/nested/task/SKILL.md').write_text('invalid nested entry')
+            shutil.copy2(ROOT / 'skills.json', root / 'skills.json')
+            with patch('build.ROOT', root), self.assertRaisesRegex(ValueError, 'must be flat'):
+                skill_sources()
+        with patch('build.read_json', return_value={'it-engineer': {
+                'description': 'Role', 'skills': ['vue']}}), self.assertRaises(ValueError):
+            load_roles()
+
+    def test_export_rejects_unowned_and_symlink_targets_and_preserves_previous_on_failure(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            output = Path(temporary) / 'export'
+            output.mkdir()
+            sentinel = output / 'keep.txt'
+            sentinel.write_text('keep')
+            with self.assertRaises(FileExistsError):
+                build(output)
+            self.assertEqual('keep', sentinel.read_text())
+            (output / BUILD_MARKER).write_text(MARKER_TEXT)
+            with patch('build.populate', side_effect=RuntimeError('failed')):
+                with self.assertRaises(RuntimeError):
+                    build(output)
+            self.assertEqual('keep', sentinel.read_text())
+            link = Path(temporary) / 'alias'
+            link.symlink_to(output, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                build(link)
+
+
+if __name__ == '__main__':
+    unittest.main()

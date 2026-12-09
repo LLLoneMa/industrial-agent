@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "industrial-agent",
+  "version": "0.8.0",
+  "description": "Industrial AI assistant for IT/OT teams: process-driven Vue 3 / React HMI design and implementation, C/ST real-time control, reuse and targeted extension of non-real-time modules, and integrated verification.",
+  "keywords": [
+    "industrial",
+    "ai-assistant",
+    "automation",
+    "hmi",
+    "realtime",
+    "development",
+    "verification",
+    "vue3",
+    "react",
+    "plc",
+    "motion-control",
+    "code-review"
+  ],
+  "repository": "https://github.com/LLLoneMa/industrial-agent",
+  "homepage": "https://github.com/LLLoneMa/industrial-agent"
+}

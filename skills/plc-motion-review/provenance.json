@@ -1,0 +1,17 @@
+{
+  "kind": "user-supplied-guidance-adaptation",
+  "source_document": "plc-motion-review-skill.md",
+  "source_version": "1.0",
+  "source_sha256": "aeef6e6664a9ba823a212ab1f746707d6ab512e49b9ef6a07b3094834115c0b3",
+  "adapted_on": "2026-12-09",
+  "changes": [
+    "Adapted to the process and requirements lead, IT, OT and test responsibilities without a new role.",
+    "Retained 30 PLC checks and six motion-control categories with conditional applicability and evidence requirements.",
+    "Separated code review, simulation, hardware/field verification and human release.",
+    "Download restriction is a report disposition, not an implemented PLC or tool lock.",
+    "Qualified STO, braking, limits and referencing requirements against actual design and manufacturer guidance.",
+    "Removed fixed review duration and claims of implemented automatic parsers or waveform tools.",
+    "No original attachment copy or personal filesystem path included."
+  ],
+  "license_note": "User-provided material adapted for the requested project; no additional publication license inferred."
+}

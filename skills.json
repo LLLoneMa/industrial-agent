@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "vue",
+      "repository": "antfu/skills",
+      "revision": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "path": "skills/vue",
+      "skill_sha256": "be148f51894085055710f424f7c8a6d5e6dade7045afcfa633b84629f19cc84f",
+      "files": {
+        "LICENSE.md": "LICENSE.md"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "dff46753807679516e7f17943cc1af6ca0139dcff1fde659e54b6a82dd4404a6"
+    },
+    {
+      "name": "pinia",
+      "repository": "antfu/skills",
+      "revision": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "path": "skills/pinia",
+      "skill_sha256": "4efb2e7d17717bd796082a52431b182708b68ce0c7ca6ca067eb5d63a7728ba8",
+      "files": {
+        "LICENSE.md": "LICENSE.md"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "dff46753807679516e7f17943cc1af6ca0139dcff1fde659e54b6a82dd4404a6"
+    },
+    {
+      "name": "vite",
+      "repository": "antfu/skills",
+      "revision": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "path": "skills/vite",
+      "skill_sha256": "311367ff6b95605d668bd6eb6a2914356d048fd66bd02699e5fedb4332e2a191",
+      "files": {
+        "LICENSE.md": "LICENSE.md"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "dff46753807679516e7f17943cc1af6ca0139dcff1fde659e54b6a82dd4404a6"
+    },
+    {
+      "name": "vitest",
+      "repository": "antfu/skills",
+      "revision": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "path": "skills/vitest",
+      "skill_sha256": "01c2da913702dcc3f944b93fe92cdc67d594c9126a6c919653d3fb353a5b8e48",
+      "files": {
+        "LICENSE.md": "LICENSE.md"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "dff46753807679516e7f17943cc1af6ca0139dcff1fde659e54b6a82dd4404a6"
+    },
+    {
+      "name": "unocss",
+      "repository": "antfu/skills",
+      "revision": "0ecc25a6dcc805074133f7315fb6965450c70990",
+      "path": "skills/unocss",
+      "skill_sha256": "ccf4a1e26e1c8df7fbfe899725beb361abaf7bd01d1fb9ebefc64b9224b030c7",
+      "files": {
+        "LICENSE.md": "LICENSE.md"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "dff46753807679516e7f17943cc1af6ca0139dcff1fde659e54b6a82dd4404a6"
+    },
+    {
+      "name": "frontend-design",
+      "repository": "anthropics/skills",
+      "revision": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
+      "path": "skills/frontend-design",
+      "skill_sha256": "d91970639e9f5c37682ac7ab60094d35f1c7c1f38d731bd56396563aee10c1d3",
+      "files": {
+        "LICENSE.txt": "skills/frontend-design/LICENSE.txt"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "28cc73b0b22d9129002f027bc2420d2a0faef0313e8806d4624adb80f0c2ea08"
+    },
+    {
+      "name": "design-taste-frontend",
+      "repository": "leonxlnx/taste-skill",
+      "revision": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "path": "skills/taste-skill",
+      "skill_sha256": "0c7a5852a5217be79cab422c6d58329b776f0c25bd6da8a7a01707ce75be6206",
+      "files": {
+        "LICENSE": "LICENSE"
+      },
+      "native_frontmatter_fields": [
+        "hooks"
+      ],
+      "resource_templates": [
+        "scripts/fx-gallery.template.html",
+        "assets/starter.html",
+        "assets/ui/pipeline-board/fragment.html",
+        "assets/ui/integrations/fragment.html",
+        "assets/ui/diff-review/fragment.html",
+        "assets/ui/files/fragment.html",
+        "assets/ui/apps/fragment.html",
+        "assets/components/fx-photo/component.html"
+      ],
+      "archive_sha256": "19e245a1501003091bdecc4647f05c51bef1e35e87b3966d858c848bd5342155"
+    },
+    {
+      "name": "emil-design-eng",
+      "repository": "emilkowalski/skills",
+      "revision": "cdc447ac47ade70daa931b5134a56f9ba0b26e95",
+      "path": "skills/emil-design-eng",
+      "skill_sha256": "cdbfe467e6c9a4940c3a19e795cecf1ba659378d7412e06c245c6ae49da47da6",
+      "files": {
+        "LICENSE": "LICENSE"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "6221ee904a295132f75174ea680843d84f711630b9e543847f9df3a8c77752db"
+    },
+    {
+      "name": "ui-ux-pro-max",
+      "repository": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "revision": "8dcc92c1970fa40d204dcdcce42bda9862371501",
+      "path": ".claude/skills/ui-ux-pro-max",
+      "skill_sha256": "39a82568d06b2555ad248afa7dfd035ed991c5d8bd23ae53460bf955da3af967",
+      "files": {
+        "LICENSE": "LICENSE"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "3290332295ff6734311751f1432c63df83f0c4c21bb438987776dd1eed1f7740"
+    },
+    {
+      "name": "systematic-debugging",
+      "repository": "obra/superpowers",
+      "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "path": "skills/systematic-debugging",
+      "skill_sha256": "51c6435d98c83c42c96ba7c35725a0b2c376cd487fb1a4e6bd0ddbe7e33ef202",
+      "files": {
+        "LICENSE": "LICENSE"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "211294b8df6ce0362068fd9e783fb9e8418721124fd7855ffe4067c9e802cb9b"
+    },
+    {
+      "name": "verification-before-completion",
+      "repository": "obra/superpowers",
+      "revision": "22f0b463e7a5e579904dd6211a520321035526f7",
+      "path": "skills/verification-before-completion",
+      "skill_sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "files": {
+        "LICENSE": "LICENSE"
+      },
+      "native_frontmatter_fields": [],
+      "resource_templates": [],
+      "archive_sha256": "211294b8df6ce0362068fd9e783fb9e8418721124fd7855ffe4067c9e802cb9b"
+    }
+  ]
+}

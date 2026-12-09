@@ -1,0 +1,278 @@
+"""Install owned and pinned external skills with visible, per-skill progress."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import zipfile
+from conformance import validate_tree, validate_skill
+from skill_registry import load_registry, download_archive, materialize, tree_digest
+
+ROOT = Path(__file__).resolve().parents[1]
+# Receipt ownership IDs remain stable across the public industrial-agent rename.
+RECEIPT = '.industrial-skill.json'
+from host_instructions import HOST_PATHS
+
+
+def emit(event, **values):
+    record = {'event': event, **values}
+    if JSON_EVENTS:
+        print(json.dumps(record, ensure_ascii=False), flush=True)
+    else:
+        labels = {'check': '检查技能', 'available': '技能可用', 'missing': '缺少技能', 'bootstrap': '助手入口已接入', 'agents': '原生角色文件已准备', 'verified': '宿主文件检查通过', 'plan': '安装计划', 'planned': '计划安装', 'start': '正在安装', 'installed': '安装成功', 'skipped': '已安装，跳过',
+                  'failed': '安装失败', 'summary': '初始化结果', 'ready': '后续步骤'}
+        print(f'[{labels[event]}] ' + ' '.join(f'{key}={value}' for key, value in values.items()), flush=True)
+
+
+JSON_EVENTS = False
+
+
+def owned_identity(source, context_digest):
+    return {'kind': 'owned', 'source_sha256': tree_digest(source), 'context_sha256': context_digest}
+
+
+def external_identity(item):
+    return {'kind': 'github', 'repository': item['repository'], 'revision': item['revision'],
+            'skill_sha256': item['skill_sha256'], 'definition_sha256': hashlib.sha256(
+                json.dumps(item, sort_keys=True).encode()).hexdigest()}
+
+
+def install_one(name, identity, destination, prepare, update=False):
+    target = destination / name
+    existing = target.exists() or target.is_symlink()
+    if existing:
+        if target.is_symlink() or not target.is_dir() or not (target / RECEIPT).is_file():
+            raise ValueError('同名目录不由本安装器管理，保留原文件；请选择另一目标或手动合并')
+        receipt = json.loads((target / RECEIPT).read_text())
+        if receipt.get('installer') != 'industrial-ai-assistant' or receipt.get('tree_sha256') != tree_digest(target):
+            raise ValueError('已安装目录存在本地修改或无效记录，保留原文件')
+        if receipt.get('source') == identity:
+            return 'skipped'
+        if not update:
+            raise ValueError('来源版本已变化；使用 --update 更新未被本地修改的受管技能')
+    with tempfile.TemporaryDirectory(prefix='.industrial-install-', dir=destination) as temporary:
+        stage = Path(temporary) / name
+        prepare(stage)
+        validate_tree(stage)
+        receipt = {'installer': 'industrial-ai-assistant', 'source': identity, 'tree_sha256': tree_digest(stage)}
+        (stage / RECEIPT).write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + '\n')
+        backup = Path(temporary) / 'previous'
+        if existing:
+            target.rename(backup)
+        try:
+            stage.rename(target)
+        except OSError:
+            if backup.exists():
+                backup.rename(target)
+            raise
+    return 'installed'
+
+
+def initialize(destination, selected=None, plan=False, offline=False, update=False, cache=None, on_demand=False):
+    from build import skill_sources, bundle_skill
+    core = skill_sources()
+    external = {item['name']: item for item in load_registry(ROOT / 'skills.json')}
+    names = list(core) + list(external) if selected is None else list(dict.fromkeys(selected))
+    unknown = set(names) - core.keys() - external.keys()
+    if unknown:
+        raise ValueError('unknown skills: ' + ', '.join(sorted(unknown)))
+    destination = Path(destination).absolute()
+    if destination.is_symlink():
+        raise ValueError('技能目标目录不能是符号链接')
+    destination = destination.resolve()
+    if destination == ROOT / 'skills' or destination.is_relative_to(ROOT / 'skills'):
+        raise ValueError('不能将已安装技能写入本仓库的 skills 源码目录')
+    emit('plan', count=len(names), destination=str(destination), mode='plan' if plan else 'install')
+    if not plan:
+        destination.mkdir(parents=True, exist_ok=True)
+    # Keep mutable cache outside installed skill trees so receipts remain stable.
+    cache = Path(cache) if cache else destination.parent / '.industrial-agent-cache' / 'downloads'
+    context = hashlib.sha256()
+    for folder in ('references', 'agents', 'scripts', 'skills'):
+        context.update(tree_digest(ROOT / folder).encode())
+    for name in ('roles.json', 'skills.json', 'plugin.json', 'requirements-dev.txt'):
+        context.update((ROOT / name).read_bytes())
+    results = []
+    for index, name in enumerate(names, 1):
+        identity = owned_identity(core[name], context.hexdigest()) if name in core else external_identity(external[name])
+        emit('planned' if plan else 'start', progress=f'{index}/{len(names)}', skill=name, source=identity['kind'])
+        if plan:
+            results.append({'skill': name, 'status': 'planned'})
+            continue
+        try:
+            def prepare(stage):
+                if name in core:
+                    bundle_skill(core[name], stage)
+                else:
+                    item = external[name]
+                    archive = cache / (item['repository'].replace('/', '--') + '-' + item['revision'] + '.zip')
+                    if offline and not archive.is_file():
+                        raise ValueError('离线缓存不存在；未访问网络')
+                    archive = download_archive(item, cache)
+                    materialize(item, archive, stage)
+            status = install_one(name, identity, destination, prepare, update)
+            results.append({'skill': name, 'status': status})
+            emit(status, skill=name)
+        except (ValueError, OSError, RuntimeError, zipfile.BadZipFile) as error:
+            results.append({'skill': name, 'status': 'failed', 'reason': str(error)})
+            emit('failed', skill=name, reason=str(error))
+    failed = sum(item['status'] == 'failed' for item in results)
+    emit('summary', installed=sum(item['status'] == 'installed' for item in results),
+         skipped=sum(item['status'] == 'skipped' for item in results), failed=failed,
+         planned=sum(item['status'] == 'planned' for item in results))
+    emit('ready', message='安装计划未写入文件' if plan else
+         ('技能文件已准备好，可读取后继续原任务；宿主原生发现另行验证' if on_demand else
+          '文件已安装；按宿主支持确认原生发现。可读取 SKILL.md 使用指导，不自动注册钩子或运行第三方脚本。'))
+    return results
+
+
+
+def discovery_roots(destination, host=None, workspace=None, search_dirs=()):
+    """Host-provided roots first; never treat a missing discovery-list item as absence."""
+    roots = list(search_dirs) + [destination]
+    if workspace and host in HOST_PATHS:
+        current = Path(workspace).resolve()
+        while True:
+            roots.append(current / HOST_PATHS[host])
+            if (current / '.git').exists() or current == current.parent:
+                break
+            current = current.parent
+        home = Path.home()
+        roots.extend({'codex': [home / '.agents/skills', home / '.codex/skills'],
+                      'claude-code': [home / '.claude/skills'],
+                      'copilot': [home / '.copilot/skills', home / '.agents/skills'],
+                      'workbuddy': [home / '.codebuddy/skills', home / '.workbuddy/skills']}[host])
+    # Owned source skills are readable guidance; they need not be installed again.
+    roots.append(ROOT / 'skills')
+    return list(dict.fromkeys(Path(root).absolute() for root in roots))
+
+
+def ensure_skills(destination, selected, host=None, workspace=None, search_dirs=(),
+                  offline=False, cache=None):
+    from build import skill_sources
+    if not selected:
+        raise ValueError('--ensure requires at least one --skill')
+    known = set(skill_sources()) | {item['name'] for item in load_registry(ROOT / 'skills.json')}
+    names = list(dict.fromkeys(selected))
+    if set(names) - known:
+        raise ValueError('unknown skills: ' + ', '.join(sorted(set(names) - known)))
+    roots = discovery_roots(destination, host, workspace, search_dirs)
+    results = []
+    for name in names:
+        emit('check', skill=name)
+        candidate = next((root / name for root in roots
+                          if (root / name).exists() or (root / name).is_symlink()), None)
+        if candidate is not None:
+            try:
+                validate_skill(candidate / 'SKILL.md')
+                source_root = ROOT.resolve()
+                if candidate.parent.resolve() == (ROOT / 'skills').resolve():
+                    validate_tree(source_root, exclude=('.git', '.venv', '.cache', 'dist', 'output',
+                                  '__pycache__', '.industrial-agent', '.industrial-agent-cache'))
+                elif (candidate.parent.name == 'skills'
+                      and (candidate.parent.parent / 'plugin.json').is_file()
+                      and (candidate.parent.parent / 'references').is_dir()):
+                    # Complete assistant packages share resources beside skills.
+                    from conformance import load_manifest
+                    load_manifest(candidate.parent.parent / 'plugin.json')
+                    validate_tree(candidate.parent.parent)
+                else:
+                    validate_tree(candidate)
+                result = {'skill': name, 'status': 'available',
+                          'path': str((candidate / 'SKILL.md').resolve()),
+                          'discovery': 'file-readable; native host discovery not verified'}
+                results.append(result)
+                emit('available', **result)
+            except (ValueError, OSError) as error:
+                reason = f'已有技能不完整或不兼容，保留原目录：{error}'
+                results.append({'skill': name, 'status': 'failed', 'reason': reason})
+                emit('failed', skill=name, reason=reason)
+            continue
+        emit('missing', skill=name, message=f'当前任务需要 {name}，正在补齐；完成后继续原任务')
+        installed = initialize(destination, [name], offline=offline, cache=cache, on_demand=True)
+        result = installed[0]
+        if result['status'] in ('installed', 'skipped'):
+            result = dict(result, path=str((Path(destination) / name / 'SKILL.md').resolve()),
+                          discovery='file-readable; native host discovery not verified')
+            emit('available', **result)
+        results.append(result)
+    emit('summary', available=sum(item['status'] == 'available' for item in results),
+         installed=sum(item['status'] == 'installed' for item in results),
+         failed=sum(item['status'] == 'failed' for item in results))
+    emit('ready', message='读取结果中的 SKILL.md 与必要资源后继续原任务；宿主原生发现与附加能力另行验证')
+    return results
+
+
+def main():
+    if sys.version_info < (3, 11):
+        print('Python 3.11+ is required; run this installer with python3.11 or newer.', file=sys.stderr)
+        return 1
+    global JSON_EVENTS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--host', choices=(*HOST_PATHS, 'custom'), required=True)
+    parser.add_argument('--workspace', type=Path)
+    parser.add_argument('--dest', type=Path, help='Required for a custom host; explicit override for other hosts')
+    parser.add_argument('--skill', action='append', help='Check or install named skills; repeatable')
+    parser.add_argument('--check', action='store_true', help='Verify project entry, native agents and skill resources without writes')
+    parser.add_argument('--ensure', action='store_true', help='Reuse available skills and install only missing task dependencies')
+    parser.add_argument('--search-dir', action='append', type=Path, default=[], help='Additional host-known skill roots in priority order')
+    parser.add_argument('--all', action='store_true', help='Eagerly install owned and all external skills')
+    parser.add_argument('--plan', action='store_true', help='Show the plan without writes or downloads')
+    parser.add_argument('--offline', action='store_true', help='Use only cached GitHub archives')
+    parser.add_argument('--update', action='store_true', help='Update managed, unmodified skill directories')
+    parser.add_argument('--cache', type=Path)
+    parser.add_argument('--events-json', action='store_true', help='Stream JSON Lines progress events')
+    parser.add_argument('--report', type=Path, help='Optional machine-readable result file')
+    args = parser.parse_args()
+    JSON_EVENTS = args.events_json
+    if args.dest:
+        destination = args.dest
+    elif args.host in HOST_PATHS and args.workspace:
+        destination = args.workspace / HOST_PATHS[args.host]
+    else:
+        parser.error('use --workspace for a supported host or --dest for an explicit skills directory')
+    if args.check:
+        if not args.workspace or args.host not in HOST_PATHS or any((args.ensure, args.plan, args.update, args.all, args.skill, args.dest, args.report)):
+            parser.error('--check needs a supported --host and --workspace; cannot combine with install options')
+        try:
+            from host_instructions import check_workspace
+            paths = check_workspace(args.workspace, args.host)
+            emit('verified', host=args.host, count=len(paths), message='入口、原生角色与技能资料完整；请在该工作目录新建宿主会话验证实际发现')
+            return 0
+        except (ValueError, OSError) as error:
+            emit('failed', skill='host-entry', reason=str(error))
+            return 1
+    if args.ensure and (not args.skill or args.plan or args.update or args.all):
+        parser.error('--ensure needs --skill and cannot be combined with --plan, --update or --all')
+    if args.all and args.skill:
+        parser.error('--all cannot be combined with --skill')
+    try:
+        if args.ensure:
+            results = ensure_skills(destination, args.skill, args.host, args.workspace,
+                                    args.search_dir, args.offline, args.cache)
+        else:
+            from build import skill_sources
+            selected = args.skill if args.skill is not None else (None if args.all else list(skill_sources()))
+            results = initialize(destination, selected, args.plan, args.offline, args.update, args.cache)
+            if (not args.plan and args.skill is None and args.workspace and args.host in HOST_PATHS
+                    and all(item['status'] != 'failed' for item in results)):
+                expected = args.workspace / HOST_PATHS[args.host]
+                if Path(destination).resolve() != expected.resolve():
+                    raise ValueError('自定义 --dest 未写宿主入口；请按实际目录手动接入项目指令')
+                from host_instructions import connect_workspace, connect_agents
+                agents = connect_agents(args.workspace, args.host)
+                emit('agents', host=args.host, paths=[str(path) for path in agents])
+                target = connect_workspace(args.workspace, args.host)
+                emit('bootstrap', path=str(target), message='在此工程目录新建或刷新宿主会话后直接描述任务；可用 --check 核对入口文件')
+    except (ValueError, OSError) as error:
+        emit('failed', skill='initialization', reason=str(error))
+        return 1
+    if args.report and not args.plan:
+        args.report.parent.mkdir(parents=True, exist_ok=True)
+        args.report.write_text(json.dumps({'results': results}, ensure_ascii=False, indent=2) + '\n')
+    return int(any(item['status'] == 'failed' for item in results))
+
+
+if __name__ == '__main__':
+    sys.exit(main())
