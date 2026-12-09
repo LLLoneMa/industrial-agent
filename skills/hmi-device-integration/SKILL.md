@@ -44,3 +44,7 @@ HMI 变量访问依据为 `<HMI项目根目录>/assets/available_objects.js`，�
 共享 可选 UI 资源（资源目录，按实际可用情况使用） 提供模板、对象示例与可选控件。
 
 Vue 3 / React 均支持，先识别当前框架及绑定契约。Vue 专属 composable、reactive 返回值和 .vue 示例不能直接作为 React 接口；缺少兼容公开 API 时明确最小适配范围，不伪造可直接复用的 React hook。
+
+## 业务组件封装参考
+
+需要封装或改造 HMI 业务组件时，按需读取 `references/hmi-common-components/README.md`，选择 HmiInput、HmiKeyboard、HmiSegmented 或 HmiRepeatButton，再读取该组件子目录的 README 和 SFC。先确认二次封装来源、需要安装的依赖、局部辅助文件与业务提交边界，按目标工程实现；已有组件满足时直接复用。示例默认不随核心包提供，缺少时不假定已安装；不要整包复制、生成额外测试／Demo 工程或迁移到 React 中直接使用 .vue，也不把示例事件当设备反馈。实际业务任务所需的验证仍按工程要求执行。

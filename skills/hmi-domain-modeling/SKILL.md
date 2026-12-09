@@ -48,3 +48,7 @@ HMI 变量访问依据为 `<HMI项目根目录>/assets/available_objects.js`，�
 
 - [工程复用与能力核对](../../references/workflow.md)：布局按任务选择，通信和变量绑定优先沿用。
 - [工业共同约定](../../references/workflow.md)、[对象来源](../../references/hmi.md) 与 可选 UI 资源（资源目录，按实际可用情况使用）。
+
+## 业务组件封装参考
+
+需要封装或改造 HMI 业务组件时，按需读取 `references/hmi-common-components/README.md`，选择 HmiInput、HmiKeyboard、HmiSegmented 或 HmiRepeatButton，再读取该组件子目录的 README 和 SFC。先确认二次封装来源、需要安装的依赖、局部辅助文件与业务提交边界，按目标工程实现；已有组件满足时直接复用。示例默认不随核心包提供，缺少时不假定已安装；不要整包复制、生成额外测试／Demo 工程或迁移到 React 中直接使用 .vue，也不把示例事件当设备反馈。实际业务任务所需的验证仍按工程要求执行。

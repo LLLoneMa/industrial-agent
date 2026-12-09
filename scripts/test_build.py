@@ -106,7 +106,7 @@ class ExportTests(unittest.TestCase):
     def test_shared_resources_and_minimal_standalone_closure(self):
         base = self.output / 'agent-plugin'
         self.assertTrue((base / 'references/hmi.md').exists())
-        self.assertFalse((base / 'references/hmi-ui.zip').exists())
+        self.assertFalse((base / 'references/hmi-common-components').exists())
         self.assertFalse(any((base / 'skills').glob('*/context')))
         with tempfile.TemporaryDirectory() as temporary:
             task = Path(temporary) / 'hmi-screen-design'
@@ -137,8 +137,15 @@ class ExportTests(unittest.TestCase):
             self.assertFalse((root / 'unused').exists())
             output = build(root / 'with-ui', ('codex',), include_ui=True)
             self.assertEqual({'codex', BUILD_MARKER}, {p.name for p in output.iterdir()})
-            self.assertEqual((ROOT / 'references/hmi-ui.zip').read_bytes(),
-                             (output / 'codex/.agents/references/hmi-ui.zip').read_bytes())
+            components = output / 'codex/.agents/references/hmi-common-components'
+            self.assertEqual((ROOT / 'references/hmi-common-components/hmi-input/HmiInput.vue').read_bytes(),
+                             (components / 'hmi-input/HmiInput.vue').read_bytes())
+            self.assertTrue((components / 'hmi-input/README.md').is_file())
+            self.assertTrue((components / 'hmi-keyboard/README.md').is_file())
+            self.assertFalse(list(components.rglob('*.test.*')))
+            self.assertFalse((components / 'package.json').exists())
+            self.assertFalse((components / 'node_modules').exists())
+            self.assertFalse((components / 'dist').exists())
 
     def test_release_archives_install_into_projects_after_relocation(self):
         import hashlib

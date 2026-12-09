@@ -15,3 +15,7 @@ python3 -B scripts/build.py --platform all --archives --output /tmp/industrial-a
 宿主格式集中在 scripts/host_instructions.py；四角色内容仍维护于 agents/。修改入口路径时同步安装器、导出和 README。发布在 plugin.json 更新版本，提交后 CI 构建所有宿主资源；推送匹配的 v版本号 标签才发布正式附件。不要提交 output，也不在提交钩子中自动联网安装。
 
 Superpowers 的复用映射维护在 references/engineering-method.md，原版按需依赖仅在 skills.json 声明；升级须同时复核依赖技能名、完整资源、许可、commit 和摘要。上游强制审批、默认子 Agent、全流程 TDD 或 Git 操作不得覆盖本项目的用户范围、最小任务流程和 OD 约定。
+
+可选 HMI 组件源码维护在 references/hmi-common-components，完整包显式添加 --with-components 时才包含（--with-ui 为兼容别名）；默认核心包和技能安装不复制它们。提交的参考目录仅保存组件示例和必要辅助文件，不包含测试、Demo、项目级 package.json、锁文件或词库数据；依赖与封装来源写在每个组件的 README 中。采用时在目标工程检查构建和交互，不提交 node_modules 或 dist。
+
+组件开发测试保留在本机 `local-tests/hmi/`，该目录由 `.gitignore` 排除，不提交到远程，也不进入宿主安装包。使用 Node >=20.19，在该目录安装开发依赖后运行 `pnpm test`；测试读取参考目录的实际源码。原始测试备份保留于本机 `.cache/ui-archive/`。本地测试与依赖不属于可迁移的助手资源，新克隆不会自动包含它们。

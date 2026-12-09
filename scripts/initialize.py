@@ -20,7 +20,7 @@ def emit(event, **values):
     if JSON_EVENTS:
         print(json.dumps(record, ensure_ascii=False), flush=True)
     else:
-        labels = {'check': '检查技能', 'available': '技能可用', 'missing': '缺少技能', 'bootstrap': '助手入口已接入', 'agents': '原生角色文件已准备', 'verified': '宿主文件检查通过', 'plan': '安装计划', 'planned': '计划安装', 'start': '正在安装', 'installed': '安装成功', 'skipped': '已安装，跳过',
+        labels = {'workspace': '目标项目根目录', 'check': '检查技能', 'available': '技能可用', 'missing': '缺少技能', 'bootstrap': '助手入口已接入', 'agents': '原生角色文件已准备', 'verified': '宿主文件检查通过', 'plan': '安装计划', 'planned': '计划安装', 'start': '正在安装', 'installed': '安装成功', 'skipped': '已安装，跳过',
                   'failed': '安装失败', 'summary': '初始化结果', 'ready': '后续步骤'}
         print(f'[{labels[event]}] ' + ' '.join(f'{key}={value}' for key, value in values.items()), flush=True)
 
@@ -168,7 +168,7 @@ def ensure_skills(destination, selected, host=None, workspace=None, search_dirs=
                 validate_skill(candidate / 'SKILL.md')
                 source_root = ROOT.resolve()
                 if candidate.parent.resolve() == (ROOT / 'skills').resolve():
-                    validate_tree(source_root, exclude=('.git', '.venv', '.cache', 'dist', 'output',
+                    validate_tree(source_root, exclude=('.git', '.venv', '.cache', 'local-tests', 'dist', 'output',
                                   '__pycache__', '.industrial-agent', '.industrial-agent-cache'))
                 elif (candidate.parent.name == 'skills'
                       and (candidate.parent.parent / 'plugin.json').is_file()
@@ -211,7 +211,7 @@ def main():
     global JSON_EVENTS
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', choices=(*HOST_PATHS, 'custom'), required=True)
-    parser.add_argument('--workspace', type=Path)
+    parser.add_argument('--workspace', type=Path, help='目标业务项目根目录；同一 HMI/RT workspace 使用共同根目录')
     parser.add_argument('--dest', type=Path, help='Required for a custom host; explicit override for other hosts')
     parser.add_argument('--skill', action='append', help='Check or install named skills; repeatable')
     parser.add_argument('--check', action='store_true', help='Verify project entry, native agents and skill resources without writes')
@@ -226,6 +226,12 @@ def main():
     parser.add_argument('--report', type=Path, help='Optional machine-readable result file')
     args = parser.parse_args()
     JSON_EVENTS = args.events_json
+    if args.workspace:
+        args.workspace = args.workspace.resolve()
+        if any(part in {'.agents', '.codex', '.github', '.claude', '.codebuddy', 'node_modules'}
+               for part in args.workspace.parts):
+            parser.error('--workspace 必须是业务项目根目录，不能指向宿主配置或依赖目录')
+        emit('workspace', path=str(args.workspace), message='目标业务项目根目录；请核对该路径与宿主打开的工作区一致')
     if args.dest:
         destination = args.dest
     elif args.host in HOST_PATHS and args.workspace:

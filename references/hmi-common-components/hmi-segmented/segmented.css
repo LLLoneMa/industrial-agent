@@ -1,0 +1,31 @@
+.hmi-segmented { position:relative; display:inline-block; min-width:0; vertical-align:middle; isolation:isolate; font:18px/1.3 'HMI MiSans',system-ui,sans-serif; }
+.hmi-segmented.is-block { display:block; width:100%; }
+.hmi-segmented[data-hmi-theme] .ant-segmented.ant-segmented { display:block; padding:0; border:0 !important; border-radius:10px; background:var(--hmi-segment-track,var(--hmi-segment-default-track,var(--theme-control,#eef1f5))) !important; font:inherit; min-height:var(--hmi-segment-height,var(--hmi-segment-default-height,44px)); box-sizing:border-box; }
+.hmi-segmented .ant-segmented-group { min-width:0; }
+.hmi-segmented[data-hmi-theme] .ant-segmented .ant-segmented-item,
+.hmi-segmented[data-hmi-theme] .ant-segmented .ant-segmented-item:is(:hover,:active,:focus-within,.ant-segmented-item-selected) { position:relative; z-index:auto; transform:none !important; background:transparent !important; border:0 !important; box-shadow:none !important; color:var(--theme-text-secondary,#64707d); -webkit-tap-highlight-color:transparent; }
+.hmi-segmented[data-hmi-theme] .ant-segmented .ant-segmented-item::before,.hmi-segmented[data-hmi-theme] .ant-segmented .ant-segmented-item::after { content:none !important; }
+.hmi-segmented .ant-segmented .ant-segmented-thumb { display:none !important; }
+.hmi-segmented .ant-segmented-item-label { position:relative; z-index:2; display:flex; align-items:center; justify-content:center; padding:0 10px; min-height:var(--hmi-segment-height,var(--hmi-segment-default-height,44px)); line-height:1.3; font-weight:400 !important; color:inherit !important; }
+.hmi-segmented .ant-segmented-item:has(input:checked) .ant-segmented-item-label { color:var(--hmi-segment-selected-text,var(--theme-settings-selected-text,var(--theme-text))) !important; }
+.hmi-segmented .ant-segmented-item:not(.ant-segmented-item-disabled):not(:has(input:checked)):hover .hmi-segment-label { color:var(--hmi-segment-hover-text,var(--theme-primary-strong,var(--theme-primary))); }
+.hmi-segmented-thumb { position:absolute; left:0; top:0; z-index:1; border-radius:7px; pointer-events:none; background:var(--hmi-segment-active,var(--theme-settings-selected-bg,var(--theme-selected,#dfe7f1))); transition:transform 240ms cubic-bezier(.32,.72,0,1),width 240ms cubic-bezier(.32,.72,0,1); border:0; box-shadow:none; }
+.hmi-segment-label { display:inline-flex; align-items:center; justify-content:center; gap:8px; font:inherit; }
+.hmi-segment-label svg { width:1.2em; height:1.2em; flex:none; }
+.hmi-segmented .ant-segmented-item:has(input:focus-visible) { outline:2px solid var(--theme-primary); outline-offset:2px; }
+.hmi-segmented.is-disabled { opacity:.5; }
+@media(prefers-reduced-motion:reduce) { .hmi-segmented-thumb { transition:none; } }
+.hmi-segmented::before,.hmi-segmented::after { content:none !important; display:none !important; }
+.hmi-segment-two-lines { display:flex; flex-direction:column; align-items:center; gap:2.5px; line-height:1.2; }
+.hmi-segment-two-lines b { font:inherit; }
+.hmi-segment-two-lines small { font-size:.8em; color:inherit; opacity:.8; }
+
+/* Tracks follow each theme; consumers can override --hmi-segment-track. */
+.hmi-segmented[data-hmi-theme="4"] { --hmi-segment-default-track:#FFFFFF; }
+.hmi-segmented[data-hmi-theme="bright-blue"] { --hmi-segment-default-track:#E8F1FC; }
+.hmi-segmented[data-hmi-theme="dark"] { --hmi-segment-default-track:#30353C; }
+.hmi-segmented[data-hmi-theme="navy"] { --hmi-segment-default-track:#233B52; }
+
+/* The native label wrapper must not introduce an inline text baseline around SVGs. */
+.hmi-segmented .ant-segmented-item-label > span { display:inline-flex; align-items:center; justify-content:center; line-height:1; }
+.hmi-segmented .hmi-segment-label svg { display:block; }

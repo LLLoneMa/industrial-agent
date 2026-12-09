@@ -21,7 +21,7 @@ GitHub 仓库、固定提交、完整目录和摘要统一记录在 skills.json�
 
 references/plugin.schema.json 是 Agent Plugins 1.0.0 官方清单 Schema 的离线副本，来源：https://agent-plugins.org/schemas/1.0.0/plugin.schema.json 。只用于结构校验，不是额外服务。
 
-references/hmi-ui.zip 保存可选 Vue 3 触屏组件原代码、来源记录、字典 NOTICE 和适配补丁。它不进入默认助手包；需要时才提取使用并保留原说明和许可。组件自身未明确发布许可时不擅自标记为 MIT，React 项目也不能直接导入 .vue 组件。
+references/hmi-common-components 保存四项 Vue 3 SFC 封装示例，每项有独立 README，保留必要辅助源码、键盘补丁和来源记录；不包含测试、Demo 工程或词库数据。原 hmi-ui.zip 已移除，避免重复维护。它不进入默认助手包，显式包含组件时才随包提供；采用时保留原说明和许可。组件自身未明确发布许可时不擅自标记为 MIT，React 项目也不能直接导入 .vue 组件。
 
 ## 自有指导与用户资料
 

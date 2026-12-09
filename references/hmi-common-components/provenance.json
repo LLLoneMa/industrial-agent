@@ -1,0 +1,64 @@
+{
+  "reference": "web-hmi reusable touchscreen components",
+  "source_archive_sha256": "1d757519fa41c71d9eed58c7cae8181b33e5e11b63734dbe67e3b60b7c12983e",
+  "source_files": [
+    {
+      "path": "src/components/hmi/KeyboardEngine.mjs",
+      "sha256": "d9698b4801ecdb7fcc9e77ef97160ef0cae8d5a5af5990d7b91387b546e46b50"
+    },
+    {
+      "path": "src/components/hmi/HmiSegmented.vue",
+      "sha256": "a810ee27668606f9850a25e7ea1f0619d3b0c5dff1b5c48ac338069ca58d06de"
+    },
+    {
+      "path": "src/components/hmi/HmiRepeatButton.vue",
+      "sha256": "3548a08b0de6d318d07214b9adcdca1b31e62b169f87125159d1a4f7f251034a"
+    },
+    {
+      "path": "src/components/hmi/numberPanelOutline.mjs",
+      "sha256": "825c335e3dd08df80290ead96eb62e229e7daa99b85724fea0544ad40b92d334"
+    },
+    {
+      "path": "src/components/hmi/selectLayout.mjs",
+      "sha256": "82c3455e58e9961bd6ace82ac88c15f12ea28e90992641985aea4a210df1c631"
+    },
+    {
+      "path": "src/components/hmi/keyboardModel.mjs",
+      "sha256": "1e9a8704d89ff7553ed9a96ad71b6251d3dd550c6443e39709d304b886e42169"
+    },
+    {
+      "path": "src/components/hmi/repeat-button.css",
+      "sha256": "c385cf15eb65da5200b4d2892ef9eec6205d4d4ed2f91a05db6ae194a59a09b2"
+    },
+    {
+      "path": "src/components/hmi/keyboard.css",
+      "sha256": "4513b0b6a55800d1653186efa85946d2cc3ce872d07743896423c2c2b46d8da5"
+    },
+    {
+      "path": "src/components/hmi/HmiKeyboard.vue",
+      "sha256": "2b4f03e7b86bea50d0b54d7a29bdb3da44f34c6c6243505ad0be2334673c0545"
+    },
+    {
+      "path": "src/components/hmi/HmiInput.vue",
+      "sha256": "c2946376ab3435f1e0a0c01a78ecf51c3f312e84eb7b14ec11c02e5f7f765aff"
+    },
+    {
+      "path": "src/components/hmi/README.md",
+      "sha256": "6f8f2c4acfd6b6acc94986b0a16245442134168cccec16d14017deade98afe06"
+    },
+    {
+      "path": "src/components/hmi/segmented.css",
+      "sha256": "33c804e56661af789b51cdfa0bfbbcc0b294de6cfc49ee7d9151ed614aa4679c"
+    },
+    {
+      "path": "patches/vue3-virtual-keyboard-cn@1.0.5.patch",
+      "sha256": "e63eb0a643eaa4bc2e405da4b90ad359d61a6a30c3a16a6c2d71a810814c2fa4"
+    }
+  ],
+  "organization": "Four focused SFC examples, one folder per component; no tests, demo app, dictionaries, package manifest or lockfile.",
+  "adaptations": [
+    "HmiInput imports the sibling hmi-keyboard example.",
+    "HmiSegmented uses a local minimal theme adapter and keeps only its option normalization helper.",
+    "Each component has a focused README describing origin, dependencies, local files, usage and device boundaries."
+  ]
+}

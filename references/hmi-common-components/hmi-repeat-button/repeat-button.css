@@ -1,0 +1,89 @@
+:where(.hmi-repeat-button) {
+  position: relative;
+  min-width: var(--hmi-control-size,44px);
+  min-height: var(--hmi-control-size,44px);
+  padding: 8px 16px;
+  border: 1px solid var(--theme-panel-border, #ccd3dc);
+  border-radius: 8px;
+  background: var(--theme-control, #eef1f5);
+  color: var(--theme-text, #243448);
+  font: inherit;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.hmi-repeat-button:focus-visible) {
+  outline: 2px solid var(--theme-primary, #2878d0);
+  outline-offset: 2px;
+}
+:where(.hmi-repeat-button:disabled) {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.hmi-repeat-feedback {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: color-mix(
+    in srgb,
+    var(--hmi-repeat-accent, var(--theme-primary, #536b94)) 10%,
+    transparent
+  );
+  transition: opacity 160ms ease-out;
+}
+.hmi-repeat-button.is-pressed .hmi-repeat-feedback {
+  opacity: 1;
+  transition-duration: 40ms;
+}
+/* Fade a solid layer over business gradients; gradients cannot interpolate to a solid fill. */
+.hmi-repeat-button {
+  isolation: isolate;
+  /* Component feedback must keep its timing when business/theme styles set transitions. */
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    opacity 220ms ease !important;
+}
+.hmi-repeat-button :where(b, small, span:not(.hmi-repeat-feedback), svg) {
+  transition: color 220ms ease !important;
+}
+.hmi-repeat-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--hmi-repeat-active-bg, var(--theme-action-fill, var(--theme-primary, #536b94)));
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.hmi-repeat-button.is-held:not(:disabled)::before {
+  opacity: 1;
+}
+/* Only continuous operation uses the strong fill; repeated taps stay quiet. */
+.hmi-repeat-button.hmi-repeat-button.is-held:not(:disabled) {
+  color: var(--hmi-repeat-active-color, var(--theme-on-selected, #fff));
+  border-color: transparent;
+  box-shadow:
+    inset 0 1px 0 #ffffff40,
+    0 3px 8px #586fa81a;
+}
+.hmi-repeat-button.hmi-repeat-button.is-held:not(:disabled) small {
+  color: var(--hmi-repeat-active-color, var(--theme-on-selected, #fff));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hmi-repeat-button,
+  .hmi-repeat-button :where(b, small, span:not(.hmi-repeat-feedback), svg),
+  .hmi-repeat-button::before,
+  .hmi-repeat-feedback {
+    transition: none !important;
+  }
+}

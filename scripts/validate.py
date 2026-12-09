@@ -15,7 +15,7 @@ def main():
     else:
         load_manifest(ROOT / 'plugin.json')
         load_roles()
-        count = validate_tree(ROOT, exclude=('.git', '.venv', '.cache', 'dist', 'output', '__pycache__', '.industrial-agent', '.industrial-agent-cache'))
+        count = validate_tree(ROOT, exclude=('.git', '.venv', '.cache', 'local-tests', 'dist', 'output', '__pycache__', '.industrial-agent', '.industrial-agent-cache'))
         print(f'PASS: source manifest, roles, {count} skill documents, resources and containment')
         print(f'PASS: {len(skill_sources())} flat owned skill entries; external sources are pinned in skills.json')
 

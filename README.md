@@ -4,35 +4,43 @@
 
 四个角色是工艺与需求负责人、IT 工程师、OT 工程师、测试工程师。IT 以 HMI 深度设计实现为核心；OT 以真实工艺驱动的 RT 开发为核心。网关、报警、用户、配方默认复用和配置，特殊需求再扩展。
 
+HMI UI 默认选型为 **Vue 3 + antdv-next** 或 **React + Ant Design（`antd`）**；新建且未指定技术栈时采用 Vue 3 + antdv-next。用户明确指定其他 UI 组件库时遵循其选择；已有工程优先沿用现有组件库与主题，不自动迁移。
+
 ## 1. 复制提示词安装
 
-仓库：[LLLoneMa/industrial-agent](https://github.com/LLLoneMa/industrial-agent)，插件标识统一为 `industrial-agent`。在要开发的业务工程中打开对应宿主，复制下面的一段提示词发送给 Agent；如需固定版本，可补充 tag 或 commit。**仓库已建立，须上传本项目代码后才可按仓库安装；发布包链接在正式 Release 后生效。**
+仓库：[LLLoneMa/industrial-agent](https://github.com/LLLoneMa/industrial-agent)，插件标识统一为 `industrial-agent`。**本助手必须安装到目标业务项目根目录**，由安装器在根目录下创建对应宿主配置；不是安装到助手仓库、下载目录或 `src`、`assets` 等源码子目录。在宿主中打开目标业务项目根目录，复制下面的一段提示词发送给 Agent；如需固定版本，可补充 tag 或 commit。**仓库已建立，须上传本项目代码后才可按仓库安装；发布包链接在正式 Release 后生效。**
 
 Agent 需要具备下载、文件及 Shell 工具，安装环境需要 Python 3.11+。提示词会引导 Agent 使用本项目提供的安装流程，并检查结果；不要求使用者手动执行脚本。环境能力不足时，Agent 应说明阻塞，不冒充安装成功。
 
 ### WorkBuddy 安装提示词
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的安装说明，将 industrial-agent 安装到当前业务工程，目标宿主为 WorkBuddy。完成后检查安装结果，并告诉我如何开始使用。
+请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的安装说明，先识别并说明当前业务项目根目录，再将 industrial-agent 安装到该根目录，目标宿主为 WorkBuddy。完成后检查安装结果，并告诉我如何开始使用。
 ```
 
 ### GitHub Copilot 安装提示词
 
+在 VS Code 或 code-server 的 Copilot Agent 聊天中使用以下提示词。安装的是当前项目的助手规则与技能，不是向 IDE 安装新的扩展。桌面端的本地工程使用本地项目根目录；VS Code Remote、容器或 code-server 使用远程环境中当前打开的业务项目根目录。
+
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的安装说明，将 industrial-agent 安装到当前业务工程，目标宿主为 GitHub Copilot。完成后检查安装结果，并告诉我如何开始使用。
+请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的安装说明，将 industrial-agent 安装到当前 IDE 打开的业务工作区根目录，目标宿主为 GitHub Copilot。先读取工作区信息并说明目标绝对路径，不以终端当前目录或助手下载目录代替。若在 code-server、Remote 或容器内，必须在该远程环境的工作区根目录安装，不安装到本机或 IDE 扩展目录；多根工作区先确定目标业务项目，有歧义再询问。完成后检查项目入口、角色和技能，并告诉我如何开始使用。
 ```
+
+例如 code-server 打开的业务项目为 `/workspaces/water-treatment`，助手入口写入 `/workspaces/water-treatment/.github/copilot-instructions.md`，技能与角色分别位于其下的 `.github/skills/` 和 `.github/agents/`。安装器要求显式传入项目根目录，不会自动选择 IDE 扩展目录。桌面客户端若不支持本地项目文件和命令执行，不能仅凭聊天完成本项目安装。
 
 ### Codex 安装提示词
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的安装说明，将 industrial-agent 安装到当前业务工程，目标宿主为 Codex。完成后检查安装结果，并告诉我如何开始使用。
+请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的安装说明，先识别并说明当前业务项目根目录，再将 industrial-agent 安装到该根目录，目标宿主为 Codex。完成后检查安装结果，并告诉我如何开始使用。
 ```
 
 ### Claude Code 安装提示词
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的安装说明，将 industrial-agent 安装到当前业务工程，目标宿主为 Claude Code。完成后检查安装结果，并告诉我如何开始使用。
+请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的安装说明，先识别并说明当前业务项目根目录，再将 industrial-agent 安装到该根目录，目标宿主为 Claude Code。完成后检查安装结果，并告诉我如何开始使用。
 ```
+
+项目根目录是本次开发工作区的顶层目录；若 HMI 与 RT 同属一个业务 workspace，安装在共同的 workspace 根目录。不要仅凭当前终端目录判断根目录；Agent 应结合宿主打开的目录和工程结构核对，只有存在歧义时才询问用户。
 
 ### 安装后开始使用
 
@@ -186,4 +194,15 @@ scripts/       安装、原生格式生成、校验、导出与测试
 docs/          接入和维护说明
 ```
 
-参考资料按各技能规定的时机读取，不由宿主自动扫描注册。原 templates 合并为 references/delivery.md，小任务无需额外生成文档。可选 Vue UI 参考 references/hmi-ui.zip 包含触屏输入、软键盘、选择器、确认及按住重复等组件源码和本地演示沙盒，不是截图参考、OD 文件或助手运行依赖。默认不安装、不导出，只有明确需要时由维护者选择包含；React 不能直接导入其中的 .vue 组件，采用时先核对目标工程兼容性。更完整的 [接入说明](docs/setup.md)与[维护规范](docs/contributing.md)另见文档。
+参考资料按各技能规定的时机读取，不由宿主自动扫描注册。原 templates 合并为 references/delivery.md，小任务无需额外生成文档。[HMI 通用组件封装示例](references/hmi-common-components/README.md) 精选为 4 项，每个组件目录含 SFC、必要辅助文件及独立说明；提交与发布产物不附测试、Demo 工程或大词库，默认不安装；开发测试保留在 Git 忽略的本地 `local-tests/hmi/`。
+
+| 示例 | 封装基础 | 参考重点 |
+| --- | --- | --- |
+| [HmiInput](references/hmi-common-components/hmi-input/README.md) | antdv-next Input + HmiKeyboard | 字段输入、草稿及确认／取消 |
+| [HmiKeyboard](references/hmi-common-components/hmi-keyboard/README.md) | vue3-virtual-keyboard-cn 候选引擎二次开发 | 自定义面板、输入会话及数字校验 |
+| [HmiSegmented](references/hmi-common-components/hmi-segmented/README.md) | antdv-next Segmented | 互斥选项、触屏尺寸和主题 |
+| [HmiRepeatButton](references/hmi-common-components/hmi-repeat-button/README.md) | Vue + 原生按钮 | 单击、长按重复与取消清理 |
+
+需要封装业务组件时，AI 先读对应 README 中的来源、依赖和接入边界，再参考 SFC 按当前工程封装，不整包复制或自动安装全部依赖。这些仅是 Vue 3 示例，React 参考交互另行实现；均不修改 OD／available_objects，不直接连接设备。
+
+更完整的 [接入说明](docs/setup.md)与[维护规范](docs/contributing.md)另见文档。

@@ -1,0 +1,101 @@
+diff --git a/keyboardIndex.vue b/keyboardIndex.vue
+index a97b76c8beafbb3b63ff44e73914b84057137e36..dfd6c55556087c7909996110233fb748662d903e 100644
+--- a/keyboardIndex.vue
++++ b/keyboardIndex.vue
+@@ -287,6 +287,24 @@
+ import AllKey from "./key";
+ // import Worker from "./index.worker.js";
+ import { getCurrentInstance } from "vue";
++const dictionaryRequests = new Map();
++function loadDictionary(url) {
++  if (!dictionaryRequests.has(url)) {
++    const request = fetch(url, { signal: AbortSignal.timeout(8000) }).then(response => {
++      if (!response.ok) throw new Error(`Dictionary request failed: ${response.status}`);
++      return response.json();
++    }).then(data => {
++      const isRecord = value => value && typeof value === "object" && !Array.isArray(value);
++      const isWord = value => typeof value === "string" && value.length > 0;
++      if (!isRecord(data) || !Object.keys(data).length || !Object.values(data).every(value =>
++        isWord(value) || (isRecord(value) && Object.values(value).every(isWord))))
++        throw new Error("Invalid dictionary data");
++      return data;
++    }).catch(error => { dictionaryRequests.delete(url); throw error; });
++    dictionaryRequests.set(url, request);
++  }
++  return dictionaryRequests.get(url);
++}
+ let dict = {};
+ let doubleSpell = {};
+ let input = {};
+@@ -320,8 +338,7 @@ export default {
+     // };
+     let promiseList = [];
+     if (this.singleDict) {
+-      const promise = fetch(this.singleDict)
+-        .then((res) => res.json())
++      const promise = loadDictionary(this.singleDict)
+         .then((data) => {
+           dict = data;
+         });
+@@ -330,8 +347,7 @@ export default {
+     }
+ 
+     if (this.manyDict) {
+-      const promise = fetch(this.manyDict)
+-        .then((res) => res.json())
++      const promise = loadDictionary(this.manyDict)
+         .then((data) => {
+           doubleSpell = data;
+           // Object.freeze(doubleSpell);
+@@ -350,7 +366,7 @@ export default {
+         this.$emit("initResult", "success");
+       })
+       .catch((err) => {
+-        console.error("词库错误", err);
++        console.warn("中文词库不可用，使用英文键盘", err);
+         this.$emit("initResult", "fail");
+       });
+   },
+@@ -804,7 +820,7 @@ export default {
+       e.preventDefault();
+       e.stopImmediatePropagation();
+       e.target.style.background = "#d0d0d0";
+-      if (input !== document.activeElement) return;
++      if (input !== input?.getRootNode().activeElement) return;
+ 
+       if (this.mode === "cn" && !pass) {
+         this.cn_input += key;
+@@ -816,7 +832,7 @@ export default {
+             this.cn_list_str = [key];
+           } else {
+             const value = this.cn_list_str[0] + key;
+-            this.$set(this.cn_list_str, 0, value);
++            this.cn_list_str[0] = value;
+           }
+ 
+           return;
+@@ -854,7 +870,7 @@ export default {
+         return;
+       }
+ 
+-      if (input !== document.activeElement) return;
++      if (input !== input?.getRootNode().activeElement) return;
+       e.preventDefault();
+       e.target.style.background = "#d0d0d0";
+       if (this.mode === "cn" && this.cn_input !== "") {
+@@ -1061,12 +1077,13 @@ export default {
+           if (b.length > a.length) return -1;
+         })
+         .reverse();
+-      this.cn_list_str = strList.concat(singleDictList);
++      const exact = partDict[cn_input]?.split(",") || [];
++      this.cn_list_str = exact.concat(strList.concat(singleDictList).filter(word => !exact.includes(word)));
+     },
+     del(e) {
+       e.stopImmediatePropagation();
+       e.preventDefault();
+-      if (input !== document.activeElement) return;
++      if (input !== input?.getRootNode().activeElement) return;
+       const showDiction = this.showDiction;
+       if (this.mode === "cn" && this.cn_input !== "" && !showDiction) {
+         this.cn_input = this.delStringLast(this.cn_input, this.cn_input.length);

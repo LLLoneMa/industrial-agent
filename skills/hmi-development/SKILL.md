@@ -5,6 +5,13 @@ description: 将用户描述驱动为实际 Vue 3 / React HMI 代码交付：识
 
 # 工业 HMI 开发总控
 
+## UI 组件库选择
+
+- 用户显式指定 UI 组件库时，以用户选择为准，按实际框架和该库规范设计、封装与实现；若与工程框架不兼容，先说明冲突并确认适配方案，不静默换库。
+- 用户未指定时，新建 HMI 默认采用 Vue 3 + antdv-next；Vue 3 工程新增 UI 能力默认选用 antdv-next。已有工程优先复用现有组件库与主题，不为默认选型自动迁移或引入第二套 UI 库。
+- React HMI 默认使用 Ant Design（依赖包 `antd`）；已有工程优先沿用现有组件库与主题。Vue 3 使用 antdv-next，React 使用 Ant Design，按实际框架选择对应组件、API 与封装方式，不跨框架直接导入。
+- 开发前检查实际依赖与版本，仅安装当前任务缺少的必要依赖；业务封装遵循所选组件库，参考示例不覆盖用户选型。
+
 ## 参考资料读取时机
 
 多步骤 HMI 实现按 [执行与审查方法](../../references/engineering-method.md) 拆解文件、接口、依赖与验证；默认顺序执行，实际差异通过需求与质量两层复核后再交付。用户只要求方案时不进入实施。
@@ -73,3 +80,7 @@ HMI 变量访问依据为 `<HMI项目根目录>/assets/available_objects.js`，�
 触屏页面同时采用 hmi-screen-design 的字体、命中区、少滚动及输入法验收。HMI中的设备工作仅涉及connection.ts公开变量绑定及读写调用，不研究或改动更下层。
 
 工艺与需求负责人与 IT 工程师可按视觉实现、反模板审查、交互细节或UI/UX任务选择四项UI技能，不要求每次全执行；以hmi-screen-design与实际工程约定优先。
+
+## 业务组件封装参考
+
+需要封装或改造 HMI 业务组件时，按需读取 `references/hmi-common-components/README.md`，选择 HmiInput、HmiKeyboard、HmiSegmented 或 HmiRepeatButton，再读取该组件子目录的 README 和 SFC。先确认二次封装来源、需要安装的依赖、局部辅助文件与业务提交边界，按目标工程实现；已有组件满足时直接复用。示例默认不随核心包提供，缺少时不假定已安装；不要整包复制、生成额外测试／Demo 工程或迁移到 React 中直接使用 .vue，也不把示例事件当设备反馈。实际业务任务所需的验证仍按工程要求执行。

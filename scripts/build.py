@@ -61,8 +61,12 @@ def write(path, text):
 
 
 def copy_resources(destination, include_ui=False):
-    shutil.copytree(ROOT / 'references', destination,
-                    ignore=shutil.ignore_patterns('.DS_Store', *(() if include_ui else ('hmi-ui.zip',))))
+    def ignore(folder, names):
+        skipped = set(IGNORE(folder, names)) | set(names).intersection({'node_modules', 'dist'})
+        if not include_ui and Path(folder).resolve() == (ROOT / 'references').resolve():
+            skipped.add('hmi-common-components')
+        return skipped
+    shutil.copytree(ROOT / 'references', destination, ignore=ignore)
 
 
 def copy_runtime(destination, include_ui=False):
@@ -176,7 +180,7 @@ def populate(platform, output, include_ui=False):
           '\n\n用户直接描述任务，按需 --ensure 补缺失技能并展示进度。源码安装器默认安装自有技能并合并项目指令，'
           '外部依赖从固定来源获取；文件指导与原生工具、hooks 分开验证。'
           '\n\narchives/skills/workbuddy 下的逐项 ZIP 是补充独立包，不属于宿主安装目录；完整包内的单个技能目录依赖公共资源，不应单独拷走。'
-          '可选 UI ZIP 仅在 --with-ui 时包含，默认不需要。构建不安装、发布或连接设备。\n')
+          '可选 Vue 组件源码位于 references/hmi-common-components，仅在 --with-components（兼容 --with-ui）时包含。构建不安装、发布或连接设备。\n')
 
 
 def build(destination, platforms=EXPORTS, include_ui=False, archives=False):
@@ -188,7 +192,7 @@ def build(destination, platforms=EXPORTS, include_ui=False, archives=False):
         raise ValueError('MCP export is not implemented')
     skill_sources()
     load_roles()
-    validate_tree(ROOT, exclude=('.git', '.venv', '.cache', 'dist', 'output', '__pycache__', '.industrial-agent', '.industrial-agent-cache'))
+    validate_tree(ROOT, exclude=('.git', '.venv', '.cache', 'local-tests', 'dist', 'output', '__pycache__', '.industrial-agent', '.industrial-agent-cache'))
     destination = Path(destination).absolute()
     if destination.is_symlink():
         raise ValueError(f'output must not be a symlink: {destination}')
@@ -248,7 +252,7 @@ if __name__ == '__main__':
     parser.add_argument('--output', default=str(ROOT / 'output'))
     parser.add_argument('--platform', choices=(*EXPORTS, 'all'), default='all')
     parser.add_argument('--archives', action='store_true', help='Create per-host ZIP downloads and SHA256SUMS')
-    parser.add_argument('--with-ui', action='store_true', help='Include the optional UI archive')
+    parser.add_argument('--with-components', '--with-ui', dest='with_ui', action='store_true', help='Include optional Vue HMI component reference source')
     args = parser.parse_args()
     chosen = EXPORTS if args.platform == 'all' else (args.platform,)
     output = build(args.output, chosen, args.with_ui, args.archives)

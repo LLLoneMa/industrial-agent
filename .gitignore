@@ -6,3 +6,7 @@ output/
 .cache/
 .industrial-agent/
 .industrial-agent-cache/
+node_modules/
+
+# 本机组件开发测试，不进入版本库或发布产物
+/local-tests/
