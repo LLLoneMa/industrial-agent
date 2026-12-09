@@ -6,7 +6,7 @@ import sys
 import tempfile
 import unittest
 
-from initialize import ROOT, workspace_roots
+from initialize import ROOT, workspace_roots, add_workspace_root
 
 
 class MultiRootTests(unittest.TestCase):
@@ -58,6 +58,51 @@ class MultiRootTests(unittest.TestCase):
                         '--workspace-folder', str(roots[0]), '--workspace-folder', str(roots[1]), '--check']
             result = subprocess.run(explicit, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_append_business_root_preserves_jsonc_and_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / 'hmi').mkdir()
+            workspace = root / 'system.code-workspace'
+            original = b'\xef\xbb\xbf{// keep header\n"folders":[{"path":"hmi"}, // keep folder\n],"settings":{"url":"https://host/[]",},}'
+            workspace.write_bytes(original)
+            self.assertTrue(add_workspace_root(workspace, root, dry_run=True))
+            self.assertEqual(original, workspace.read_bytes())
+            self.assertFalse(workspace.with_name(workspace.name + '.industrial-agent.bak').exists())
+            self.assertTrue(add_workspace_root(workspace, root))
+            self.assertEqual([root.resolve() / 'hmi', root.resolve()], workspace_roots(workspace))
+            self.assertIn('// keep folder', workspace.read_text())
+            self.assertIn('"settings":{"url":"https://host/[]",}', workspace.read_text())
+            self.assertEqual(original, workspace.with_name(workspace.name + '.industrial-agent.bak').read_bytes())
+            after = workspace.read_bytes()
+            self.assertFalse(add_workspace_root(workspace, root))
+            self.assertEqual(after, workspace.read_bytes())
+
+    def test_append_installs_one_copy_and_check_is_read_only(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ('hmi', 'realtime'):
+                (root / name).mkdir()
+            workspace = root / 'system.code-workspace'
+            workspace.write_text('{"folders":[{"path":"hmi"},{"path":"realtime"}]}')
+            command = [sys.executable, '-B', str(ROOT / 'scripts/initialize.py'), '--host', 'copilot',
+                       '--workspace', str(root), '--add-workspace-root', str(workspace), '--offline']
+            before = workspace.read_bytes()
+            result = subprocess.run(command + ['--check'], capture_output=True, text=True)
+            self.assertNotEqual(0, result.returncode)
+            self.assertEqual(before, workspace.read_bytes())
+            result = subprocess.run(command + ['--plan'], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(before, workspace.read_bytes())
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertTrue((root / '.github/copilot-instructions.md').is_file())
+            self.assertFalse((root / 'hmi/.github').exists())
+            self.assertFalse((root / 'realtime/.github').exists())
+            after = {p: p.stat().st_mtime_ns for p in root.rglob('*') if p.is_file()}
+            result = subprocess.run(command + ['--check'], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(after, {p: p.stat().st_mtime_ns for p in root.rglob('*') if p.is_file()})
 
     def test_invalid_root_or_uri_fails_before_any_install(self):
         with tempfile.TemporaryDirectory() as temporary:

@@ -18,7 +18,7 @@ MARKER_TEXT = 'industrial-ai-assistant export v2\n'
 PLATFORMS = ('copilot', 'claude-code', 'codex', 'workbuddy')
 EXPORTS = ('agent-plugin',) + PLATFORMS
 IGNORE = shutil.ignore_patterns('.DS_Store', '__pycache__', '*.pyc', '.industrial-skill.json')
-RUNTIME_SCRIPTS = ('initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py')
+RUNTIME_SCRIPTS = ('uninstall.py', 'bootstrap.py', 'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py')
 
 
 def skill_sources():
@@ -153,7 +153,7 @@ def populate(platform, output, include_ui=False):
         write(output / 'install.py',
               'from pathlib import Path\nimport sys\n'
               f'sys.path.insert(0, str(Path(__file__).resolve().parent / {root!r} / \'scripts\'))\n'
-              'from initialize import main\n'
+              'from bootstrap import main\n'
               f'if __name__ == \'__main__\':\n    sys.argv[1:1] = [\'--host\', {platform!r}]\n    sys.exit(main())\n')
         shutil.copy2(ROOT / 'requirements-dev.txt', output / 'requirements.txt')
     if platform == 'copilot':
@@ -169,7 +169,7 @@ def populate(platform, output, include_ui=False):
             {**{key: value for key, value in manifest.items() if key != '$schema'},
              'skills': './.codebuddy/skills/', 'agents': './.codebuddy/agents/'},
             ensure_ascii=False, indent=2) + '\n')
-    installer_hint = ('推荐运行 python3.11 install.py --workspace /业务根目录，先安装 requirements.txt 中的依赖。'
+    installer_hint = (f'先按 [{base.relative_to(output) / "skills/industrial-initialize/references/python-runtime.md"}]({base.relative_to(output) / "skills/industrial-initialize/references/python-runtime.md"}) 的规则执行环境准备：安装 Agent 用现有 Python 3.8+ 执行 install.py --workspace /业务根目录，前置脚本自动选择兼容环境；依赖来自包内 requirements-dev.txt（与 requirements.txt 一致）。'
                       if platform in PLATFORMS else
                       '标准插件包按宿主支持加载；接入项目入口请运行 scripts/initialize.py --host 实际宿主 --workspace /业务根目录。')
     write(output / 'INSTALL.md', '# Industrial Agent\n\n'
@@ -180,7 +180,9 @@ def populate(platform, output, include_ui=False):
           '\n\n用户直接描述任务，按需 --ensure 补缺失技能并展示进度。源码安装器默认安装自有技能并合并项目指令，'
           '外部依赖从固定来源获取；文件指导与原生工具、hooks 分开验证。'
           '\n\narchives/skills/workbuddy 下的逐项 ZIP 是补充独立包，不属于宿主安装目录；完整包内的单个技能目录依赖公共资源，不应单独拷走。'
-          '可选 Vue 组件源码位于 references/hmi-common-components，仅在 --with-components（兼容 --with-ui）时包含。构建不安装、发布或连接设备。\n')
+          '可选 Vue 组件源码位于 references/hmi-common-components，仅在 --with-components（兼容 --with-ui）时包含。构建不安装、发布或连接设备。'
+          '\n\n卸载：完整宿主包运行 python3 install.py --workspace /业务根目录 --uninstall（可先加 --plan）；通用包使用 scripts/uninstall.py --host 实际宿主 --workspace /业务根目录。'
+          '仅移除未修改的助手受管内容，保留 docs、补充资料、业务源码及其他用户配置，不直接删除宿主配置目录。\n')
 
 
 def build(destination, platforms=EXPORTS, include_ui=False, archives=False):

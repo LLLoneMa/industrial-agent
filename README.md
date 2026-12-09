@@ -17,12 +17,12 @@
 └── 其他应用/
 ```
 
-在对应宿主的 Agent 聊天中粘贴下面的提示词即可，无需手动执行安装脚本。Agent 需要文件、下载和命令执行能力，执行环境需要 Python 3.11+；安装过程会说明目标路径和结果。
+在对应宿主的 Agent 聊天中粘贴下面的提示词即可，无需手动执行安装脚本。Agent 会自动检查路径和运行环境，必要时展示准备进度；仅在缺少条件或目标有歧义时提示。
 
 ### WorkBuddy
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的说明，将 industrial-agent 安装到当前业务根目录，宿主为 WorkBuddy。先核对并说明目标路径，只安装一套供 HMI、RT 和其他子应用共同使用。完成后检查安装结果并说明如何开始。
+请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 WorkBuddy。完成后检查并报告结果。
 ```
 
 ### GitHub Copilot
@@ -30,22 +30,93 @@
 在 VS Code 或 code-server 的 Copilot Agent 聊天中发送：
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的说明，将 industrial-agent 安装到当前 IDE 打开的整个业务根目录，宿主为 GitHub Copilot。先说明目标绝对路径，只安装一套，不分别安装到 HMI／RT 子工程。code-server、Remote 或容器使用远程项目路径，不装到本机或 IDE 扩展目录；若当前仅打开多个子工程，引导我打开整个业务根目录，不擅改 workspace。完成后检查安装结果并说明如何开始。
+请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 GitHub Copilot；允许将业务根目录加入现有多根 workspace。完成后检查并报告结果。
 ```
 
 ### Codex
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的说明，将 industrial-agent 安装到当前业务根目录，宿主为 Codex。先核对并说明目标路径，只安装一套供 HMI、RT 和其他子应用共同使用。完成后检查安装结果并说明如何开始。
+请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 Codex。完成后检查并报告结果。
 ```
 
 ### Claude Code
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 中 docs/setup.md 的说明，将 industrial-agent 安装到当前业务根目录，宿主为 Claude Code。先核对并说明目标路径，只安装一套供 HMI、RT 和其他子应用共同使用。完成后检查安装结果并说明如何开始。
+请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 Claude Code。完成后检查并报告结果。
 ```
 
 安装后，在同一业务根目录新建或刷新聊天，直接描述任务，**不需要每次初始化**。若已有本地安装包，可将提示词中的仓库来源替换为包的实际路径。安装与发现问题见 [接入说明](docs/setup.md)。
+
+## 安装后的目录
+
+以下是业务项目安装后的主要结构，只会生成所选宿主的配置；安装记录等辅助文件已省略。
+
+### WorkBuddy
+
+```text
+业务根目录/
+├── .codebuddy/
+│   ├── rules/industrial-assistant.md   助手入口
+│   ├── agents/                        四个角色
+│   └── skills/                        技能及必要参考
+├── docs/                              业务文档与补充资料（如有）
+├── hmi/
+└── realtime/
+```
+
+### GitHub Copilot
+
+```text
+业务根目录/
+├── .github/
+│   ├── copilot-instructions.md         助手入口
+│   ├── agents/                        四个角色
+│   └── skills/                        技能及必要参考
+├── docs/                              业务文档与补充资料（如有）
+├── hmi/
+└── realtime/
+```
+
+VS Code 与 code-server 使用相同的项目布局；远程环境中的文件保存在远程业务根目录。
+
+### Codex
+
+```text
+业务根目录/
+├── AGENTS.md                          助手入口
+├── .agents/skills/                    技能及必要参考
+├── .codex/agents/                     四个角色
+├── docs/                              业务文档与补充资料（如有）
+├── hmi/
+└── realtime/
+```
+
+### Claude Code
+
+```text
+业务根目录/
+├── CLAUDE.md                          助手入口
+├── .claude/
+│   ├── agents/                        四个角色
+│   └── skills/                        技能及必要参考
+├── docs/                              业务文档与补充资料（如有）
+├── hmi/
+└── realtime/
+```
+
+入口会合并到已有项目指令中，其他配置保留。四个平台也可能有 `.industrial-agent/`，保存运行环境记录及按需创建的 Python 隔离环境，不用于存放业务资料。
+
+**`docs/` 属于你的业务项目，不是助手安装目录。** 安装和更新不会创建空资料目录或覆盖已有文档，卸载不会删除它。开发任务会按需读取相关资料，仅在任务需要且已获授权时新增或修改文档。助手自身的规则与参考随技能保存，不混入业务 `docs/`。
+
+## 卸载
+
+在原宿主聊天中发送：
+
+```text
+请按 industrial-agent 的卸载说明，从当前业务根目录移除该助手，保留所有业务代码、docs、补充资料和用户配置；被我修改过的助手文件保留并说明。
+```
+
+卸载只清理助手管理的技能、角色和入口段落，不直接删除整个 `.github` 等目录。你的截图、工艺资料和其他项目文档不会被删除。详细范围见 [卸载说明](docs/setup.md#卸载与资料保留)。
 
 ## 准备项目资料
 

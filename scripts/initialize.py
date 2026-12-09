@@ -205,6 +205,73 @@ def ensure_skills(destination, selected, host=None, workspace=None, search_dirs=
     return results
 
 
+def add_workspace_root(workspace_file, root, dry_run=False):
+    """Append one IDE folder without reformatting JSONC or installing sibling copies."""
+    workspace_file = Path(workspace_file).absolute()
+    root = Path(root).resolve()
+    if workspace_file.is_symlink() or not workspace_file.is_file() or not root.is_dir():
+        raise ValueError('需要实际存在的业务根目录和非符号链接 workspace 文件')
+    original = workspace_file.read_bytes()
+    text = original.decode('utf-8-sig')
+    # Keep offsets stable while hiding comments; quoted strings are preserved.
+    masked = re.sub(r'("(?:\\.|[^"\\])*")|//[^\n]*|/\*.*?\*/',
+                    lambda m: m.group(1) or re.sub(r'[^\r\n]', ' ', m.group()), text, flags=re.S)
+    clean = re.sub(r'("(?:\\.|[^"\\])*")|,\s*(?=[}\]])',
+                   lambda m: m.group(1) or '', masked)
+    data = json.loads(clean)
+    if not isinstance(data, dict) or not isinstance(data.get('folders'), list):
+        raise ValueError('workspace 文件必须包含 folders 数组')
+    for folder in data['folders']:
+        if not isinstance(folder, dict) or not isinstance(folder.get('path'), str):
+            raise ValueError('自动追加仅支持 path 文件夹；URI 工作区请通过 IDE 添加业务根目录')
+        if (workspace_file.parent / folder['path']).resolve() == root:
+            return False
+    tokens = list(re.finditer(r'"(?:\\.|[^"\\])*"|[{}\[\]:,]', masked))
+    depth, arrays = 0, []
+    for index, token in enumerate(tokens):
+        value = token.group()
+        if depth == 1 and value == '"folders"' and [t.group() for t in tokens[index+1:index+3]] == [':', '[']:
+            arrays.append(index + 2)
+        depth += (value in ('{', '[')) - (value in ('}', ']'))
+    if len(arrays) != 1:
+        raise ValueError('folders 定义不唯一，保留原 workspace')
+    start = arrays[0]
+    depth = 0
+    for token in tokens[start:]:
+        value = token.group()
+        depth += (value == '[') - (value == ']')
+        if depth == 0:
+            end = token.start()
+            break
+    inside = masked[tokens[start].end():end].rstrip()
+    separator = ',' if inside and not inside.endswith(',') else ''
+    newline = '\r\n' if '\r\n' in text else '\n'
+    entry = json.dumps({'path': str(root)}, ensure_ascii=False)
+    updated = text[:end] + separator + newline + '    ' + entry + newline + '  ' + text[end:]
+    if dry_run:
+        return True
+    backup = workspace_file.with_name(workspace_file.name + '.industrial-agent.bak')
+    if backup.is_symlink():
+        raise ValueError('workspace 备份路径为符号链接，保留原文件')
+    if not backup.exists():
+        with backup.open('xb') as handle:
+            handle.write(original)
+    if workspace_file.read_bytes() != original:
+        raise ValueError('workspace 在准备期间被修改，请重新读取后重试')
+    encoded = updated.encode('utf-8')
+    if original.startswith(b'\xef\xbb\xbf'):
+        encoded = b'\xef\xbb\xbf' + encoded
+    with tempfile.NamedTemporaryFile(dir=workspace_file.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+        handle.write(encoded)
+    try:
+        temporary.chmod(workspace_file.stat().st_mode & 0o777)
+        temporary.replace(workspace_file)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return True
+
+
 def workspace_roots(workspace_file=None, folders=()):
     """Resolve explicitly selected roots; never guess a common parent or change the IDE."""
     roots = list(folders)
@@ -245,6 +312,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', choices=(*HOST_PATHS, 'custom'), required=True)
     parser.add_argument('--workspace', type=Path, help='默认目标：整个业务根目录，仅安装一套助手')
+    parser.add_argument('--add-workspace-root', type=Path, help='显式允许将 --workspace 追加到指定 .code-workspace；不逐根安装')
     parser.add_argument('--workspace-file', type=Path, help='可选独立多根模式：读取 folders 并分别安装，仅用于用户明确要求逐根接入')
     parser.add_argument('--workspace-folder', action='append', type=Path, default=[], help='可选独立多根模式：显式选择多个根目录，可重复；每根安装一套')
     parser.add_argument('--dest', type=Path, help='Required for a custom host; explicit override for other hosts')
@@ -262,6 +330,9 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
     JSON_EVENTS = args.events_json
+    if args.add_workspace_root and (not args.workspace or args.host != 'copilot' or
+            any((args.workspace_file, args.workspace_folder, args.dest, args.skill, args.ensure))):
+        parser.error('--add-workspace-root 需要 copilot 和单个 --workspace；不能与逐根或单技能模式混用')
     if args.workspace_file or args.workspace_folder:
         if args.workspace or args.dest or args.report or args.host == 'custom' or (args.workspace_file and args.workspace_folder):
             parser.error('多根模式不与 --workspace、--dest、--report 或 custom 宿主混用；文件和显式目录二选一')
@@ -300,6 +371,16 @@ def main(argv=None):
         destination = args.workspace / HOST_PATHS[args.host]
     else:
         parser.error('use --workspace for a supported host or --dest for an explicit skills directory')
+    if args.add_workspace_root:
+        try:
+            pending = add_workspace_root(args.add_workspace_root, args.workspace, dry_run=True)
+            if args.check and pending:
+                raise ValueError('业务根目录尚未加入指定 workspace；--check 保持只读')
+            emit('workspace', path=str(args.add_workspace_root), root=str(args.workspace),
+                 message='将追加业务根目录（仅预览时不写入）' if pending else '业务根目录已存在，不重复添加')
+        except (ValueError, OSError) as error:
+            emit('failed', skill='workspace', reason=str(error))
+            return 1
     if args.check:
         if not args.workspace or args.host not in HOST_PATHS or any((args.ensure, args.plan, args.update, args.all, args.skill, args.dest, args.report)):
             parser.error('--check needs a supported --host and --workspace; cannot combine with install options')
@@ -333,6 +414,10 @@ def main(argv=None):
                 emit('agents', host=args.host, paths=[str(path) for path in agents])
                 target = connect_workspace(args.workspace, args.host)
                 emit('bootstrap', path=str(target), message='在此工程目录新建或刷新宿主会话后直接描述任务；可用 --check 核对入口文件')
+                if args.add_workspace_root:
+                    changed = add_workspace_root(args.add_workspace_root, args.workspace)
+                    emit('workspace', path=str(args.add_workspace_root), added=changed,
+                         message='保留原 folders 和 settings；刷新 IDE／新建聊天后验证入口实际加载')
     except (ValueError, OSError) as error:
         emit('failed', skill='initialization', reason=str(error))
         return 1

@@ -19,7 +19,7 @@ description: 工业开发任务总入口：处理 HMI、RT、IT 服务及跨端�
 
 1. 识别目标 workspace、HMI 与 RT 对应关系、公开接口、对象源定义、生成同步、构建与隔离测试。记录事实、假设和阻塞项，能从代码取得的信息不反复询问。
 2. **使用前按需检查**：用户直接描述任务即可，不要求先初始化。先匹配本次所需技能，查看宿主已提供的技能与真实路径；已有适用技能就读取，普通检查无需反复汇报。不能因当前列表未显示就推断未安装。
-   - 宿主未提供或路径不明确时，使用完整助手包中的共享 scripts/initialize.py（相对清单所在目录）；独立安装的 industrial-initialize 使用其 context/scripts/initialize.py；源码仓库使用 scripts/initialize.py，执行 `--ensure --host 实际宿主 --workspace 实际工程 --skill 所需技能`。有宿主已知插件、用户或其他目录时用 --search-dir 传入，避免重复安装；不扫描无关工程。
+   - 宿主未提供或路径不明确时，使用完整助手包中的共享 scripts/initialize.py（相对清单所在目录）；独立安装的 industrial-initialize 使用其 context/scripts/initialize.py；源码仓库使用 scripts/initialize.py，使用 industrial-initialize 规定的已检测 Python 环境执行 `--ensure --host 实际宿主 --workspace 实际工程 --skill 所需技能`。有宿主已知插件、用户或其他目录时用 --search-dir 传入，避免重复安装；不扫描无关工程。
    - 安装器复用已存在且通过检查的技能，只补缺失项。只从固定来源清单安装，不自动升级、不覆盖本地修改。当前技能缺失时使用 industrial-initialize 的安装能力，但不要求用户主动发起该技能。
    - 缺失时在聊天中提示“当前任务需要 xxx，正在安装”，展示逐项成功或失败。不能流式展示时逐项 --skill 调用，在每项前后发进度；已有技能不做无意义的初始化播报。
    - 读取返回的 path 所指 SKILL.md 及必要资源，再继续原任务，不让用户重述。原生发现、hooks 和新增工具注册独立验证；可读指导不等于原生加载。没有 Shell、网络、权限或系统依赖时只阻塞相关任务，说明原因并继续独立工作。

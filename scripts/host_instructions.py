@@ -21,7 +21,7 @@ def instruction_block(entry, resolver):
 
 助手集中安装在业务根目录，安装位置不限制开发读取范围。开始任务先识别整个业务 workspace 的相关项目，按依赖读取 HMI、RT 和服务的配置、源码、接口与工艺资料，不局限终端当前子目录，也不全量预读。多根 workspace 仅访问宿主提供且有权限的相关目录，遵守各工程适用指令；跨工程读取不代表获准修改，缺少路径或权限时说明，不为新增子工程重复安装助手。
 
-使用技能前先看当前宿主已提供的技能及其真实路径；已有适用能力就读取使用，不因为列表没显示就重复安装。需要补齐时，用 [技能检查与安装器]({resolver}) 的 --ensure 模式，仅传本次所需的 --skill；按当前宿主和工程传 --host、--workspace，宿主已知的其他技能目录可用 --search-dir 指定。
+使用技能前先看当前宿主已提供的技能及其真实路径；已有适用能力就读取使用，不因为列表没显示就重复安装。需要补齐时，用 [技能检查与安装器]({resolver}) 的 --ensure 模式，使用初始化技能规定的已检测 Python 环境执行，复用已有兼容解释器，必要时通过已有 uv 准备隔离环境，不修改系统 Python；仅传本次所需的 --skill；按当前宿主和工程传 --host、--workspace，宿主已知的其他技能目录可用 --search-dir 指定。
 
 普通检查无需向用户反复汇报。确实缺失时说明“正在安装 xxx 技能”，展示成功或失败；读取返回的 SKILL.md 及必要资源后继续原任务，不要求用户重新发起任务。文件可读与宿主原生发现分别判断，不冒充钩子、工具或原生注册已生效。
 
@@ -43,7 +43,8 @@ def connect_workspace(workspace, host):
     skills = {'codex': '.agents/skills', 'claude-code': '.claude/skills', 'copilot': 'skills', 'workbuddy': '../skills'}[host]
     block = instruction_block(f'{skills}/industrial-development/SKILL.md',
                               f'{skills}/industrial-initialize/context/scripts/initialize.py')
-    original = target.read_text() if target.exists() else ''
+    existed = target.exists()
+    original = target.read_text() if existed else ''
     if original.count(START) != original.count(END) or original.count(START) > 1:
         raise ValueError('project instructions contain malformed assistant markers; merge manually')
     if START in original:
@@ -59,6 +60,12 @@ def connect_workspace(workspace, host):
         header = yaml.load(updated.split('---', 2)[1], Loader=UniqueSafeLoader)
         if not isinstance(header, dict) or header.get('enabled', True) is not True or header.get('alwaysApply', True) is not True:
             raise ValueError('现有 WorkBuddy 入口规则已禁用或非始终加载，保留设置；需手动确认启用后接入')
+    receipt = workspace / Path(HOST_PATHS[host]).parent / '.industrial-entry.json'
+    if receipt.is_symlink() or not receipt.resolve().is_relative_to(workspace):
+        raise ValueError('入口所有权记录必须位于业务根目录内')
+    previous = json.loads(receipt.read_text()) if receipt.is_file() else {}
+    if not isinstance(previous, dict):
+        raise ValueError('入口所有权记录无效，保留原文件')
     if updated != original:
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=target.parent, delete=False) as file:
@@ -69,6 +76,11 @@ def connect_workspace(workspace, host):
             temporary.replace(target)
         finally:
             temporary.unlink(missing_ok=True)
+    installed = updated[updated.index(START):updated.index(END) + len(END)]
+    receipt.parent.mkdir(parents=True, exist_ok=True)
+    receipt.write_text(json.dumps({'path': INSTRUCTION_PATHS[host],
+                                  'created': previous.get('created', not existed),
+                                  'block_sha256': hashlib.sha256(installed.encode()).hexdigest()}, indent=2) + '\n')
     return target
 
 

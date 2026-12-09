@@ -167,6 +167,7 @@ class ExportTests(unittest.TestCase):
                     self.assertIsNone(package.testzip())
                     package.extractall(extracted)
                 workspace = root / 'projects with spaces' / host
+                workspace.mkdir(parents=True)  # An IDE-provided root must actually exist.
                 command = [sys.executable, '-B', str(extracted / 'install.py'), '--workspace', str(workspace)]
                 result = subprocess.run(command, capture_output=True, text=True)
                 self.assertEqual(0, result.returncode, result.stdout + result.stderr)
@@ -180,6 +181,20 @@ class ExportTests(unittest.TestCase):
                                         capture_output=True, text=True)
                 self.assertEqual(0, result.returncode, result.stdout + result.stderr)
                 self.assertIn('技能可用', result.stdout)
+                # Uninstall can run from the installed resolver after deleting the download.
+                docs = workspace / 'docs/references/process/user-notes.md'
+                docs.parent.mkdir(parents=True)
+                docs.write_text('Keep user process material.')
+                user_config = workspace / Path(HOST_PATHS[host]).parent / 'user-settings.txt'
+                user_config.write_text('Keep user settings.')
+                bootstrap = resolver.with_name('bootstrap.py')
+                result = subprocess.run([sys.executable, '-B', str(bootstrap), '--host', host,
+                                         '--workspace', str(workspace), '--uninstall'],
+                                        capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertEqual('Keep user process material.', docs.read_text())
+                self.assertEqual('Keep user settings.', user_config.read_text())
+                self.assertFalse((workspace / HOST_PATHS[host] / 'hmi-development').exists())
             # Rebuilding archived outputs must safely replace the previous managed tree.
             build(output, ('workbuddy', 'copilot', 'codex', 'claude-code'), archives=True)
             self.assertTrue((output / 'archives/SHA256SUMS').is_file())
