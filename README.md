@@ -4,7 +4,15 @@
 
 - **HMI**：基于实际工艺深度设计画面、业务组件、操作交互与变量绑定。Vue 3 默认使用 antdv-next，React 默认使用 Ant Design（antd）；用户指定其他组件库时遵循其选择，已有工程优先沿用现有方案。
 - **RT**：根据真实工艺使用 C／ST 开发控制逻辑、状态机、时序、联锁和故障恢复，沿用工程实际工具链。
-- **服务与测试**：网关、报警、用户、配方优先复用和配置，特殊需求再扩展；覆盖相关模块及 HMI／RT 联合验证。
+- **配套服务**：网关、报警、用户、配方等模块服务默认开箱即用，助手按 workspace 中对应项目的 README 和现有接口接入 HMI／RT，默认不进行扩展开发。
+- **测试**：覆盖 HMI／RT 及相关模块联合验证。
+
+| 配套服务 | 主要用途 |
+| --- | --- |
+| `edge-gateway` | OPC UA、Modbus 等协议接入及报警接入 |
+| `alarm-server`、`alarm-database` | 报警服务及配套数据能力 |
+| `user-server`、`user-database` | 为 HMI 提供用户登录和用户管理 |
+| 配方服务 | 保存配方参数，接入方式见实际配套项目 README |
 
 ## 安装
 
@@ -156,7 +164,7 @@ VS Code 与 code-server 使用相同的项目布局；远程环境中的文件�
 | 角色 | 职责 |
 | --- | --- |
 | [工艺与需求负责人](agents/process-requirements-lead.md) | 整理真实工艺、IT／OT 需求、操作流程和验收条件 |
-| [IT 工程师](agents/it-engineer.md) | 负责非实时应用，核心是 HMI 深度设计与实现，按需扩展网关等服务 |
+| [IT 工程师](agents/it-engineer.md) | 负责非实时应用，核心是 HMI 深度设计与实现，按配套项目 README 接入已有服务 |
 | [OT 工程师](agents/ot-engineer.md) | 根据真实工艺深度开发 C／ST RT 应用，完成控制逻辑、联锁和恢复 |
 | [测试工程师](agents/test-engineer.md) | 组织各模块、接口、HMI／RT 联合及回归测试，核对实际证据 |
 

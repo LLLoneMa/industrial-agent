@@ -7,6 +7,8 @@ description: 在 Vue 3 / React HMI 页面复用 工程现有连接模块（如 c
 
 ## 参考资料读取时机
 
+设备绑定经过网关或与报警、权限、配方链路相关时，读取 [配套服务使用参考](../../references/services.md)，从实际 workspace 的公开客户端及适配层确认调用方式，不新建第二套连接或虚构接口。
+
 开始接入变量、订阅、读写或连接恢复逻辑前，读取 [HMI 绑定与命令参考](../../references/hmi.md) 和 [工程边界](../../references/workflow.md)。整理绑定及命令映射前读取 [交付格式](../../references/delivery.md)。沿用目标工程真实公开 API。
 
 ## 变量访问文件约定
