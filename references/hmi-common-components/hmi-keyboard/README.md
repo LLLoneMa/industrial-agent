@@ -42,4 +42,4 @@ patchedDependencies:
 
 本示例不打包基础／词组词库。中文输入时由目标项目提供与引擎格式兼容的静态 JSON，并通过 dictionary、phraseDictionary 指定 URL；默认 URL 是 BASE_URL 下的 dicts/baseDict.json 与 dicts/phrases.json，不代表文件已存在。保留所选词库的来源与许可。数字模式不需要词库；词库缺失或异常按组件逻辑降级，不伪造中文候选可用。
 
-焦点、Popover、Shadow DOM 和触屏表现需要目标浏览器核验。键盘只产生界面事件，不发送设备命令、不生成 OD 文件，也不代替设备权限或 RT 联锁。
+焦点、Popover、Shadow DOM 和触屏表现需要目标浏览器核验。键盘只产生界面事件，由目标应用处理数据提交。

@@ -7,10 +7,11 @@ description: 将用户描述驱动为实际 Vue 3 / React HMI 代码交付：识
 
 ## UI 组件库选择
 
-- 用户显式指定 UI 组件库时，以用户选择为准，按实际框架和该库规范设计、封装与实现；若与工程框架不兼容，先说明冲突并确认适配方案，不静默换库。
-- 用户未指定时，新建 HMI 默认采用 Vue 3 + antdv-next；Vue 3 工程新增 UI 能力默认选用 antdv-next。已有工程优先复用现有组件库与主题，不为默认选型自动迁移或引入第二套 UI 库。
-- React HMI 默认使用 Ant Design（依赖包 `antd`）；已有工程优先沿用现有组件库与主题。Vue 3 使用 antdv-next，React 使用 Ant Design，按实际框架选择对应组件、API 与封装方式，不跨框架直接导入。
-- 开发前检查实际依赖与版本，仅安装当前任务缺少的必要依赖；业务封装遵循所选组件库，参考示例不覆盖用户选型。
+开发前读取 [UI 组件库选择](../../references/hmi.md#ui-组件库选择)：Vue 3 默认 antdv-next，React 默认 Ant Design（antd）；用户显式选择优先，已有工程不自动迁移。
+
+## 跨项目上下文
+
+开发 HMI 时按需核对对应 RT 定义、服务接口与 OD 资料，执行 [Workspace 内跨项目读取](../../references/workflow.md#workspace-内跨项目读取)；不局限当前子目录、不重复安装助手，遵守各工程指令、权限和 OD 默认只读约定。
 
 ## 参考资料读取时机
 
@@ -18,12 +19,9 @@ description: 将用户描述驱动为实际 Vue 3 / React HMI 代码交付：识
 
 开始 HMI 工艺分析、设计或代码修改前，读取 [共同流程](../../references/workflow.md) 和 [HMI 开发参考](../../references/hmi.md)。开始整理交付与验证证据时读取 [交付格式](../../references/delivery.md)。用户提供画面、交互或组件参考时，再读取与本次页面相关的资料；不默认解压可选 UI 包或加载全部参考。
 
-
-
-
 ## 变量访问文件约定
 
-HMI 变量访问依据为 `<HMI项目根目录>/assets/available_objects.js`，默认由 OD 插件根据对应 RT 变量导出、用户放置。开始真实变量绑定前先只读核对文件与所需变量；文件缺失、不可解析或需求变量不存在时，列明路径和缺口，提示用户用 OD 插件导出／重新导出并放置到该位置。遵循 [变量文件与缺失处理](../../references/hmi.md#hmi-变量访问文件与缺失处理)：不自行生成、补字段或覆盖，不从任意 generated 副本替代，不因缺失擅改 RT；仅阻塞依赖部分，用户提供后重新核对。布局或方案阶段不编造实际绑定，演示数据须有明确演示需求并标记。
+真实绑定前读取并执行 [变量文件与缺失处理](../../references/hmi.md#hmi-变量访问文件与缺失处理)。通常使用 `<HMI项目根目录>/assets/available_objects.js`，已有 `src/assets` 等路径以实际引用为准；文件由 OD 插件导出、用户放置，默认只读。文件或变量缺失时引导用户导出／重新导出，不生成替代文件；仅阻塞依赖部分。
 
 ## 输入与工作目标
 
@@ -65,7 +63,6 @@ HMI 变量访问依据为 `<HMI项目根目录>/assets/available_objects.js`，�
 
 对“增加只读状态页并保留原功能”的需求，工艺与需求负责人明确显示范围和验收；IT 工程师核对现有对象、实现 Vue 3 / React 页面并自测；测试工程师验证连接异常、导航、订阅清理和回归。只有对象或命令语义需要改变时，才请 OT 工程师参与并转跨端流程。
 
-
 ## 输出与完成标准
 
 用 [开发任务模板](../../references/delivery.md) 记录任务与证据；小任务可用简表。必要的 [复用记录](../../references/delivery.md)、[绑定映射](../../references/delivery.md)、Vue 3 / React 改动及 [验收记录](../../references/delivery.md) 都应能互相追踪。
@@ -75,12 +72,13 @@ HMI 变量访问依据为 `<HMI项目根目录>/assets/available_objects.js`，�
 ## 相关资料
 
 - [工程复用与能力核对](../../references/workflow.md)：布局按任务选择，通信和变量绑定优先沿用。
-- [工业共同约定](../../references/workflow.md)、[对象来源](../../references/hmi.md) 与 可选 UI 资源（资源目录，按实际可用情况使用）。
+- [工业共同约定](../../references/workflow.md)、[对象来源](../../references/hmi.md)。
 
-触屏页面同时采用 hmi-screen-design 的字体、命中区、少滚动及输入法验收。HMI中的设备工作仅涉及connection.ts公开变量绑定及读写调用，不研究或改动更下层。
+触屏页面同时采用 hmi-screen-design 的字体、命中区、少滚动及输入法验收。HMI中的设备工作仅涉及工程现有连接模块（如 connection.ts）公开变量绑定及读写调用，不研究或改动更下层。
 
 工艺与需求负责人与 IT 工程师可按视觉实现、反模板审查、交互细节或UI/UX任务选择四项UI技能，不要求每次全执行；以hmi-screen-design与实际工程约定优先。
 
 ## 业务组件封装参考
 
-需要封装或改造 HMI 业务组件时，按需读取 `references/hmi-common-components/README.md`，选择 HmiInput、HmiKeyboard、HmiSegmented 或 HmiRepeatButton，再读取该组件子目录的 README 和 SFC。先确认二次封装来源、需要安装的依赖、局部辅助文件与业务提交边界，按目标工程实现；已有组件满足时直接复用。示例默认不随核心包提供，缺少时不假定已安装；不要整包复制、生成额外测试／Demo 工程或迁移到 React 中直接使用 .vue，也不把示例事件当设备反馈。实际业务任务所需的验证仍按工程要求执行。
+封装业务组件前按 [可选 HMI 组件读取时机](../../references/hmi.md#可选-hmi-组件读取时机) 选择示例，读取其独立 README、相关 SFC 与依赖；不整包复制。示例源码基于 Vue 3；React、其他框架或 UI 库按索引中的迁移规则适配业务行为、组件 API 和生命周期，并在目标工程验证；测试属于开发验证，不随组件参考发布。
+

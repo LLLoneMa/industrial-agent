@@ -169,12 +169,12 @@ def populate(platform, output, include_ui=False):
             {**{key: value for key, value in manifest.items() if key != '$schema'},
              'skills': './.codebuddy/skills/', 'agents': './.codebuddy/agents/'},
             ensure_ascii=False, indent=2) + '\n')
-    installer_hint = ('推荐运行 python3 install.py --workspace /目标工程，先安装 requirements.txt 中的依赖。'
+    installer_hint = ('推荐运行 python3.11 install.py --workspace /业务根目录，先安装 requirements.txt 中的依赖。'
                       if platform in PLATFORMS else
-                      '标准插件包按宿主支持加载；接入项目入口请运行 scripts/initialize.py --host 实际宿主 --workspace /目标工程。')
+                      '标准插件包按宿主支持加载；接入项目入口请运行 scripts/initialize.py --host 实际宿主 --workspace /业务根目录。')
     write(output / 'INSTALL.md', '# Industrial Agent\n\n'
-          '完整包请整体复制或按宿主布局合并，保留 skills、references、agents、scripts 和清单之间的相对路径。'
-          + installer_hint + '已有规则保留，安装后新建宿主会话。'
+          '完整包解压到临时目录，保留内部相对路径，使用安装入口接入目标业务根目录，不直接覆盖现有宿主配置。'
+          + installer_hint + '默认仅在 IDE 打开的整个业务根目录安装一套，覆盖 HMI、RT 和其他子应用；不自动逐根安装。已有规则保留，安装后新建宿主会话。'
           '\n\nCodex 使用 .agents/skills、.codex/agents 和 AGENTS.md；Copilot 使用 .github；'
           'WorkBuddy 使用 .codebuddy/skills、agents 和 rules/industrial-assistant.md。Claude 仍支持原生插件布局。'
           '\n\n用户直接描述任务，按需 --ensure 补缺失技能并展示进度。源码安装器默认安装自有技能并合并项目指令，'

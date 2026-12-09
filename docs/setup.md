@@ -1,10 +1,10 @@
 # 接入与验证
 
-面向使用者的四宿主安装提示词、项目选择和任务示例见根目录 [README](../README.md)。本页供执行安装的 Agent 和维护者查阅。源码需要 Python 3.11+、curl、requirements-dev.txt 中的 Python 依赖；资源包使用 requirements.txt。
+面向使用者的四宿主安装提示词、项目选择和任务示例见根目录 [README](../README.md)。本页是安装位置、范围及参数的维护依据，供执行安装的 Agent 和维护者查阅。源码运行需要 Python 3.11+ 及 requirements-dev.txt 中的 Python 依赖；资源包使用 requirements.txt。外部技能在线下载需要 curl，已有本地资源的核心安装无需下载外部技能。
 
-## Agent 执行安装的命令
+## 默认安装规则与命令
 
-必须安装到目标业务项目根目录。安装前结合宿主打开的工作区、工程清单和目录结构确定根目录，并向用户说明绝对路径；有歧义才询问。不把 src、assets、下载/解压目录或宿主配置目录当作根目录。HMI 与 RT 属于同一 workspace 时使用共同根目录，不必分别安装。不能仅凭 Git 根目录判断（单仓库可能包含多个独立项目）。
+必须安装到目标业务项目根目录。安装前结合宿主打开的工作区、工程清单和目录结构确定根目录，并向用户说明绝对路径；有歧义才询问。不把 src、assets、下载/解压目录或宿主配置目录当作根目录。默认在 IDE 打开的整个业务根目录只安装一套，覆盖下面的 HMI／RT 和其他应用；不随子工程增减重复安装。当前仅打开多个子工程时，引导用户在 IDE 中打开整个业务根目录，不默认逐根接入，不擅改 workspace 文件。不能仅凭 Git 根目录判断（单仓库可能包含多个独立项目）。
 
 `--workspace` 必须传上述根目录，而不是技能目录；安装器会在其下创建对应宿主配置。先确定业务项目根目录的绝对路径，再在临时获取的助手源码目录中准备独立环境。不要将目标 workspace 误设为助手源码目录；以下命令使用源码布局：
 
@@ -44,7 +44,7 @@ Windows 使用虚拟环境的 Scripts/python.exe 执行相同命令。缺少 Pyt
 python -B scripts/initialize.py --ensure --host workbuddy --workspace "/业务项目根目录绝对路径" --skill vue
 ```
 
-主流程之外不要写业务代码、修改 OD／available_objects、连接设备或启用额外 hooks。保留用户规则和本地修改；仅报告真正阻塞的冲突，不扩大安装范围。
+安装过程不写业务代码、修改 OD／available_objects、连接设备或启用额外 hooks。保留用户规则和本地修改；仅报告真正阻塞的冲突，不扩大安装范围。
 
 ## VS Code／code-server 中的 Copilot
 
@@ -52,10 +52,33 @@ python -B scripts/initialize.py --ensure --host workbuddy --workspace "/业务�
 
 - VS Code 本地窗口：使用本地打开的业务项目目录。
 - VS Code Remote、Dev Container、code-server：在与当前工作区相同的远程／容器文件系统中执行安装，使用远程绝对路径，不使用浏览器所在电脑的路径。
-- 多根工作区：根据当前任务和工作区文件夹确定一个目标业务根目录；`.code-workspace` 文件不是安装目录，不能任意选第一个文件夹。有歧义才询问。
+- 当前为多根工作区：识别整体业务根目录并引导用户在 IDE 中直接打开该目录，再集中安装一次；不默认向每个 folders 项安装。共同父目录未被 IDE 打开时，不仅写入该处便宣称宿主已接入。
 - 安装前报告目标路径；完成后核对该路径下的 `.github/copilot-instructions.md`、`.github/skills/` 和 `.github/agents/`，再在同一工作区新建／刷新 Copilot 会话验收。code-server 中扩展可用性、登录及指令支持依实际版本检查，不能用文件写入成功代替宿主加载成功。
 
 例如当前远程业务工程为 `/workspaces/water-treatment`，使用 `--host copilot --workspace /workspaces/water-treatment`。助手临时源码可以位于其他目录，二者不混淆。桌面客户端也必须具备目标项目的文件与执行能力，本项目不假定存在统一的“桌面 Copilot 插件安装目录”。
+
+## 集中安装后的跨项目开发
+
+集中安装路径不限制任务读取范围。入口加载后，按业务根目录及宿主实际提供的 workspace 文件夹识别相关 HMI、RT 和服务工程，依据依赖关系按需读取，遵循 references/workflow.md 的跨项目规则；不为读取其他子工程重新安装。若当前目录仅是子工程，先核实整体 workspace，不能把终端 cwd 当作全部工程。新增或移除项目后重新识别实际结构。遵守目标工程指令、访问权限和任务修改范围，路径不可访问时明确说明。
+
+## 可选：独立多根 workspace 安装与检查
+
+这不是默认安装方式。只有用户明确要求多个工程各自独立接入时，才使用以下逐根模式；普通“安装助手”请求使用一个业务根目录，不因发现 `.code-workspace` 自动选择多根参数。该模式会重复安装角色与技能。先向用户展示本次目标目录列表，排除无关项目，不改写 `.code-workspace`。
+
+```sh
+# 文件中的全部 folders 都属于本次业务时；支持 JSONC 注释和尾逗号
+python -B scripts/initialize.py --host copilot --workspace-file "/业务目录/system.code-workspace"
+python -B scripts/initialize.py --host copilot --workspace-file "/业务目录/system.code-workspace" --check
+
+# 仅选择业务相关根目录；也适用于未保存的多根工作区
+python -B scripts/initialize.py --host copilot --workspace-folder "/业务目录/hmi" --workspace-folder "/业务目录/realtime"
+```
+
+完整下载包的 `install.py` 支持相同参数，只需省略固定的 `--host`。其他受支持宿主也可逐根安装，但其跨根发现能力需在实际客户端验收。多根参数不能与 `--workspace`、`--dest`、`--report` 或 custom 宿主混用；`--plan`、`--check`、`--ensure --skill ...` 等操作按根执行。
+
+文件内相对 `path` 以 `.code-workspace` 所在目录解析，绝对路径原样解析，重复目录去重。所有目标必须在执行安装的环境中实际存在；URI／虚拟目录不猜测映射，改用 `--workspace-folder` 提供远程环境实际路径。开始前检查所有路径，再逐根安装并报告进度与失败，某根失败时保留已成功结果，不宣称整体成功。
+
+每个选定根目录各自保存入口、四角色和技能的完整资源，不使用跨目录软链接。这样根目录单独打开或复制后仍能使用；代价是每根有一套小型助手资源。后续按需检查以任务实际所在根目录为 `--workspace`。安装完成逐根 `--check`，再在原多根 IDE 会话中刷新／新建聊天，核对 HMI／RT 任务的入口读取；文件检查成功不等于宿主实际加载。多根窗口中的指令合并、优先级和跨根访问以宿主实际行为为准。
 
 ## 接入范围
 
@@ -96,4 +119,4 @@ WorkBuddy 导出中另有 .workbuddy-plugin/plugin.json，用于声明插件组�
 
 默认产物位于 output/<宿主>/，对应目录就是该宿主的完整安装单元；下载 ZIP 和补充独立技能 ZIP 位于 output/archives/。完整包保留 skills、references、agents、scripts 和清单之间的相对路径，不单独搬走原始技能叶目录。独立 ZIP 包含该技能的必要引用；安装器生成的独立初始化技能使用 context/scripts/initialize.py，可在临时下载目录移除后继续检查依赖。
 
-GitHub CI 每次 push／PR 生成资源附件；v版本号 标签触发正式 Release，标签须匹配 plugin.json。仓库为 https://github.com/LLLoneMa/industrial-agent 。仓库建立不代表代码或 Release 已发布；上传本项目后可按仓库安装，匹配版本标签发布后才有固定下载 URL。每次提交不发布正式版本，构建产物不回写源码。
+GitHub CI 每次 push／PR 生成资源附件；v版本号 标签触发正式 Release，标签须匹配 plugin.json。仓库为 https://github.com/LLLoneMa/industrial-agent 。源码安装以仓库实际可访问版本为准，固定下载 URL 仅在匹配版本的 Release 已发布后可用。每次提交不发布正式版本，构建产物不回写源码。

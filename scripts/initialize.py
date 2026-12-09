@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -204,14 +205,48 @@ def ensure_skills(destination, selected, host=None, workspace=None, search_dirs=
     return results
 
 
-def main():
+def workspace_roots(workspace_file=None, folders=()):
+    """Resolve explicitly selected roots; never guess a common parent or change the IDE."""
+    roots = list(folders)
+    if workspace_file:
+        workspace_file = Path(workspace_file).resolve()
+        # JSONC: preserve strings while stripping comments and trailing commas.
+        tokens = re.findall(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/|[^"/]+|/',
+                            workspace_file.read_text(encoding='utf-8-sig'), re.S)
+        tokens = [t for t in tokens if not t.startswith(('//', '/*'))]
+        text = ''.join(tokens)
+        text = re.sub(r'("(?:\\.|[^"\\])*")|,\s*(?=[}\]])',
+                      lambda m: m.group(1) or '', text)
+        data = json.loads(text)
+        if not isinstance(data, dict) or not isinstance(data.get('folders'), list):
+            raise ValueError('workspace 文件必须包含 folders 数组')
+        for item in data['folders']:
+            if not isinstance(item, dict) or not isinstance(item.get('path'), str) or not item['path']:
+                raise ValueError('workspace folders 仅支持 path；URI／虚拟目录请用 --workspace-folder 指定当前执行环境可访问的实际路径')
+            path = Path(item['path'])
+            roots.append(path if path.is_absolute() else workspace_file.parent / path)
+    resolved = list(dict.fromkeys(Path(root).resolve() for root in roots))
+    if not resolved:
+        raise ValueError('未找到工作区文件夹')
+    for root in resolved:
+        if not root.is_dir():
+            raise ValueError(f'工作区目录不存在或当前环境不可访问：{root}')
+        if any(part in {'.agents', '.codex', '.github', '.claude', '.codebuddy', 'node_modules'}
+               for part in root.parts):
+            raise ValueError(f'不能将宿主配置或依赖目录作为项目根目录：{root}')
+    return resolved
+
+
+def main(argv=None):
     if sys.version_info < (3, 11):
         print('Python 3.11+ is required; run this installer with python3.11 or newer.', file=sys.stderr)
         return 1
     global JSON_EVENTS
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', choices=(*HOST_PATHS, 'custom'), required=True)
-    parser.add_argument('--workspace', type=Path, help='目标业务项目根目录；同一 HMI/RT workspace 使用共同根目录')
+    parser.add_argument('--workspace', type=Path, help='默认目标：整个业务根目录，仅安装一套助手')
+    parser.add_argument('--workspace-file', type=Path, help='可选独立多根模式：读取 folders 并分别安装，仅用于用户明确要求逐根接入')
+    parser.add_argument('--workspace-folder', action='append', type=Path, default=[], help='可选独立多根模式：显式选择多个根目录，可重复；每根安装一套')
     parser.add_argument('--dest', type=Path, help='Required for a custom host; explicit override for other hosts')
     parser.add_argument('--skill', action='append', help='Check or install named skills; repeatable')
     parser.add_argument('--check', action='store_true', help='Verify project entry, native agents and skill resources without writes')
@@ -224,8 +259,35 @@ def main():
     parser.add_argument('--cache', type=Path)
     parser.add_argument('--events-json', action='store_true', help='Stream JSON Lines progress events')
     parser.add_argument('--report', type=Path, help='Optional machine-readable result file')
-    args = parser.parse_args()
+    argv = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(argv)
     JSON_EVENTS = args.events_json
+    if args.workspace_file or args.workspace_folder:
+        if args.workspace or args.dest or args.report or args.host == 'custom' or (args.workspace_file and args.workspace_folder):
+            parser.error('多根模式不与 --workspace、--dest、--report 或 custom 宿主混用；文件和显式目录二选一')
+        try:
+            roots = workspace_roots(args.workspace_file, args.workspace_folder)
+        except (ValueError, OSError) as error:
+            emit('failed', skill='workspace', reason=str(error))
+            return 1
+        # Validate every root before writing anything. Each root remains independently portable.
+        emit('plan', count=len(roots), workspaces=[str(root) for root in roots],
+             message='为每个选定工作区文件夹分别接入；不写共同父目录，不修改 workspace 文件')
+        child_args = []
+        index = 0
+        while index < len(argv):
+            if argv[index] in ('--workspace-file', '--workspace-folder'):
+                index += 2
+                continue
+            if argv[index].startswith(('--workspace-file=', '--workspace-folder=')):
+                index += 1
+                continue
+            child_args.append(argv[index])
+            index += 1
+        failed = False
+        for root in roots:
+            failed = bool(main(child_args + ['--workspace', str(root)])) or failed
+        return int(failed)
     if args.workspace:
         args.workspace = args.workspace.resolve()
         if any(part in {'.agents', '.codex', '.github', '.claude', '.codebuddy', 'node_modules'}

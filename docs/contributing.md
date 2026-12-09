@@ -19,3 +19,51 @@ Superpowers 的复用映射维护在 references/engineering-method.md，原版�
 可选 HMI 组件源码维护在 references/hmi-common-components，完整包显式添加 --with-components 时才包含（--with-ui 为兼容别名）；默认核心包和技能安装不复制它们。提交的参考目录仅保存组件示例和必要辅助文件，不包含测试、Demo、项目级 package.json、锁文件或词库数据；依赖与封装来源写在每个组件的 README 中。采用时在目标工程检查构建和交互，不提交 node_modules 或 dist。
 
 组件开发测试保留在本机 `local-tests/hmi/`，该目录由 `.gitignore` 排除，不提交到远程，也不进入宿主安装包。使用 Node >=20.19，在该目录安装开发依赖后运行 `pnpm test`；测试读取参考目录的实际源码。原始测试备份保留于本机 `.cache/ui-archive/`。本地测试与依赖不属于可迁移的助手资源，新克隆不会自动包含它们。
+
+文档维护时，安装规则以 docs/setup.md 为依据，跨项目读取与 OD 授权边界以 references/workflow.md 为依据，HMI 选型／变量缺失／组件参考以 references/hmi.md 为依据。README 面向使用者做简述，技能保留触发条件、执行动作和共同规则链接，不复制整段专项规则。源码 AGENTS.md 与导出入口统一使用 scripts/host_instructions.py 的 instruction_block 生成；更新入口后同步两者并校验。组件参考不附本地测试的约定仅限 references/hmi-common-components，仓库的 scripts/test_*.py 仍提交并在 CI 执行。
+
+## 导出、提交与固定下载地址
+
+构建按 `output/<宿主>/` 生成对应宿主的完整安装内容；启用下载包导出时，ZIP、校验和及补充技能包单独放在 `output/archives/`。例如：
+
+```text
+output/
+├── codex/           Codex 项目配置与安装入口
+├── copilot/         Copilot 项目配置与安装入口
+├── workbuddy/       WorkBuddy 项目配置、插件组件清单与安装入口
+├── claude-code/     Claude Code 插件与安装入口
+├── agent-plugin/    通用插件包
+└── archives/        下载 ZIP、SHA256SUMS 及补充独立技能 ZIP
+```
+
+每个宿主目录均保留真实宿主布局，例如 Codex 的 `.agents/`、`.codex/agents/` 和 AGENTS.md，WorkBuddy 的 `.codebuddy/`。这些目录只包含安装内容与安装说明，不包含源码测试、CI 或其他宿主的产物。Codex／Copilot 当前仍是项目配置安装包，不能将目录名等同于宿主市场已注册的原生插件。
+
+使用已导出的安装目录或完整 ZIP 时，在上面的对应宿主提示词中将来源改为该本地目录或下载 URL，要求 Agent 阅读包内安装说明并完成接入，无需自己执行安装脚本。
+
+构建目录 output/ 不提交源码，CI 每次 push／PR 自动校验、测试和生成下载包，供 Actions Artifacts 下载；不会在 git commit 时隐式构建或联网。维护者构建与发布步骤见 [维护规范](contributing.md)。
+
+推送与 plugin.json 版本一致的 `v版本号` 标签，CI 会将相同命名的 ZIP 发布为 GitHub Release 附件。以下地址仅在对应正式 Release 已发布时可用：
+
+```text
+https://github.com/LLLoneMa/industrial-agent/releases/latest/download/industrial-agent-workbuddy.zip
+https://github.com/LLLoneMa/industrial-agent/releases/latest/download/industrial-agent-copilot.zip
+https://github.com/LLLoneMa/industrial-agent/releases/latest/download/industrial-agent-codex.zip
+https://github.com/LLLoneMa/industrial-agent/releases/latest/download/industrial-agent-claude-code.zip
+```
+
+`latest` 指向最新正式 Release，普通提交只生成 CI 产物；要固定版本，将 `latest/download` 换为 `download/v版本号`。这些是**下载地址**，不保证各宿主都能将任意 ZIP URL 直接作为原生插件安装源。
+
+使用发布包时，Agent 应核对同版本 SHA256SUMS，解压到临时目录，按包内说明完成安装及只读检查。安装后可移除临时下载目录，已安装技能保留所需参考和后续依赖解析器。WorkBuddy 的逐项技能 ZIP 仅作补充，不代替完整入口安装。
+
+
+## 源码结构
+
+```text
+agents/        四角色职责与技能调用建议
+skills/        平铺自有技能
+references/    工业流程、专项规则与可选组件参考
+scripts/       安装、校验、导出与测试
+docs/          接入和维护说明
+```
+
+README 仅面向使用者，说明产品能力、安装、资料准备和任务示例；实现细节、复用映射、构建发布与测试记录分别保留在维护文档、专项参考及来源许可中，避免在首页展开。

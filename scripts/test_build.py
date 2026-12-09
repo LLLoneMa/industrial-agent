@@ -22,6 +22,11 @@ class ExportTests(unittest.TestCase):
     def tearDownClass(cls):
         cls.temporary.cleanup()
 
+    def test_source_entry_matches_generated_instruction_policy(self):
+        from host_instructions import instruction_block
+        self.assertEqual((ROOT / 'AGENTS.md').read_text(),
+                         instruction_block('skills/industrial-development/SKILL.md', 'scripts/initialize.py'))
+
     def test_all_platforms_are_contained_and_discover_flat_entries(self):
         owned = set(skill_sources())
         roles = load_roles()
