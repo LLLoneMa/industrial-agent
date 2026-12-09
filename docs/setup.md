@@ -8,9 +8,18 @@
 
 推荐将专用环境放在业务根目录 `.industrial-agent/python/`，不放在即将清理的助手下载目录。已有项目环境若缺少依赖，不自动修改它，改用专用环境。--offline 的准备过程不得联网；--check 只使用已有环境，不创建或修改环境。前置脚本不从 cwd 猜测 IDE 根目录；宿主提供明确路径后脚本核对存在性和配置目录边界，有歧义才询问。常规检测不逐项播报，最终简述结果即可。以下 `/已检测的环境/python` 用于已准备环境的直接调用；首次集中安装优先使用前置入口。
 
+## 安装方式判定
+
+先确定实际宿主及工作区形态，再选择流程；不能仅因宿主运行在 IDE 中就采用 Copilot 的 workspace 处理。
+
+1. **工程根目录直接安装**：适用于 Codex、Claude Code、WorkBuddy，以及单文件夹窗口中的 Copilot。使用 --workspace 指定业务根目录，直接写入对应宿主入口、角色和技能；不新增 IDE 工作区文件夹，不要求创建 .code-workspace，不创建 HMI／RT 副本。以用户及宿主确认的项目范围为准，不能因看到 hmi 就自动上移到父目录。
+2. **Copilot 多根 IDE 接入**：仅当宿主为 GitHub Copilot，且 VS Code／code-server 当前为多根 workspace 时，使用同一业务根目录安装一套，再用 --attach-assistant-folder 指向当前工作区文件，加入 .github 助手目录及搜索位置。保留已有 HMI／RT 文件夹，不加入整个父目录。
+
+两种方式的安装文件都位于业务根目录，区别是第二种额外接入 IDE 工作区；数据资料和 docs 保留规则一致。Codex 即使在 IDE 中使用，也不自动采用 Copilot 专属参数；其入口仍按 Codex 的项目指令机制接入。高级独立逐根安装不是这两种默认方式，仅在用户明确要求时执行。
+
 ## 默认安装规则与命令
 
-必须安装到目标业务项目根目录。安装前结合宿主打开的工作区、工程清单和目录结构确定根目录，常规路径核验由前置脚本执行，无需逐项展示，结果中简述安装位置；有歧义才询问。不把 src、assets、下载/解压目录或宿主配置目录当作根目录。默认在 IDE 打开的整个业务根目录只安装一套，覆盖下面的 HMI／RT 和其他应用；不随子工程增减重复安装。当前仅打开多个子工程时，按下述规则将业务根目录加入已有 workspace（须有用户授权），保留子工程布局并集中安装；无法接入时再引导打开整个业务根目录，不默认逐根安装。不能仅凭 Git 根目录判断（单仓库可能包含多个独立项目）。
+必须安装到目标业务项目根目录。安装前结合宿主打开的工作区、工程清单和目录结构确定根目录，常规路径核验由前置脚本执行，无需逐项展示，结果中简述安装位置；有歧义才询问。不把 src、assets、下载/解压目录或宿主配置目录当作根目录。默认在实际业务根目录只安装一套，覆盖下面的 HMI／RT 和其他应用；不随子工程增减重复安装。当前为多根 workspace 时，按下述规则只加入助手配置目录并设置发现路径，不把整个业务父目录加入资源管理器；无法接入时说明版本／能力限制，不自动改成逐根安装。不能仅凭 Git 根目录判断（单仓库可能包含多个独立项目）。
 
 `--workspace` 必须传上述根目录，而不是技能目录；安装器会在其下创建对应宿主配置。先确定业务项目根目录的绝对路径，再按上述流程检测并准备可复用的独立环境。不要将目标 workspace 误设为助手源码目录；以下命令使用源码布局：
 
@@ -51,22 +60,32 @@ Windows 使用虚拟环境的 Scripts/python.exe 执行相同命令。系统默�
 
 - VS Code 本地窗口：使用本地打开的业务项目目录。
 - VS Code Remote、Dev Container、code-server：在与当前工作区相同的远程／容器文件系统中执行安装，使用远程绝对路径，不使用浏览器所在电脑的路径。
-- 当前为多根工作区：识别整体业务根目录。用户授权后，可将其自动追加到当前工作区，保留原有 HMI／RT 布局并仅在业务根目录安装；不默认逐根安装。工作区写入与入口实际加载分别验收，不承诺仅添加文件夹就必然生效。
+- 当前为多根工作区：在业务根目录集中安装，仅将 .github 作为 industrial-agent 文件夹加入工作区，并配置指令／角色／技能搜索位置；不重复显示 HMI／RT，也不默认逐根安装。
 - 自动核验目标路径，完成后简述安装位置并核对其下的 `.github/copilot-instructions.md`、`.github/skills/` 和 `.github/agents/`，再在同一工作区新建／刷新 Copilot 会话验收。code-server 中扩展可用性、登录及指令支持依实际版本检查，不能用文件写入成功代替宿主加载成功。
 
 例如当前远程业务工程为 `/workspaces/water-treatment`，使用 `--host copilot --workspace /workspaces/water-treatment`。助手临时源码可以位于其他目录，二者不混淆。桌面客户端也必须具备目标项目的文件与执行能力，本项目不假定存在统一的“桌面 Copilot 插件安装目录”。
 
-## 保留多根布局，自动添加业务根目录
+## 多根 workspace：只显示助手文件夹
 
-用户已明确要求自动添加，或使用 README 中允许追加的安装提示词时，无需重复询问。先确认当前 IDE 实际使用的已保存 `.code-workspace` 路径、业务根目录和远程执行环境，展示变更目标。只添加业务根目录，不单独添加 `.github`，不删除原有 HMI／RT 文件夹，不为这些子目录重复安装。
+读取当前 IDE 实际使用的已保存 `.code-workspace`，在业务根目录安装一套助手，然后仅将 `<业务根目录>/.github` 加入 folders，名称为 industrial-agent。保留原有 HMI／RT 文件夹；不把整个业务父目录、Python 环境或另一套 HMI／RT 加入资源管理器。README 的 Copilot 提示词已明确授权此类 workspace 接入，无需重复询问常规操作。
 
 ```sh
-python3 scripts/bootstrap.py --host copilot --workspace "/业务根目录" --add-workspace-root "/实际路径/system.code-workspace"
+python3 scripts/bootstrap.py --host copilot --workspace "/业务根目录" --attach-assistant-folder "/实际路径/engineering.code-workspace"
 ```
 
-`--add-workspace-root` 表示显式授权修改该配置，与逐根安装的 `--workspace-file` 含义不同。追加前保留原文件备份 `.code-workspace.industrial-agent.bak`（已有备份不覆盖），保留注释、原 folders 与 settings；同一路径不重复添加。`--plan` 预览不写配置，`--check` 仅核对文件夹是否已存在和安装文件是否完整，不执行追加。完整包 install.py 支持相同参数。配置使用无法映射的 URI 时，不猜远程路径，通过宿主提供的工作区工具处理。
+已有安装迁移时追加 `--update`，仅更新未被用户修改的受管资源；修改过的文件保留并报告，不强制覆盖。
 
-脚本只能修改已保存配置，不能证明编辑的文件正是当前窗口使用的配置，也不能自动控制 IDE 重载。未保存或无文件访问权限时，优先用宿主提供的添加工作区文件夹能力（若当前 Agent 具备且用户已授权），否则说明这一步无法自动完成，给出手动添加／打开业务根目录的方式。改后通过实际 IDE 工具检查已打开文件夹并刷新聊天；Copilot 未读取根目录入口时，再建议打开整个业务根目录，不将配置修改成功宣称为接入成功。已有其他根目录助手副本不自动删除。
+该模式会合并 workspace settings 中的 `chat.instructionsFilesLocations`、`chat.agentFilesLocations`、`chat.agentSkillsLocations`，分别指向 .github 下的 instructions、agents、skills；共享 instructions 文件引导 AI 读取现有助手入口。保留用户设置及注释，不覆盖显式禁用设置。开始前备份为 `.code-workspace.assistant-folders.bak`；`--plan` 只预览，`--check` 只检查。
+
+若旧版 `--add-workspace-root` 已添加整个业务父目录，且 `.code-workspace.industrial-agent.bak` 能证明该父目录原本不在 folders 中，新模式会移除这个旧的工作区条目并只添加助手目录。只改资源管理器布局，不删除业务父目录或其中任何文件。无来源证据时保留原条目并说明需确认，不能任意删除用户自己的工作区文件夹。旧参数仅用于兼容历史操作，不再作为推荐安装步骤。
+
+以上设置面向支持这些配置的 VS Code／code-server；其他 Copilot 客户端不继承 IDE 设置。具体版本和会话所选 harness 可能影响发现，`chat.agentSkillsLocations` 在较新版本中已弃用但仍兼容，不能仅凭写入设置宣布加载成功。安装后检查可用指令、角色、技能以及自然语言任务是否读取入口；不支持的版本说明限制，不默认添加整个父目录作为补救。
+
+未保存或无法访问工作区配置时，使用宿主实际提供的工作区操作能力；否则说明无法自动完成。运行环境继续位于业务根目录的 .industrial-agent，不加入 folders。已安装文件本身无需移动；远程工程的实际布局应由运行在该 code-server 中的 Agent 执行，本地助手不宣称已修改远程窗口。
+
+卸载移除受管共享指令，仍按原规则保留 workspace 布局及搜索设置，不改动用户自己的项目条目；如不再需要显示助手文件夹，可从 IDE 的工作区列表移除该条目，不删除磁盘项目文件。
+
+依据：[VS Code AI 设置](https://code.visualstudio.com/docs/agents/reference/ai-settings)、[自定义指令位置](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference)。
 
 ## 集中安装后的跨项目开发
 
@@ -134,7 +153,7 @@ WorkBuddy 导出中另有 .workbuddy-plugin/plugin.json，用于声明插件组�
 | 移除下载包后从缓存按需安装 Vue 技能 | 通过 | 通过 | 通过 | 通过 |
 | 卸载预览只读，卸载保留 docs／业务源码／用户配置 | 通过 | 通过 | 通过 | 通过 |
 
-Copilot 另验证了根目录追加到多根 workspace、备份及保留注释，只在业务根目录安装一套。自动测试覆盖未托管环境保护、离线准备、参数／路径校验、角色格式、卸载修改保护及配置冲突保护。
+此前验证了旧版根目录追加；当前另由自动测试覆盖仅添加助手目录、搜索设置合并、旧版条目迁移及共享指令卸载。只在业务根目录安装一套。自动测试覆盖未托管环境保护、离线准备、参数／路径校验、角色格式、卸载修改保护及配置冲突保护。
 
 以上是安装脚本和配置资源的验证，不是四个客户端的完整对话验收；本轮未重测实际 code-server、Windows／Linux 安装和现场设备。客户端真实加载仍按前述新会话步骤核对，既有 WorkBuddy 自然语言冒烟结果单独记录。复核日志仅保留在本机 `.cache/install-review/` 及其记录的临时目录，不进入发布包。
 

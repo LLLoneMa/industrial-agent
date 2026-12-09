@@ -32,7 +32,7 @@ OD／available_objects 是工程数据契约核心，默认只读；只有用户
 '''
 
 
-def connect_workspace(workspace, host):
+def connect_workspace(workspace, host, editor_instructions=False):
     """Append or refresh only our block; preserve all other project instructions."""
     workspace = Path(workspace).resolve()
     if host not in INSTRUCTION_PATHS:
@@ -66,6 +66,24 @@ def connect_workspace(workspace, host):
     previous = json.loads(receipt.read_text()) if receipt.is_file() else {}
     if not isinstance(previous, dict):
         raise ValueError('入口所有权记录无效，保留原文件')
+    extra_files = dict(previous.get('extra_files', {}))
+    if editor_instructions:
+        if host != 'copilot':
+            raise ValueError('编辑器共享指令仅用于 Copilot')
+        relative = '.github/instructions/industrial-assistant.instructions.md'
+        wrapper = workspace / relative
+        wrapper_text = ('---\napplyTo: "**"\n---\n\n'
+                        '工业开发任务先读取 [Industrial Agent 入口](../copilot-instructions.md)，'
+                        '再按入口识别 workspace 中相关的 HMI、RT 和服务工程。助手安装目录不是业务开发范围。\n')
+        if wrapper.is_symlink() or not wrapper.resolve().is_relative_to(workspace):
+            raise ValueError('共享指令必须位于项目内')
+        if wrapper.exists() and wrapper.read_text() != wrapper_text:
+            if hashlib.sha256(wrapper.read_bytes()).hexdigest() != extra_files.get(relative):
+                raise ValueError('已有共享指令含用户修改，保留原文件')
+        wrapper.parent.mkdir(parents=True, exist_ok=True)
+        if not wrapper.exists() or wrapper.read_text() != wrapper_text:
+            wrapper.write_text(wrapper_text)
+        extra_files[relative] = hashlib.sha256(wrapper_text.encode()).hexdigest()
     if updated != original:
         target.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=target.parent, delete=False) as file:
@@ -80,7 +98,8 @@ def connect_workspace(workspace, host):
     receipt.parent.mkdir(parents=True, exist_ok=True)
     receipt.write_text(json.dumps({'path': INSTRUCTION_PATHS[host],
                                   'created': previous.get('created', not existed),
-                                  'block_sha256': hashlib.sha256(installed.encode()).hexdigest()}, indent=2) + '\n')
+                                  'block_sha256': hashlib.sha256(installed.encode()).hexdigest(),
+                                  'extra_files': extra_files}, indent=2) + '\n')
     return target
 
 
@@ -166,6 +185,24 @@ def check_workspace(workspace, host):
     block = entry.split(START, 1)[1].split(END, 1)[0]
     for link in re.findall(r'\]\(([^)]+)\)', block):
         _check_link(workspace, paths[0], link)
+    receipt = workspace / Path(HOST_PATHS[host]).parent / '.industrial-entry.json'
+    if receipt.is_file():
+        metadata = json.loads(receipt.read_text())
+        extra_files = metadata.get('extra_files', {}) if isinstance(metadata, dict) else None
+        if not isinstance(extra_files, dict):
+            raise ValueError('入口附属文件记录无效')
+        for relative in extra_files:
+            if host != 'copilot' or relative != '.github/instructions/industrial-assistant.instructions.md':
+                raise ValueError('未知的入口附属文件')
+            wrapper = workspace / relative
+            if not wrapper.is_file() or not wrapper.resolve().is_relative_to(workspace):
+                raise ValueError('共享助手指令缺失或越界')
+            parts = wrapper.read_text().split('---', 2)
+            header = yaml.load(parts[1], Loader=UniqueSafeLoader) if len(parts) == 3 and not parts[0] else {}
+            if not isinstance(header, dict) or header.get('applyTo') != '**':
+                raise ValueError('共享助手指令未配置 applyTo: **')
+            for link in re.findall(r'\]\(([^)]+)\)', parts[2]):
+                _check_link(workspace, wrapper, link)
     for relative in native_agents(host):
         text = (workspace / relative).read_text()
         try:

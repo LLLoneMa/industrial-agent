@@ -77,6 +77,19 @@ def uninstall(workspace, host, plan=False):
                         json.dumps(pending, indent=2) + '\n' if pending else None))
     entry = safe(workspace / INSTRUCTION_PATHS[host])
     entry_receipt = base / '.industrial-entry.json'
+    if entry_receipt.exists():
+        metadata = load(entry_receipt)
+        if not isinstance(metadata, dict) or not isinstance(metadata.get('extra_files', {}), dict):
+            raise ValueError('入口附属文件记录无效')
+        for relative, expected in metadata.get('extra_files', {}).items():
+            if relative != '.github/instructions/industrial-assistant.instructions.md' or host != 'copilot':
+                raise ValueError('入口附属文件记录指向未受管路径')
+            wrapper = safe(workspace / relative)
+            if wrapper.is_file():
+                if hashlib.sha256(wrapper.read_bytes()).hexdigest() == expected:
+                    actions.append(('file', wrapper, None))
+                else:
+                    preserved.append((str(wrapper), '共享指令含本地修改'))
     if entry.exists():
         original = entry.read_text()
         if START in original or END in original:
@@ -118,7 +131,7 @@ def uninstall(workspace, host, plan=False):
                 path.unlink(missing_ok=True)
             else:
                 path.write_text(content)
-        for folder in (roles, roles.parent, skills, base):
+        for folder in (base / 'instructions', roles, roles.parent, skills, base):
             if folder.is_dir() and folder != workspace:
                 try:
                     folder.rmdir()  # Only empty directories; never rmtree the host directory.

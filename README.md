@@ -16,14 +16,25 @@
 
 ## 安装
 
-**在宿主中打开整个业务根目录，只安装一套助手。** HMI、RT 和其他应用放在其下，后续增减子工程无需重复安装。
+**助手只在业务根目录安装一套。** 可以打开整个业务根目录，也可以保留 HMI／RT 多根 workspace，仅把助手配置目录加入工作区，后续增减子工程无需重复安装。
 
 ```text
-业务根目录/                 ← IDE 打开的目录，助手安装在这里
+业务根目录/                 ← 助手文件的实际安装位置
 ├── hmi/
 ├── realtime/
 └── 其他应用/
 ```
+
+### 选择安装方式
+
+| 方式 | 适用场景 | 安装后的效果 |
+| --- | --- | --- |
+| **一：工程根目录直接安装** | Codex、Claude Code、WorkBuddy，以及单文件夹窗口中的 Copilot | 配置写入当前业务根目录，不新增 workspace 文件夹或项目副本 |
+| **二：多根 IDE 接入助手文件夹** | VS Code／code-server 中的 Copilot，已打开 HMI、RT 等多个文件夹 | 配置仍只保存一套，仅将 .github 显示为 industrial-agent 并关联搜索位置，保留原布局 |
+
+方式一无需 `.code-workspace`。例如 Codex 会在根目录合并 `AGENTS.md`，准备 `.agents/skills/` 和 `.codex/agents/`；不额外添加父目录。若当前只有 HMI 工程，需要统一支持 RT 时，应明确它们所属的业务根目录。
+
+方式二只适用于上述 Copilot IDE 场景，不自动套用到 Codex、Claude Code 或 WorkBuddy。**两种方式都不会将助手资源放进业务 `docs/`，也不会因安装或卸载删除用户资料。**
 
 在对应宿主的 Agent 聊天中粘贴下面的提示词即可，无需手动执行安装脚本。Agent 会自动检查路径和运行环境，必要时展示准备进度；仅在缺少条件或目标有歧义时提示。
 
@@ -38,7 +49,7 @@
 在 VS Code 或 code-server 的 Copilot Agent 聊天中发送：
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 GitHub Copilot；允许将业务根目录加入现有多根 workspace。完成后检查并报告结果。
+请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 GitHub Copilot；允许仅将助手配置目录加入现有多根 workspace 并配置发现路径，保留原布局。完成后检查并报告结果。
 ```
 
 ### Codex
@@ -57,7 +68,7 @@
 
 ## 安装后的目录
 
-以下是业务项目安装后的主要结构，只会生成所选宿主的配置；安装记录等辅助文件已省略。
+以下是方式一安装后的磁盘结构，只会生成所选宿主的配置；方式二保持相同的文件位置，区别仅在 IDE 的工作区接入。安装记录等辅助文件已省略。
 
 ### WorkBuddy
 
@@ -86,6 +97,21 @@
 ```
 
 VS Code 与 code-server 使用相同的项目布局；远程环境中的文件保存在远程业务根目录。
+
+采用方式二（Copilot 多根 IDE）时，资源管理器仅增加一个助手文件夹，不再加入整个业务父目录：
+
+```text
+engineering (Workspace)
+├── realtime
+├── hmi
+└── industrial-agent          指向业务根目录下的 .github
+    ├── agents/
+    ├── skills/
+    ├── instructions/
+    └── copilot-instructions.md
+```
+
+运行环境仍留在磁盘上的 `.industrial-agent/`，不会额外显示一套 HMI／RT。安装时会配置助手搜索位置；实际加载仍需在当前客户端的新会话中检查。
 
 ### Codex
 

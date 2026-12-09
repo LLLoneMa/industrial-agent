@@ -312,6 +312,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', choices=(*HOST_PATHS, 'custom'), required=True)
     parser.add_argument('--workspace', type=Path, help='默认目标：整个业务根目录，仅安装一套助手')
+    parser.add_argument('--attach-assistant-folder', type=Path, help='将 .github 助手目录加入当前 workspace 并配置搜索位置，不加入整个业务根目录')
     parser.add_argument('--add-workspace-root', type=Path, help='显式允许将 --workspace 追加到指定 .code-workspace；不逐根安装')
     parser.add_argument('--workspace-file', type=Path, help='可选独立多根模式：读取 folders 并分别安装，仅用于用户明确要求逐根接入')
     parser.add_argument('--workspace-folder', action='append', type=Path, default=[], help='可选独立多根模式：显式选择多个根目录，可重复；每根安装一套')
@@ -330,9 +331,11 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
     JSON_EVENTS = args.events_json
-    if args.add_workspace_root and (not args.workspace or args.host != 'copilot' or
+    if args.add_workspace_root and args.attach_assistant_folder:
+        parser.error('助手文件夹模式不与旧的添加业务根目录模式混用')
+    if (args.add_workspace_root or args.attach_assistant_folder) and (not args.workspace or args.host != 'copilot' or
             any((args.workspace_file, args.workspace_folder, args.dest, args.skill, args.ensure))):
-        parser.error('--add-workspace-root 需要 copilot 和单个 --workspace；不能与逐根或单技能模式混用')
+        parser.error('workspace 接入需要 copilot 和单个 --workspace；不能与逐根或单技能模式混用')
     if args.workspace_file or args.workspace_folder:
         if args.workspace or args.dest or args.report or args.host == 'custom' or (args.workspace_file and args.workspace_folder):
             parser.error('多根模式不与 --workspace、--dest、--report 或 custom 宿主混用；文件和显式目录二选一')
@@ -371,6 +374,17 @@ def main(argv=None):
         destination = args.workspace / HOST_PATHS[args.host]
     else:
         parser.error('use --workspace for a supported host or --dest for an explicit skills directory')
+    if args.attach_assistant_folder:
+        try:
+            from editor_workspace import attach_assistant
+            pending = attach_assistant(args.attach_assistant_folder, args.workspace, dry_run=True)
+            if args.check and pending['changed']:
+                raise ValueError('助手目录或搜索设置尚未接入；--check 保持只读')
+            if args.check and not (args.workspace / '.github/instructions/industrial-assistant.instructions.md').is_file():
+                raise ValueError('共享助手指令缺失')
+        except (ValueError, OSError) as error:
+            emit('failed', skill='workspace', reason=str(error))
+            return 1
     if args.add_workspace_root:
         try:
             pending = add_workspace_root(args.add_workspace_root, args.workspace, dry_run=True)
@@ -412,8 +426,13 @@ def main(argv=None):
                 from host_instructions import connect_workspace, connect_agents
                 agents = connect_agents(args.workspace, args.host)
                 emit('agents', host=args.host, paths=[str(path) for path in agents])
-                target = connect_workspace(args.workspace, args.host)
+                target = connect_workspace(args.workspace, args.host, editor_instructions=bool(args.attach_assistant_folder))
                 emit('bootstrap', path=str(target), message='在此工程目录新建或刷新宿主会话后直接描述任务；可用 --check 核对入口文件')
+                if args.attach_assistant_folder:
+                    outcome = attach_assistant(args.attach_assistant_folder, args.workspace)
+                    emit('workspace', **outcome,
+                         message=('助手目录已接入；无法确认原父目录条目归属，已保留该条目' if outcome['retained_existing_root'] else
+                                  '仅接入 .github 助手目录；刷新 IDE 并核对指令、角色及技能是否被实际发现'))
                 if args.add_workspace_root:
                     changed = add_workspace_root(args.add_workspace_root, args.workspace)
                     emit('workspace', path=str(args.add_workspace_root), added=changed,
