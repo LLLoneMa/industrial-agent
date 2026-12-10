@@ -70,7 +70,7 @@ def connect_workspace(workspace, host, editor_instructions=False):
         wrapper = workspace / relative
         wrapper_text = ('---\napplyTo: "**"\n---\n\n'
                         '工业开发任务先读取 [Industrial Agent 入口](../copilot-instructions.md)，'
-                        '再按入口识别 workspace 中相关的 HMI、RT 和服务工程。助手安装目录不是业务开发范围。\n')
+                        '先分流；局部修改直接定位目标文件，仅在跨工程依赖或目标有歧义时识别相关 HMI、RT 和服务。助手安装目录不是业务开发范围。\n')
         if wrapper.is_symlink() or not wrapper.resolve().is_relative_to(workspace):
             raise ValueError('共享指令必须位于项目内')
         if wrapper.exists() and wrapper.read_text() != wrapper_text:
