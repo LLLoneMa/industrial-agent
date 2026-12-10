@@ -11,7 +11,7 @@ description: 根据真实对象字典和既有 Vue 3 / React 工程的绑定 API
 
 建模涉及服务数据与设备对象对应关系时，读取 [配套服务使用参考](../../references/services.md)，核对真实标识、类型、权限及反馈语义；不将服务存储结果直接当作 RT 生效结果。
 
-开始梳理对象、绑定或命令反馈前，读取 [HMI 对象与命令参考](../../references/hmi.md)。判断源定义、生成物和消费侧修改边界时读取 [共同流程](../../references/workflow.md)；记录绑定或命令契约前读取 [交付格式](../../references/delivery.md)。对象事实始终来自目标工程。
+仅对象建模、真实绑定或命令语义任务使用本技能，纯样式不加载。读取 [变量约定](../../references/hmi.md#hmi-变量访问文件与缺失处理)，需要命令时再读 [命令与反馈](../../references/hmi.md#命令与反馈)；不全文加载 HMI 参考。源定义／生成物边界有疑问时查 [数据契约](../../references/workflow.md#od-与-available_objects-数据契约)；正式契约交付才读 [交付格式](../../references/delivery.md)。对象事实始终来自目标工程，同会话已读且未变的规则复用。
 
 ## 变量访问文件约定
 
