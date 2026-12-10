@@ -7,6 +7,8 @@ description: 验证 HMI、RT、网关、报警及相关模块，覆盖页面隔�
 
 ## 参考资料读取时机
 
+涉及工艺、设计、实现或验证资料时，按 [用户工程资料读取](../../references/workflow.md) 运行时检查目标项目及当前 workspace 中相关 docs/ 和全部层级子目录；各种文件类型均可作为候选参考，按格式和实际工具读取，新增／更新资料无需重装插件，不局限固定分类目录。
+
 测试范围包含网关、报警、用户、配方等配套服务时，读取 [配套服务使用参考](../../references/services.md)，核对真实接入链路和服务可用条件，再验证相关应用行为；页面 mock 与实际服务联合验证分别记录。
 
 验收或整改复测前读取 [执行与审查方法](../../references/engineering-method.md)，分别核对需求符合性与代码质量。异常先按需使用 systematic-debugging，完成声明前按需使用 verification-before-completion；仅检查本次所需依赖，不把上游完整流程作为所有任务的前置条件。

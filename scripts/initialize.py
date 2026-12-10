@@ -312,6 +312,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', choices=(*HOST_PATHS, 'custom'), required=True)
     parser.add_argument('--workspace', type=Path, help='默认目标：整个业务根目录，仅安装一套助手')
+    parser.add_argument('--native-workspace-root', action='store_true', help='仅将专用配置根加入 workspace，内部使用原生 .github 布局')
     parser.add_argument('--attach-assistant-folder', type=Path, help='将 .github 助手目录加入当前 workspace 并配置搜索位置，不加入整个业务根目录')
     parser.add_argument('--add-workspace-root', type=Path, help='显式允许将 --workspace 追加到指定 .code-workspace；不逐根安装')
     parser.add_argument('--independent-workspaces', action='store_true', help='仅用户明确要求各工程独立安装时启用；普通多根 workspace 禁用')
@@ -332,6 +333,8 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
     JSON_EVENTS = args.events_json
+    if args.native_workspace_root and not args.attach_assistant_folder:
+        parser.error('--native-workspace-root 需要 --attach-assistant-folder')
     if args.add_workspace_root and args.attach_assistant_folder:
         parser.error('助手文件夹模式不与旧的添加业务根目录模式混用')
     if (args.add_workspace_root or args.attach_assistant_folder) and (not args.workspace or args.host != 'copilot' or
@@ -385,7 +388,7 @@ def main(argv=None):
     if args.attach_assistant_folder:
         try:
             from editor_workspace import attach_assistant
-            pending = attach_assistant(args.attach_assistant_folder, args.workspace, dry_run=True)
+            pending = attach_assistant(args.attach_assistant_folder, args.workspace, dry_run=True, native_root=args.native_workspace_root)
             if args.check and pending['changed']:
                 raise ValueError('助手目录或搜索设置尚未接入；--check 保持只读')
             if args.check and not (args.workspace / '.github/instructions/industrial-assistant.instructions.md').is_file():
@@ -437,10 +440,10 @@ def main(argv=None):
                 target = connect_workspace(args.workspace, args.host, editor_instructions=bool(args.attach_assistant_folder))
                 emit('bootstrap', path=str(target), message='在此工程目录新建或刷新宿主会话后直接描述任务；可用 --check 核对入口文件')
                 if args.attach_assistant_folder:
-                    outcome = attach_assistant(args.attach_assistant_folder, args.workspace)
+                    outcome = attach_assistant(args.attach_assistant_folder, args.workspace, native_root=args.native_workspace_root)
                     emit('workspace', **outcome,
                          message=('助手目录已接入；无法确认原父目录条目归属，已保留该条目' if outcome['retained_existing_root'] else
-                                  '仅接入 .github 助手目录；刷新 IDE 并核对指令、角色及技能是否被实际发现'))
+                                  '助手配置根已接入；内部使用原生 .github 布局，请在宿主新会话核对角色、技能和入口'))
                 if args.add_workspace_root:
                     changed = add_workspace_root(args.add_workspace_root, args.workspace)
                     emit('workspace', path=str(args.add_workspace_root), added=changed,

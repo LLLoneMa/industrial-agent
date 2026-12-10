@@ -18,7 +18,7 @@ MARKER_TEXT = 'industrial-ai-assistant export v2\n'
 PLATFORMS = ('copilot', 'claude-code', 'codex', 'workbuddy')
 EXPORTS = ('agent-plugin',) + PLATFORMS
 IGNORE = shutil.ignore_patterns('.DS_Store', '__pycache__', '*.pyc', '.industrial-skill.json')
-RUNTIME_SCRIPTS = ('editor_workspace.py', 'uninstall.py', 'bootstrap.py', 'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py')
+RUNTIME_SCRIPTS = ('native_plugins.py', 'editor_workspace.py', 'uninstall.py', 'bootstrap.py', 'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py')
 
 
 def skill_sources():
@@ -34,7 +34,7 @@ def skill_sources():
 
 def role_file(role):
     for name in (f'{role}.md', f'industrial-{role}.md', f'industrial-{role}.agent.md'):
-        path = ROOT / 'agents' / name
+        path = (ROOT / 'role-sources' if (ROOT / 'role-sources').is_dir() else ROOT / 'agents') / name
         if path.is_file():
             return path
     raise ValueError(f'{role}: missing role document')
@@ -73,7 +73,15 @@ def copy_runtime(destination, include_ui=False):
     """Portable source inputs for the installer, kept once per complete package."""
     copy_resources(destination / 'references', include_ui)
     for name in ('roles.json', 'skills.json', 'plugin.json', 'THIRD-PARTY-NOTICES.md', 'requirements-dev.txt'):
-        shutil.copy2(ROOT / name, destination / name)
+        if name == 'plugin.json' and not (ROOT / name).exists():
+            native = next((ROOT / marker / 'plugin.json' for marker in ('.claude-plugin', '.codebuddy-plugin', '.workbuddy-plugin') if (ROOT / marker / 'plugin.json').is_file()), None)
+            if native is None:
+                raise ValueError('missing plugin manifest')
+            metadata = read_json(native)
+            metadata['$schema'] = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json'
+            write(destination / name, json.dumps(metadata, ensure_ascii=False, indent=2) + '\n')
+        else:
+            shutil.copy2(ROOT / name, destination / name)
     for name in RUNTIME_SCRIPTS:
         target = destination / 'scripts' / name
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -84,13 +92,13 @@ def bundle_skill(source, destination, include_ui=False):
     """An explicitly standalone skill contains only its required shared resources."""
     shutil.copytree(source, destination, ignore=IGNORE)
     entry = destination / 'SKILL.md'
-    text = entry.read_text()
+    text = entry.read_text().replace('../../role-sources/', '../../agents/')
     context = destination / 'context'
     if source.name == 'industrial-initialize':
         copy_runtime(context, include_ui)
         for name, folder in skill_sources().items():
             shutil.copytree(folder, context / 'skills' / name, ignore=IGNORE)
-        shutil.copytree(ROOT / 'agents', context / 'agents', ignore=IGNORE)
+        shutil.copytree(ROOT / ('role-sources' if (ROOT / 'role-sources').is_dir() else 'agents'), context / 'agents', ignore=IGNORE)
     else:
         needed = [ROOT / 'references' / unquote(link.split('#')[0])
                   for link in re.findall(r'\]\(../../references/([^)]+)\)', text)]
@@ -112,7 +120,7 @@ def bundle_skill(source, destination, include_ui=False):
                     if not parsed.scheme and not parsed.netloc and parsed.path:
                         needed.append(path.parent / unquote(parsed.path))
         if '../../agents/' in text:
-            shutil.copytree(ROOT / 'agents', context / 'agents', ignore=IGNORE)
+            shutil.copytree(ROOT / ('role-sources' if (ROOT / 'role-sources').is_dir() else 'agents'), context / 'agents', ignore=IGNORE)
         if '../../roles.json' in text:
             context.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / 'roles.json', context / 'roles.json')
@@ -128,12 +136,14 @@ def populate(platform, output, include_ui=False):
     for name, source in skill_sources().items():
         shutil.copytree(source, base / 'skills' / name, ignore=IGNORE)
     copy_runtime(base, include_ui)
+    if platform in PLATFORMS:
+        shutil.copytree(ROOT / 'agents', base / 'role-sources', ignore=IGNORE)
     for role, config in load_roles().items():
         body = role_file(role).read_text()
         if platform in ('copilot', 'claude-code', 'workbuddy'):
             suffix = '.agent.md' if platform == 'copilot' else '.md'
             write(base / 'agents' / f'industrial-{role}{suffix}',
-                  frontmatter(f'industrial-{role}', config['description']) + body)
+                  frontmatter(f'industrial-{role}', config['description'], **({'user-invocable': True, 'disable-model-invocation': False} if platform == 'copilot' else {})) + body)
         else:
             write(base / 'agents' / f'{role}.md', body)
             if platform == 'agent-plugin':
@@ -141,13 +151,17 @@ def populate(platform, output, include_ui=False):
                 write(base / 'skills' / name / 'SKILL.md',
                       frontmatter(name, config['description'] + ' 用户要求以该职责开展工作时使用。') + body)
     manifest = load_manifest(ROOT / 'plugin.json')
+    if platform == 'agent-plugin':
+        shutil.copytree(ROOT / 'com.github.copilot', output / 'com.github.copilot')
+        write(output / 'agents/industrial-agent.md', (ROOT / 'agents/industrial-agent.md').read_text())
     if platform == 'claude-code':
         write(output / '.claude-plugin/plugin.json', json.dumps(
             {key: value for key, value in manifest.items() if key != '$schema'}, ensure_ascii=False, indent=2) + '\n')
     from host_instructions import instruction_block, native_agents
-    if platform == 'codex':
+    if platform in PLATFORMS:
         for path, content in native_agents(platform).items():
-            write(output / path, content)
+            export_path = path.removeprefix('.claude/') if platform == 'claude-code' else path
+            write(output / export_path, content)
     if platform in PLATFORMS:
         root = {'copilot': '.github', 'codex': '.agents', 'workbuddy': '.codebuddy'}.get(platform, '.')
         write(output / 'install.py',
@@ -169,20 +183,35 @@ def populate(platform, output, include_ui=False):
             {**{key: value for key, value in manifest.items() if key != '$schema'},
              'skills': './.codebuddy/skills/', 'agents': './.codebuddy/agents/'},
             ensure_ascii=False, indent=2) + '\n')
-    installer_hint = (f'先按 [{base.relative_to(output) / "skills/industrial-initialize/references/python-runtime.md"}]({base.relative_to(output) / "skills/industrial-initialize/references/python-runtime.md"}) 的规则执行环境准备：安装 Agent 用现有 Python 3.8+ 执行 install.py --workspace /业务根目录，前置脚本自动选择兼容环境；依赖来自包内 requirements-dev.txt（与 requirements.txt 一致）。'
-                      if platform in PLATFORMS else
-                      '标准插件包按宿主支持加载；接入项目入口请运行 scripts/initialize.py --host 实际宿主 --workspace /业务根目录。')
-    write(output / 'INSTALL.md', '# Industrial Agent\n\n'
-          '完整包解压到临时目录，保留内部相对路径，使用安装入口接入目标业务根目录，不直接覆盖现有宿主配置。'
-          + installer_hint + '默认仅在 IDE 打开的整个业务根目录安装一套，覆盖 HMI、RT 和其他子应用；不自动逐根安装。已有规则保留，安装后新建宿主会话。'
-          '\n\nCodex 使用 .agents/skills、.codex/agents 和 AGENTS.md；Copilot 使用 .github；'
-          'WorkBuddy 使用 .codebuddy/skills、agents 和 rules/industrial-assistant.md。Claude 仍支持原生插件布局。'
-          '\n\n用户直接描述任务，按需 --ensure 补缺失技能并展示进度。源码安装器默认安装自有技能并合并项目指令，'
-          '外部依赖从固定来源获取；文件指导与原生工具、hooks 分开验证。'
-          '\n\narchives/skills/workbuddy 下的逐项 ZIP 是补充独立包，不属于宿主安装目录；完整包内的单个技能目录依赖公共资源，不应单独拷走。'
-          '可选 Vue 组件源码位于 references/hmi-common-components，仅在 --with-components（兼容 --with-ui）时包含。构建不安装、发布或连接设备。'
-          '\n\n卸载：完整宿主包运行 python3 install.py --workspace /业务根目录 --uninstall（可先加 --plan）；通用包使用 scripts/uninstall.py --host 实际宿主 --workspace /业务根目录。'
-          '仅移除未修改的助手受管内容，保留 docs、补充资料、业务源码及其他用户配置，不直接删除宿主配置目录。\n')
+    if platform in PLATFORMS:
+        from native_plugins import populate_native
+        populate_native(platform, output / 'plugin', include_ui)
+        write(output / 'install-plugin.py',
+              'from pathlib import Path\nimport sys\n'
+              "root = Path(__file__).resolve().parent / 'plugin'\n"
+              "sys.path.insert(0, str(root / 'scripts'))\n"
+              'from bootstrap import main\n'
+              f"if __name__ == '__main__':\n    sys.argv[1:1] = ['--host', {platform!r}, '--native-plugin', str(root)]\n    sys.exit(main())\n")
+    if platform == 'copilot':
+        native_hint = (
+            '正式安装：在 Agent Customizations → Plugins → Workspace → + 输入 Git 仓库 URL，或本包 plugin/ 的实际路径；由宿主取得资源、确认信任并安装。code-server 本地路径属于服务端。'
+            '自然语言有宿主工具时可发起，没有则给出上述一步操作。宿主不执行 README 或自动构建 output。'
+            'install-plugin.py 默认仅输出来源并返回 2（待宿主安装），不准备 Python、不写配置；--check 仅核对来源，不证明安装成功。'
+            '只有用户明确开发调试时才加 --development-register，写入 chat.pluginLocations 属于开发注册，不是原生安装。'
+            '原生插件通过宿主管理器更新和卸载；开发注册的检查、更新和卸载须重复显式开关。')
+    elif platform in PLATFORMS:
+        native_hint = (
+            'plugin/ 是完整原生插件包。可交给当前宿主插件管理器；install-plugin.py --workspace /明确安装根 完成本地接入配置，--plan 预览、--check 只读检查，--update 显式更新，--uninstall 安全卸载。'
+            '前置入口复用兼容 Python／已有 uv 的隔离环境，不修改系统软件。Codex 另生成五个项目 TOML 子代理桥接；WorkBuddy 桌面与 Code CLI 分别验收，不把 CLI 配置当作桌面加载成功。')
+    else:
+        native_hint = '本目录自身为 Agent Plugins 1.0 包，交给支持该格式的宿主安装。skills/ 为通用技能，com.github.copilot/agents 为 Copilot 原生角色；其他客户端不保证读取 Copilot 专属组件。'
+    write(output / 'INSTALL.md', '# Industrial Agent\n\n' + native_hint +
+          '\n\n统一入口 industrial-agent 和四种专业职责按任务加载技能。references/ 为通用知识；真实工程资料运行时读取目标项目／workspace 的 docs/ 及子目录，不复制入插件。'
+          '安装文件校验、注册配置、宿主发现、子代理实际调用分别报告；刷新并新建会话，真实调用统一助手验证，不以文字模拟角色代替。'
+          '\n\n兼容项目配置：只有用户指定或宿主确认不支持原生插件时，才使用外层 install.py --workspace /业务根目录。Copilot 多根兼容额外传 --multi-root --editor-workspace /活动.code-workspace，生成内部含 .github 的配置根，不逐项目安装；这不是原生插件注册。'
+          '兼容配置用 install.py --workspace /原根 --uninstall 或 scripts/uninstall.py 卸载，不整目录删除宿主配置。'
+          '\n\n已有规则、本地修改、显式禁用及业务 docs 保留。插件 hooks、MCP 和角色调用分开验证；本项目不额外启用 hooks 或连接设备。'
+          '可选 HMI 组件默认不包含，显式 --with-components 构建时提供。\n')
 
 
 def build(destination, platforms=EXPORTS, include_ui=False, archives=False):

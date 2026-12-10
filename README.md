@@ -9,44 +9,46 @@
 
 ## 安装
 
-在当前业务项目的 WorkBuddy、GitHub Copilot、Codex 或 Claude Code **Agent 聊天**中发送：
+在目标宿主的 Agent 聊天中发送：
 
 ```text
 请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明安装 industrial-agent。
 ```
 
-**无需手动选择安装方式或执行脚本。** Agent 识别宿主和实际工作区，检查路径与 Python 环境，安装并报告结果；目标有歧义时才询问。
+Agent 识别宿主、当前业务项目及工作区，优先接入原生插件，准备运行环境并报告结果。位置有歧义时才询问；多根 workspace 不默认选择第一个项目，也不逐项目重复安装。客户端不支持原生插件时，明确说明后使用项目配置兼容方式。
 
-- **普通项目**：在业务根目录安装一套对应宿主配置，不新增 workspace 文件夹。
-- **VS Code／code-server 多根工作区（使用 GitHub Copilot）**：保留原 HMI、RT 布局，仅将业务根目录的 `.github` 作为 `industrial-agent` 加入当前工作区，并配置发现路径，不添加整个父目录。
+Copilot 的插件存储由宿主管理；其他宿主的本地接入脚本默认保存到选定安装根的 `industrial-agent/`。业务代码和 `docs/` 不搬迁。原生插件不依赖 Explorer 展示，也不需要把业务父目录或 .github 加入工作区。
 
-有明确共同业务根时安装在那里；项目分散在不同路径时，使用明确选定的工作区专用配置目录，位置不明确时只询问一次。多根工作区没有唯一磁盘根目录，也不默认安装到第一个项目。
+| 宿主 | 原生接入方式 |
+| --- | --- |
+| GitHub Copilot | Plugins → Workspace → `+`，输入仓库 URL 或本地插件根；由宿主原生安装 |
+| Codex | 注册技能插件，并通过项目 TOML 桥接统一入口与四角色子代理 |
+| Claude Code | 原生插件清单加载统一入口、四角色和技能 |
+| WorkBuddy | 提供原生兼容包；Code CLI 与桌面版分别核对插件加载能力 |
 
-两种情况均只安装一套，后续增减子工程无需重装。远程 IDE 安装到远程业务目录。完成后在同一项目新建或刷新聊天，直接描述任务，**不需要每次初始化**；实际加载需在宿主新会话中确认。
+安装后刷新宿主并新建会话，确认插件和 `industrial-agent` 入口已出现。安装文件校验通过与实际子代理调用分开报告，详见 [安装与验收](docs/setup.md)。
 
-### 安装位置
+### Copilot 原生安装
 
-以下路径相对于业务根目录或工作区专用配置目录，只生成当前宿主所需配置；已有用户指令会保留。
-
-| 宿主 | 助手入口 | 角色与技能 |
-| --- | --- | --- |
-| WorkBuddy | `.codebuddy/rules/industrial-assistant.md` | `.codebuddy/agents/`、`.codebuddy/skills/` |
-| GitHub Copilot | `.github/copilot-instructions.md` | `.github/agents/`、`.github/skills/` |
-| Codex | `AGENTS.md` | `.codex/agents/`、`.agents/skills/` |
-| Claude Code | `CLAUDE.md` | `.claude/agents/`、`.claude/skills/` |
-
-VS Code／code-server 多根工作区使用 GitHub Copilot 时的显示效果：
+在 VS Code／code-server 的 Agent Customizations 中打开 **Plugins → Workspace → `+`**，输入：
 
 ```text
-engineering (Workspace)
-├── hmi
-├── realtime
-└── industrial-agent    → 安装目录/.github
+https://github.com/LLLoneMa/industrial-agent
 ```
 
-运行环境及记录保存在 `.industrial-agent/`。**业务 `docs/` 用于你的文档和补充资料，不存放助手安装资源；安装、更新和卸载均不会删除用户资料或覆盖业务文档。** 开发任务可按需读取和更新已授权的资料。
+也可输入具备 plugin.json 的本地插件根目录，例如构建包内的 plugin/。URL 指向 Git 仓库，宿主读取其中清单和组件，不会执行 README 或自动构建 output。code-server 的本地路径指服务端／容器内路径。
 
-安装细节与排错见 [接入说明](docs/setup.md)。已有本地安装包时，可将提示词中的仓库地址替换为包的实际路径。
+自然语言提示词仍可发起安装：Agent 有宿主操作能力时调用原生安装入口；没有时提供上述一步操作。宿主信任确认正常完成后，再检查插件、角色与技能。**不会用写入 chat.pluginLocations 冒充原生安装完成**；该设置只用于显式开发调试。
+
+## 插件与子代理
+
+**插件是安装包，子代理是宿主可调用的助手，技能是任务方法。** 本插件提供一个统一的 industrial-agent 入口，按实际需要使用工艺与需求、IT、OT、测试四种专业职责；不要求你分别启动四个角色，也不保证每次都启动独立子代理。
+
+例如在宿主中说：
+
+> 调用 industrial-agent 子代理，读取当前项目 docs 中的工艺资料，实现 HMI 并完成相关验证。
+
+宿主不支持嵌套委派时，统一助手按职责顺序执行。业务资料从当前目标项目和 workspace 运行时读取，后续新增无需重装。
 
 ## 卸载
 
@@ -56,31 +58,28 @@ engineering (Workspace)
 请按 industrial-agent 的卸载说明卸载助手，保留业务代码、docs、补充资料、用户配置及修改过的助手文件。
 ```
 
-仅移除未修改的受管技能、角色和入口段落，不整目录删除 `.github` 等配置目录。详细范围见 [卸载说明](docs/setup.md#卸载与资料保留)。
+Copilot 原生插件通过 Plugins 中的 Uninstall 卸载，由宿主管理安装资源；其他本地接入仅移除未修改的受管技能、角色和入口段落，不整目录删除 `.github` 等配置目录。详细范围见 [卸载说明](docs/setup.md#卸载与资料保留)。
 
 ## 准备项目资料
 
-资料放在你的业务项目中，已有路径可直接说明，无需搬迁。
+将图纸、点位 Excel、工艺说明、操作手册、HMI 截图等放在**目标项目或当前 workspace 的 docs/ 及任意子目录**。无需固定文件夹结构，已有路径也可直接指定。
 
-| 资料 | 推荐位置 |
-| --- | --- |
-| HMI 截图、配色及交互参考 | `<业务根目录>/docs/references/hmi/` |
-| 工艺流程、设备说明、操作与报警要求 | `<业务根目录>/docs/references/process/` |
+助手在执行任务时按需查找并读取相关文件，各种类型均可作为参考；遇到无法解析的格式，会说明缺失能力或需要的导出格式。资料可随时补充、更新，**不需要重新安装或打包进插件**。多套工程分别核实资料归属，避免混用。
 
-参考图片可按风格分文件夹，配简短说明指出希望采用的布局、配色或交互。有资料再创建目录，无需提前准备整套文档。可跨项目共享的 HMI 风格和通用工艺参考，也可分别放到助手库的 `references/hmi/`、`references/process/`。
+插件 references/ 保存通用开发方法，用户工程资料留在业务 docs/；安装、更新和卸载不搬迁或删除这些资料。
 
 ## 开始使用
 
 直接描述目标，例如：
 
-- **HMI**：“帮我实现污水处理系统的 HMI，工艺资料在 docs/references/process，界面参考在 docs/references/hmi。沿用现有技术栈，完成设计、实现和测试。”
+- **HMI**：“根据当前项目工艺实现 HMI，请读取 docs 及子目录中的工艺和界面参考。沿用现有技术栈，完成设计、实现和测试。”
 - **RT**：“根据工艺和 I/O 定义，实现自动运行顺序、超时报警与故障恢复，完成自测及控制代码审查。”
 - **联合测试**：“验证 HMI／RT 的命令反馈、断线恢复和报警链路，给出证据及未验证项。”
 - **只做方案**：“先设计 HMI 信息架构和主要画面，不修改代码，列出工艺未知项。”
 
 助手会按任务需要读取整个业务 workspace 中相关的 HMI、RT 和服务工程，不局限当前子目录。缺少技能时会显示安装进度，完成后继续任务；缺少工艺、变量或环境时会说明受阻部分。跨工程读取遵守权限与工程规则，修改按本次授权执行；演示和软件测试不替代真实设备验收。
 
-workspace 中有多套 HMI／RT 时，建议说明项目名或路径，例如：“为 water-hmi 增加水泵画面，对应 RT 是 water-rt”。助手会核实工程关联，修改前说明范围；无法唯一确定目标时才询问，不默认修改第一个项目。
+workspace 中有多套 HMI／RT 时，建议说明项目名或路径，例如：“为 project-a/hmi 增加设备控制画面，对应 RT 是 project-a/realtime”。助手会核实工程关联，修改前说明范围；无法唯一确定目标时才询问，不默认修改第一个项目。
 
 ## 四个角色
 

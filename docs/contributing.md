@@ -12,7 +12,7 @@ python3 -B scripts/build.py --platform all --archives --output /tmp/industrial-a
 
 检查本地链接、技能平铺、四角色契约、清单、导出相对路径、独立 ZIP 与按需安装行为。构建只替换带有本工具标记的目录；不要把构建目录设为业务源码。业务工程中的类型、构建、控制逻辑、联合测试和现场验证需另行执行。
 
-宿主格式集中在 scripts/host_instructions.py；四角色内容仍维护于 agents/。修改入口路径时同步安装器、导出和 README。发布在 plugin.json 更新版本，提交后 CI 构建所有宿主资源；推送匹配的 v版本号 标签才发布正式附件。不要提交 output，也不在提交钩子中自动联网安装。
+统一入口维护于 agents/industrial-agent.md，四角色内容仍维护于 agents/，roles.json 只索引四种专业职责。原生插件构建／注册位于 scripts/native_plugins.py，项目配置兼容格式位于 scripts/host_instructions.py。修改入口路径时同步安装器、导出和 README。发布在 plugin.json 更新版本，提交后 CI 构建所有宿主资源；推送匹配的 v版本号 标签才发布正式附件。不要提交 output，也不在提交钩子中自动联网安装。
 
 Superpowers 的复用映射维护在 references/engineering-method.md，原版按需依赖仅在 skills.json 声明；升级须同时复核依赖技能名、完整资源、许可、commit 和摘要。上游强制审批、默认子 Agent、全流程 TDD 或 Git 操作不得覆盖本项目的用户范围、最小任务流程和 OD 约定。
 
@@ -28,15 +28,15 @@ Superpowers 的复用映射维护在 references/engineering-method.md，原版�
 
 ```text
 output/
-├── codex/           Codex 项目配置与安装入口
-├── copilot/         Copilot 项目配置与安装入口
-├── workbuddy/       WorkBuddy 项目配置、插件组件清单与安装入口
+├── codex/           Codex 原生插件、TOML 桥接及兼容入口
+├── copilot/         Copilot 原生插件及兼容入口
+├── workbuddy/       WorkBuddy 原生兼容插件及项目入口
 ├── claude-code/     Claude Code 插件与安装入口
 ├── agent-plugin/    通用插件包
 └── archives/        下载 ZIP、SHA256SUMS 及补充独立技能 ZIP
 ```
 
-每个宿主目录均保留真实宿主布局，例如 Codex 的 `.agents/`、`.codex/agents/` 和 AGENTS.md，WorkBuddy 的 `.codebuddy/`。这些目录只包含安装内容与安装说明，不包含源码测试、CI 或其他宿主的产物。Codex／Copilot 当前仍是项目配置安装包，不能将目录名等同于宿主市场已注册的原生插件。
+每个宿主包内 plugin/ 是优先交付的原生插件，install-plugin.py 为其他宿主执行本地接入；Copilot 默认只提供宿主原生安装来源，--development-register 才执行开发注册；旧 install.py 及 .github／.agents／.codebuddy 布局保留兼容。通用 agent-plugin 包包含 Copilot 命名空间统一入口与可移植技能，不假定其他客户端读取 Copilot 专属角色。生成包不包含源码测试、CI 或业务 docs。注册配置、宿主实际发现与子代理调用分层验收，不以目录或清单存在冒充运行时成功。
 
 使用已导出的安装目录或完整 ZIP 时，在 README 的通用安装提示词中将来源改为该本地目录或下载 URL，要求 Agent 阅读包内安装说明并完成接入，无需自己执行安装脚本。
 
@@ -59,7 +59,7 @@ https://github.com/LLLoneMa/industrial-agent/releases/latest/download/industrial
 ## 源码结构
 
 ```text
-agents/        四角色职责与技能调用建议
+agents/        统一工业助手入口和四角色职责
 skills/        平铺自有技能
 references/    工业流程、专项规则与可选组件参考
 scripts/       安装、校验、导出与测试
@@ -70,4 +70,6 @@ README 仅面向使用者，说明产品能力、安装、资料准备和任务�
 
 安装时的 Python 选择与隔离环境准备统一维护于 skills/industrial-initialize/references/python-runtime.md，由标准库 scripts/bootstrap.py 执行常规检测及隔离准备，Agent 负责提供 IDE 的实际业务根目录与处理歧义。系统 Python 版本不足本身不构成阻塞；优先复用兼容环境或已有 uv，并在独立技能及完整宿主包中保留该规则。
 
-卸载由 scripts/uninstall.py 根据受管技能收据、角色摘要与入口段落摘要执行；不能整目录删除宿主配置。修改安装器／入口后同时验证卸载、用户资料保留及本地修改保护。GitHub URL 安装读取远程默认分支或指定版本，未提交／未推送的本地改动不会进入提示词安装流程；本地验证不能冒充远程版本已更新。
+原生本地插件由 scripts/native_plugins.py --uninstall 按文件、注册配置与桥接摘要卸载；兼容配置由 scripts/uninstall.py 根据受管技能收据、角色摘要与入口段落摘要执行；不能整目录删除宿主配置。修改安装器／入口后同时验证卸载、用户资料保留及本地修改保护。GitHub URL 安装读取远程默认分支或指定版本，未提交／未推送的本地改动不会进入提示词安装流程；本地验证不能冒充远程版本已更新。
+
+业务 docs 是运行时输入，不是发布资源。技能只链接通用资料读取规则；用户新增图纸、Excel 或工艺文件无需修改技能清单、构建插件或重新安装。不得将真实工程资料混入导出包。

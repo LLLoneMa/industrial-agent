@@ -58,10 +58,13 @@ class ExportTests(unittest.TestCase):
     def test_role_contract_has_four_responsibilities_and_no_obsolete_exports(self):
         expected = {'process-requirements-lead', 'it-engineer', 'ot-engineer', 'test-engineer'}
         self.assertEqual(expected, set(load_roles()))
-        self.assertEqual(expected, {p.stem for p in (ROOT / 'agents').glob('*.md')})
+        self.assertEqual(expected | {'industrial-agent'}, {p.stem for p in (ROOT / 'agents').glob('*.md')})
         native = self.output / 'copilot/.github/agents'
-        self.assertEqual({f'industrial-{name}.agent.md' for name in expected},
+        self.assertEqual({f'industrial-{name}.agent.md' for name in expected} | {'industrial-agent.agent.md'},
                          {p.name for p in native.glob('*.agent.md')})
+        for role in native.glob('*.agent.md'):
+            self.assertIn('user-invocable: true', role.read_text())
+            self.assertIn('disable-model-invocation: false', role.read_text())
 
     def test_zip_packages_are_independently_contained(self):
         with tempfile.TemporaryDirectory() as temporary:

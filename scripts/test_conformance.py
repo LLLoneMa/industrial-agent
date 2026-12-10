@@ -144,7 +144,7 @@ class ConformanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             fixture = Path(tmp) / 'source'
             fixture.mkdir()
-            for folder in ('agents', 'skills', 'references', 'docs', 'scripts'):
+            for folder in ('agents', 'skills', 'references', 'docs', 'scripts', 'com.github.copilot'):
                 shutil.copytree(ROOT / folder, fixture / folder)
             for name in ('roles.json', 'plugin.json', 'skills.json', 'THIRD-PARTY-NOTICES.md', 'README.md', 'AGENTS.md', 'requirements-dev.txt'):
                 shutil.copy2(ROOT / name, fixture / name)

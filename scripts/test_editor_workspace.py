@@ -56,6 +56,16 @@ class AssistantFolderTests(unittest.TestCase):
                 attach_assistant(workspace, root)
             self.assertEqual(original, workspace.read_text())
 
+    def test_multi_root_without_active_workspace_fails_before_writes(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            result = subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/bootstrap.py'),
+                                     '--host', 'copilot', '--workspace', str(root), '--multi-root'],
+                                    capture_output=True, text=True)
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn('工作区接入未完成', result.stderr)
+            self.assertEqual([], list(root.iterdir()))
+
     def test_cli_install_check_and_uninstall_keep_business_data(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
@@ -65,20 +75,39 @@ class AssistantFolderTests(unittest.TestCase):
             workspace.write_text('{"folders":[{"path":"hmi"},{"path":"realtime"}]}')
             docs = root / 'docs/user.md'; docs.parent.mkdir(); docs.write_text('User material')
             command = [sys.executable, '-B', str(ROOT / 'scripts/bootstrap.py'), '--host', 'copilot',
-                       '--workspace', str(root), '--attach-assistant-folder', str(workspace)]
+                       '--workspace', str(root), '--multi-root', '--editor-workspace', str(workspace)]
             result = subprocess.run(command + ['--plan'], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertFalse((root / '.github').exists())
             result = subprocess.run(command, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
-            wrapper = root / '.github/instructions/industrial-assistant.instructions.md'
+            installed = root / 'industrial-agent'
+            wrapper = installed / '.github/instructions/industrial-assistant.instructions.md'
             self.assertIn('applyTo: "**"', wrapper.read_text())
             self.assertFalse((root / 'hmi/.github').exists())
+            data = Document(workspace.read_text()).data
+            self.assertEqual(str(installed), data['folders'][-1]['path'])
+            self.assertNotIn('chat.agentSkillsLocations', data['settings'])
+            for role in (installed / '.github/agents').glob('*.agent.md'):
+                self.assertIn('disable-model-invocation: false', role.read_text())
+            self.assertEqual(5, len(list((installed / '.github/agents').glob('*.agent.md'))))
             before = {p: p.stat().st_mtime_ns for p in root.rglob('*') if p.is_file()}
-            result = subprocess.run(command + ['--check'], capture_output=True, text=True)
+            # Workspace attachment is persisted; a plain repeat check must still validate it.
+            plain = command[:command.index('--multi-root')]
+            result = subprocess.run(plain + ['--check'], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertEqual(before, {p: p.stat().st_mtime_ns for p in root.rglob('*') if p.is_file()})
-            result = subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/uninstall.py'), '--host', 'copilot', '--workspace', str(root)], capture_output=True, text=True)
+            role = next((installed / '.github/agents').glob('*.agent.md'))
+            original_role = role.read_text()
+            role.write_text(original_role.replace('disable-model-invocation: false', 'disable-model-invocation: true'))
+            blocked = subprocess.run(plain + ['--check'], capture_output=True, text=True)
+            self.assertNotEqual(0, blocked.returncode)
+            self.assertIn('子代理调用', blocked.stdout + blocked.stderr)
+            role.write_text(original_role)
+            workspace.write_text('{"folders":[{"path":"hmi"},{"path":"realtime"}]}')
+            missing = subprocess.run(plain + ['--check'], capture_output=True, text=True)
+            self.assertNotEqual(0, missing.returncode)
+            result = subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/uninstall.py'), '--host', 'copilot', '--workspace', str(installed)], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertFalse(wrapper.exists())
             self.assertEqual('User material', docs.read_text())

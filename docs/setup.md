@@ -1,210 +1,122 @@
-# 接入与验证
+# 安装、原生接入与验收
 
-面向使用者的通用安装提示词、项目选择和任务示例见根目录 [README](../README.md)。本页是安装位置、范围及参数的维护依据，供执行安装的 Agent 和维护者查阅。源码运行需要 Python 3.11+ 及 requirements-dev.txt 中的 Python 依赖；资源包使用 requirements.txt。外部技能在线下载需要 curl，已有本地资源的核心安装无需下载外部技能。
+本项目提供统一的 `industrial-agent` 子代理、四个专项角色和工业技能。默认优先宿主原生插件；项目级规则／角色复制仅用于明确不支持插件的客户端兼容。用户安装提示词见 [README](../README.md)。
 
-## 一句话安装的自动识别流程
+## Plugin、Agent、Skill 的区别
 
-用户发送 README 中的通用安装提示词后，执行安装的 Agent 负责从自身宿主身份、宿主提供的当前项目路径、工作区文件夹清单和活动工作区文件识别安装上下文，再向脚本传入确定的参数。用户不必填写宿主名、路径或 Python 参数。
+- **Plugin** 是宿主安装、启用和更新的分发单元，声明身份及组件位置。目录中有 plugin.json 不等于宿主已注册或启用。
+- **Agent／子代理** 是宿主可选择或委派的执行者，有职责、上下文和可用工具。插件可以提供多个 Agent；安装不会自动启动它们。
+- **Skill** 是任务需要时读取的方法及资源；并非独立执行进程。
+- **references** 是助手通用知识；业务 docs 是运行时输入，不随插件打包。
 
-1. 用户明确指定的宿主／目标优先；否则使用当前 Agent 的真实宿主身份选择 `--host`。VS Code、code-server、终端类型和已有 .github／.codex 目录均不能单独证明聊天宿主；不根据这些线索猜测。
-2. 以宿主提供的项目范围确定一个业务根目录，传 `--workspace`；没有共同业务根时选择工作区专用目录并传 `--config-root`，不默认选第一个项目。多根窗口结合实际项目范围确认共同业务根；不因存在共同父目录就默认该目录属于同一业务，不将助手下载目录当成目标。
-3. 在 VS Code／code-server 多根工作区使用 GitHub Copilot 时，读取宿主确认正在使用的 .code-workspace，自动传 `--attach-assistant-folder`，仅接入助手目录及发现路径。遵循此安装说明的请求包含这项最小接入，保留原项目布局；显式用户限制优先。不能仅扫描到一个同名文件就认定它是活动工作区，也不扫描其他窗口／进程的私有状态。
-4. 调用 bootstrap 完成路径校验、Python 检测和安装，再用同一组宿主／路径参数执行 --check。安装及环境准备保留进度提示，最后简述宿主、位置、工作区变化、检查结果和未完成的宿主加载验证。
+例如宿主将“按工艺实现 HMI”委派给 industrial-agent；它定位目标、读取业务 docs 和工业开发入口，按需求、IT、OT、测试职责完成任务并返回证据。四角色可供进一步委派，但宿主禁止嵌套子代理时由统一入口按职责顺序执行；不为获得委派能力更改模型、权限或全局开关。角色可调用不等于模型必定自动选中，显式点名可用于验收。
 
-独立 Python 脚本没有通用接口获知当前聊天宿主和 IDE 活动窗口，所以这些信息由宿主中的 Agent 自动提供；脚本仍显式接收参数以保证可复现，不增加不可靠的环境变量猜测。宿主信息不可用、多个业务根有歧义，或工作区未保存且宿主没有操作能力时，只询问阻塞的信息，不静默降级为错误安装。远程／容器窗口必须使用同一环境内的路径。
+## 自动安装规则
 
-## 自动选择 Python 环境
+1. Agent 从自身宿主身份和活动工程／workspace 识别 host 与一个明确安装根；不凭终端 cwd、IDE 名称、第一个项目或目录名称猜测。多根没有共同业务根时，选择稳定的专用配置目录，有歧义只询问一次。远程／容器中使用同一环境的路径。
+2. 检查客户端版本、插件能力及管理员限制；默认使用下述原生包与原生注册。不能通过本地写文件证明宿主插件运行时可用；无法获知版本或操作宿主时明确运行时待验收。
+3. 从仓库构建或可信的当前版本完整包取得 `output/<host>/plugin/`。未推送的本地修改不会进入 GitHub URL 安装。Copilot 使用宿主原生“从来源安装”入口，直接安装仓库或本地插件根，不需要 Python；其他宿主完整包的 `install-plugin.py` 先检测 Python，再执行注册器。首次源码构建同样按 [Python 环境规则](../skills/industrial-initialize/references/python-runtime.md) 复用 Python 3.11+ 与依赖，现有 Python 3.8+ 可启动前置检测。必要时使用已有 uv 的隔离环境，不修改系统 Python 或安装系统软件。
+4. Copilot 原生安装的磁盘位置由宿主管理，不假定业务根下存在插件副本；其他本地注册默认存放在 `<明确安装根>/industrial-agent/`。不得逐项目重复安装，也不把资料复制入插件。已存在同名非受管目录或本地修改时保留并报告，不覆盖旧项目配置安装；迁移旧安装按记录清理，禁止整目录删除 .github 等。
+5. 常规检查安静执行，环境准备／安装显示进度。最终分别报告资源校验、原生注册配置、宿主发现与实际子代理调用结果，不能将前两项等同后两项。
 
-安装 Agent 先识别 IDE 实际业务根目录，并用现有 Python 3.8+ 执行标准库前置脚本 `scripts/bootstrap.py`，按 [Python 环境选择](../skills/industrial-initialize/references/python-runtime.md) 自动检测路径、版本和依赖：优先复用已有兼容隔离环境，再寻找 Python 3.11+；必要时通过已存在的 uv 准备隔离环境。不要求升级系统 Python，不自动安装 uv 或系统软件。环境准备展示进度，成功后记录解释器路径，后续安装、技能补齐和检查复用同一路径。
-
-推荐将专用环境放在业务根目录 `.industrial-agent/python/`，不放在即将清理的助手下载目录。已有项目环境若缺少依赖，不自动修改它，改用专用环境。--offline 的准备过程不得联网；--check 只使用已有环境，不创建或修改环境。前置脚本不从 cwd 猜测 IDE 根目录；宿主提供明确路径后脚本核对存在性和配置目录边界，有歧义才询问。常规检测不逐项播报，最终简述结果即可。以下 `/已检测的环境/python` 用于已准备环境的直接调用；首次集中安装优先使用前置入口。
-
-## 安装方式判定
-
-先确定实际宿主及工作区形态，再选择流程；不能仅因宿主运行在 IDE 中就采用 Copilot 的 workspace 处理。
-
-1. **工程根目录直接安装**：适用于 Codex、Claude Code、WorkBuddy，以及单文件夹窗口中的 Copilot。使用 --workspace 指定业务根目录，直接写入对应宿主入口、角色和技能；不新增 IDE 工作区文件夹，不要求创建 .code-workspace，不创建 HMI／RT 副本。以用户及宿主确认的项目范围为准，不能因看到 hmi 就自动上移到父目录。
-2. **VS Code／code-server 多根工作区（使用 GitHub Copilot）**：使用同一业务根目录安装一套，再用 --attach-assistant-folder 指向当前工作区文件，加入 .github 助手目录及搜索位置。保留已有 HMI／RT 文件夹，不加入整个父目录。
-
-两种方式的安装文件都位于业务根目录，区别是第二种额外接入 IDE 工作区；数据资料和 docs 保留规则一致。Codex 即使在 IDE 中使用，也不自动采用 Copilot 专属参数；其入口仍按 Codex 的项目指令机制接入。高级独立逐根安装不是这两种默认方式，仅在用户明确要求时执行。
-
-## 没有共同业务根：使用工作区专用配置目录
-
-多根 workspace 是目录集合，没有唯一磁盘根目录。.code-workspace 所在目录、第一个 folders 条目、终端 cwd 和聊天主目录均不自动成为安装位置。用户指定或宿主已明确的业务根优先；没有共同业务根时，Agent 提议一个稳定的专用目录，例如已保存工作区旁的 assistant-config，位置不明确时询问一次。不将文件系统共同祖先（如 / 或 /home）作为业务根，不将无关项目强行归入某一项目。
-
-源码前置入口和 Copilot 完整包 install.py 都支持 --config-root，替代 --workspace；仅适用于当前已保存的 VS Code／code-server 多根工作区使用 GitHub Copilot：
+源码构建命令供安装 Agent／维护者使用：
 
 ```sh
-python3 scripts/bootstrap.py --host copilot --config-root /workspaces/water-treatment/assistant-config --attach-assistant-folder /workspaces/water-treatment/engineering.code-workspace
+"/已检测的环境/python" -B scripts/build.py --archives
 ```
 
-专用目录的父目录必须存在，目标目录可不存在；安装时创建，--plan 不创建，--check 不创建。仅在专用目录生成 .github 和运行环境，既有业务项目不变，当前工作区只加入专用目录下的 .github。已有专用目录复用；更新／检查传相同参数。卸载使用该专用目录作为 --workspace，仅移除受管内容，保留工作区配置、目录及用户资料。其他宿主不默认套用 Copilot 的配置发现机制。
-
-专用目录不包含业务项目：开发 Agent 仍按活动 workspace 的目录清单读取相关 HMI、RT 和服务，不假定它们位于安装目录下，不为新增项目重装。资料保留在原业务项目的 docs 中，无需迁移到助手目录。
-
-聊天会话的主目录只是宿主执行上下文，不代表工作区所有权或安装授权，不能据此默认选择第一个项目。具体主目录选择受客户端版本及 agent harness 影响，独立于本安装规则。参考 [VS Code 多根聊天说明](https://github.com/microsoft/vscode/wiki/Multi%E2%80%90root-Workspace-support-in-Chat)。
-
-## 默认安装规则与命令
-
-安装到已明确的业务根目录；无共同业务根时按上节使用专用配置目录。安装前结合宿主打开的工作区、工程清单和目录结构确定根目录，常规路径核验由前置脚本执行，无需逐项展示，结果中简述安装位置；有歧义才询问。不把 src、assets、下载/解压目录或宿主配置目录当作根目录。默认在选定的集中安装目录只安装一套，覆盖下面的 HMI／RT 和其他应用；不随子工程增减重复安装。当前为多根 workspace 时，按下述规则只加入助手配置目录并设置发现路径，不把整个业务父目录加入资源管理器；无法接入时说明版本／能力限制，不自动改成逐根安装。不能仅凭 Git 根目录判断（单仓库可能包含多个独立项目）。
-
-`--workspace` 必须传上述根目录，而不是技能目录；安装器会在其下创建对应宿主配置。先确定业务项目根目录的绝对路径，再按上述流程检测并准备可复用的独立环境。不要将目标 workspace 误设为助手源码目录；以下命令使用源码布局：
+除 Copilot 交给宿主安装外，其他完整包的脚本入口（host 由对应包固定）：
 
 ```sh
-# Agent 在源码目录执行；选一项，workspace 由宿主提供
-python3 scripts/bootstrap.py --host workbuddy --workspace "/业务项目根目录绝对路径"
-python3 scripts/bootstrap.py --host copilot --workspace "/业务项目根目录绝对路径"
-python3 scripts/bootstrap.py --host codex --workspace "/业务项目根目录绝对路径"
-python3 scripts/bootstrap.py --host claude-code --workspace "/业务项目根目录绝对路径"
+python3 install-plugin.py --workspace "/明确业务或工作区配置根"
+python3 install-plugin.py --workspace "/同一根目录" --check
 ```
 
-在目标宿主完成文件接入后，使用相同 host 与 workspace 运行只读检查，例如：
+## Copilot：宿主原生“从来源安装”
+
+在当前 VS Code／code-server 中选择 Agent Customizations → Plugins → Workspace → +，输入 GitHub 仓库／Git URL，或包含插件清单的本地插件根。对应命令为 Chat: Install Plugin from Source。宿主负责取得资源、读取清单、安装并注册支持的组件；不执行 README，不运行构建脚本，不推断 output 子目录。仓库根已维护 plugin.json、skills/、references/ 和 com.github.copilot/agents；源码直接作为插件来源时无需先构建。构建包则选择其中 plugin/，不要选择外层兼容配置目录。
+
+自然语言只负责发起流程：Agent 能调用宿主命令／界面时直接使用原生安装；不能调用时返回一个具体来源及 Workspace + 操作，由用户完成。遵守宿主的来源信任、确认及策略，不静默切换到复制 .github、写插件搜索设置或修改宿主缓存。未看到宿主安装结果时报告“待宿主安装”，不报告已完成。
+
+原生安装作用域由 UI／宿主决定，不等于将文件复制到每个 workspace 项目，也不等于增加 folders。多根布局保持不变，不默认把第一个项目当整个业务根。原生插件磁盘路径由宿主版本与运行环境决定；code-server 本地来源使用服务端路径，不能使用浏览器所在电脑的路径。Workspace 安装和市场插件的 Workspace 启用覆盖不是同一机制，不混用配置字段。
+
+完整包 install-plugin.py 在 Copilot 默认模式下只给出原生安装来源及宿主操作，返回状态码 2 表示待宿主安装；--plan 只预览，--check 只确认来源入口存在，均不写配置、不创建插件副本、不准备 Python 环境，也不证明宿主安装或调用。它不能替代宿主的插件管理器。
+
+### 显式开发调试选项
+
+只有用户明确要求本地开发注册时使用 --development-register，才写 Experimental 的 chat.pluginLocations；这是注册现有开发目录，不是原生安装，不用于正式用户默认流程。
 
 ```sh
-"/已检测的环境/python" -B scripts/initialize.py --host workbuddy --workspace "/业务项目根目录绝对路径" --check
+python3 install-plugin.py --workspace "/开发测试工程" --editor-workspace "/活动路径/project.code-workspace" --development-register
 ```
 
-如果来源是解压后的 output/<宿主> 完整包，固定宿主入口会自动执行前置检测及隔离准备，无需先手动安装 Python 依赖：
+该模式沿用受管副本、备份与卸载保护。检查、更新及卸载必须重复传 --development-register；没有此开关时只能转交宿主原生管理器，不自动修改旧开发注册。远程窗口中该实验设置的支持范围以当前客户端为准，不能替代宿主安装；无能力访问 Remote settings 时说明限制。
 
-```sh
-python3 install.py --workspace "/业务项目根目录绝对路径"
-python3 install.py --workspace "/业务项目根目录绝对路径" --check
-```
+## 四个宿主的原生适配
 
-Windows 使用虚拟环境的 Scripts/python.exe 执行相同命令。系统默认 Python 版本不足时继续检测其他解释器或已有 uv；仅在兼容环境无法准备、curl 确实用于本次下载且不可用，或宿主无执行能力时报告阻塞。不自动安装系统软件。技能安装、原生角色准备及入口接入应报告进度和实际失败项。最后提示在目标业务工程新建宿主会话进行发现验收，不仅凭退出码声称宿主已加载。
-
-预览使用 --plan；更新未修改的受管技能使用 --update。任务内补齐单个依赖可运行：
-
-```sh
-"/已检测的环境/python" -B scripts/initialize.py --ensure --host workbuddy --workspace "/业务项目根目录绝对路径" --skill vue
-```
-
-安装过程不写业务代码、修改 OD／available_objects、连接设备或启用额外 hooks。保留用户规则和本地修改；仅报告真正阻塞的冲突，不扩大安装范围。
-
-## VS Code／code-server 中的 Copilot
-
-本助手使用项目级接入，与 GitHub Copilot IDE 扩展自身的安装位置无关。无论从桌面 IDE 还是浏览器 IDE 发起，都将 `--workspace` 显式指向当前业务项目根目录；安装器没有隐式的工作区默认值，不从扩展目录、用户主目录或终端 cwd 推断目标。
-
-- VS Code 本地窗口：使用本地打开的业务项目目录。
-- VS Code Remote、Dev Container、code-server：在与当前工作区相同的远程／容器文件系统中执行安装，使用远程绝对路径，不使用浏览器所在电脑的路径。
-- 当前为多根工作区：在业务根目录集中安装，仅将 .github 作为 industrial-agent 文件夹加入工作区，并配置指令／角色／技能搜索位置；不重复显示 HMI／RT，也不默认逐根安装。
-- 自动核验目标路径，完成后简述安装位置并核对其下的 `.github/copilot-instructions.md`、`.github/skills/` 和 `.github/agents/`，再在同一工作区新建／刷新 Copilot 会话验收。code-server 中扩展可用性、登录及指令支持依实际版本检查，不能用文件写入成功代替宿主加载成功。
-
-例如当前远程业务工程为 `/workspaces/water-treatment`，使用 `--host copilot --workspace /workspaces/water-treatment`。助手临时源码可以位于其他目录，二者不混淆。桌面客户端也必须具备目标项目的文件与执行能力，本项目不假定存在统一的“桌面 Copilot 插件安装目录”。
-
-## 多根 workspace：只显示助手文件夹
-
-读取当前 IDE 实际使用的已保存 `.code-workspace`，在业务根目录安装一套助手，然后仅将 `<业务根目录>/.github` 加入 folders，名称为 industrial-agent。保留原有 HMI／RT 文件夹；不把整个业务父目录、Python 环境或另一套 HMI／RT 加入资源管理器。README 的通用安装提示词遵循本页规则，包含此类最小 workspace 接入；无需重复询问常规操作，用户显式限制优先。
-
-```sh
-python3 scripts/bootstrap.py --host copilot --workspace "/业务根目录" --attach-assistant-folder "/实际路径/engineering.code-workspace"
-```
-
-已有安装迁移时追加 `--update`，仅更新未被用户修改的受管资源；修改过的文件保留并报告，不强制覆盖。
-
-该模式会合并 workspace settings 中的 `chat.instructionsFilesLocations`、`chat.agentFilesLocations`、`chat.agentSkillsLocations`，分别指向 .github 下的 instructions、agents、skills；共享 instructions 文件引导 AI 读取现有助手入口。保留用户设置及注释，不覆盖显式禁用设置。开始前备份为 `.code-workspace.assistant-folders.bak`；`--plan` 只预览，`--check` 只检查。
-
-若旧版 `--add-workspace-root` 已添加整个业务父目录，且 `.code-workspace.industrial-agent.bak` 能证明该父目录原本不在 folders 中，新模式会移除这个旧的工作区条目并只添加助手目录。只改资源管理器布局，不删除业务父目录或其中任何文件。无来源证据时保留原条目并说明需确认，不能任意删除用户自己的工作区文件夹。旧参数仅用于兼容历史操作，不再作为推荐安装步骤。
-
-以上设置面向支持这些配置的 VS Code／code-server；其他 Copilot 客户端不继承 IDE 设置。具体版本和会话所选 harness 可能影响发现，`chat.agentSkillsLocations` 在较新版本中已弃用但仍兼容，不能仅凭写入设置宣布加载成功。安装后检查可用指令、角色、技能以及自然语言任务是否读取入口；不支持的版本说明限制，不默认添加整个父目录作为补救。
-
-未保存或无法访问工作区配置时，使用宿主实际提供的工作区操作能力；否则说明无法自动完成。运行环境继续位于业务根目录的 .industrial-agent，不加入 folders。已安装文件本身无需移动；远程工程的实际布局应由运行在该 code-server 中的 Agent 执行，本地助手不宣称已修改远程窗口。
-
-卸载移除受管共享指令，仍按原规则保留 workspace 布局及搜索设置，不改动用户自己的项目条目；如不再需要显示助手文件夹，可从 IDE 的工作区列表移除该条目，不删除磁盘项目文件。
-
-依据：[VS Code AI 设置](https://code.visualstudio.com/docs/agents/reference/ai-settings)、[自定义指令位置](https://code.visualstudio.com/docs/agents/reference/custom-instructions-reference)。
-
-## 集中安装后的跨项目开发
-
-集中安装路径不限制任务读取范围。入口加载后，按业务根目录及宿主实际提供的 workspace 文件夹识别相关 HMI、RT 和服务工程，依据依赖关系按需读取，遵循 references/workflow.md 的跨项目规则；不为读取其他子工程重新安装。若当前目录仅是子工程，先核实整体 workspace，不能把终端 cwd 当作全部工程。新增或移除项目后重新识别实际结构。遵守目标工程指令、访问权限和任务修改范围，路径不可访问时明确说明。
-
-多套 HMI／RT 的开发目标按 references/workflow.md 的“多套 HMI／RT 的目标判断”执行：安装目录与聊天主目录均不是默认业务目标。先用任务与工程证据定位，再明确修改／只读范围；有歧义只询问阻塞项，角色交接和测试结果携带实际项目路径。
-
-## 防止逐项目重复安装
-
-普通多根工作区必须使用单个 `--workspace /业务根目录`，Copilot IDE 同时传 `--attach-assistant-folder /活动.code-workspace`。不得遍历 folders 对每个项目调用安装器。
-
-`--workspace-file`／`--workspace-folder` 是历史独立安装接口，未显式传 `--independent-workspaces` 时会拒绝执行；通用安装请求不授权该开关。仅用户明确要求每个工程各自保存独立助手时才使用；不能将它作为多根工作区集中安装失败的替代方案。
-
-若此前已逐项目安装，先核对每个目录的安装记录和本地修改，再用卸载器逐项清理受管内容，保留用户文件；不要删除整个 .github。确定业务根目录后重新集中安装并接入活动 workspace。无法访问远程工程时仅提供修复方案，不声称已经清理。
-
-## 接入范围
-
-安装器支持 workbuddy、copilot、codex、claude-code。默认准备自有技能、四个原生角色及宿主入口，保留既有指令；不改模型、权限、网络、全局配置或业务代码。入口通过技能引导执行工作流，普通 workflow.md 不是宿主原生自动化任务。
-
---plan 仅展示技能计划，不写入口；--all 才预装外部技能；--offline 仅使用缓存。单项 --skill 和 --ensure 不顺带写项目入口或安装原生角色；--dest 自定义目录时不假设宿主会发现它。未知宿主使用 --host custom --dest /技能目录，并自行接入实际支持的入口。
-
-入口写入失败时报告失败，已安装成功的技能可以保留以便重试。被用户修改的受管技能和角色文件不覆盖；技能版本更新需 --update。入口只合并带助手标记的段落。WorkBuddy 已禁用或非始终加载的同名规则不会被强行启用，需用户按自己的设置处理。
-
-## 实际发现机制
-
-| 宿主 | 项目入口 | 原生角色 |
+| 宿主／客户端 | 包内原生识别位置 | 本地注册与启用 |
 | --- | --- | --- |
-| WorkBuddy | .codebuddy/rules/industrial-assistant.md | .codebuddy/agents/*.md |
-| Copilot | .github/copilot-instructions.md | .github/agents/*.agent.md |
-| Codex | AGENTS.md | .codex/agents/*.toml |
-| Claude Code | CLAUDE.md | .claude/agents/*.md |
+| GitHub Copilot（支持插件的 VS Code／code-server） | `plugin.json`（Agent Plugins 1.0）、`skills/`、`com.github.copilot/agents/*.agent.md` | Agent Customizations → Plugins → Workspace → +，由宿主原生安装仓库或本地 plugin/；不默认写 chat.pluginLocations |
+| Codex | 根 plugin.json、skills/；不假设插件规范加载 agents | `.agents/plugins/marketplace.json` 注册本地来源，`.codex/config.toml` 为该项目启用；另复制五个 `.codex/agents/*.toml` 作为原生子代理桥接，桥接指向真实插件资源 |
+| Claude Code | `.claude-plugin/plugin.json`、agents/、skills/ | 项目本地市场 `.claude-plugin/marketplace.json`，`.claude/settings.local.json` 的 extraKnownMarketplaces 与 enabledPlugins；宿主信任和实际安装缓存由 Claude 管理 |
+| WorkBuddy Code（CLI／支持相同配置的版本） | `.codebuddy-plugin/plugin.json`，兼容 `.workbuddy-plugin/plugin.json`；agents/、skills/ | 项目本地市场 `.codebuddy-plugin/marketplace.json`，`.codebuddy/settings.local.json` 的 extraKnownMarketplaces 与 enabledPlugins |
 
-WorkBuddy 的本地项目配置读取机制见 [官方项目说明](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Project)。Codex 的 TOML 原生角色见 [官方自定义 Agent 说明](https://learn.chatgpt.com/docs/agent-configuration/subagents)。Copilot 的不同客户端支持范围见 [官方定制说明](https://docs.github.com/en/copilot/reference/customization-cheat-sheet)。安装后在实际业务工作目录新建／刷新会话；不绕过信任、禁用或管理员设置。
+WorkBuddy 桌面版须区分版本及产品面：官方桌面插件页面支持添加市场，但公开技术文件格式主要见 Code CLI 文档。本包同时提供 WorkBuddy 兼容清单；不能仅凭 CLI 配置写入就声称桌面插件已加载。若当前桌面版不消费项目本地市场，用其插件管理页面安装并核对；不擅自修改全局缓存、私有数据库或伪造 installed_plugins 记录。无法验证时明确阻塞，不静默降级后称为原生插件成功。
 
-WorkBuddy 导出中另有 .workbuddy-plugin/plugin.json，用于声明插件组件；其插件安装与项目规则加载是不同路径。要保证本助手项目入口存在，使用 install.py 或源码安装器。Claude 原生插件加载同样不能代替向目标工程写入入口。Codex/Copilot 当前交付主路径是项目配置包；本项目未向任何宿主市场发布。
+Codex 插件注册与子代理桥接是两个组件，均需检查。桥接绝对路径在项目移动后应重新生成；有用户修改则保留。宿主只加载受信任项目配置，用户及管理员显式禁用不覆盖。
 
-## 检查与验收
+五个 Agent 为 `industrial-agent` 统一入口，以及 `industrial-process-requirements-lead`、`industrial-it-engineer`、`industrial-ot-engineer`、`industrial-test-engineer`。实际 UI 名称可带插件命名空间；不得按示例假定工具注册标识，先核对宿主实际列表。
 
---check 不写文件，不下载技能，不启动业务任务。检查项目入口、原生角色文件和技能资源；它不向宿主运行时注册配置，也不证明模型一定选择该技能。实际验收应在各宿主新会话中检查工业入口与角色，继而要求规划一个 HMI 任务并核对是否读取共同流程、HMI 参考及真实工程资料。需要触发时可显式要求“按工业开发入口处理本次任务”，不要求每次初始化。
+## 文件安全、更新与检查
 
-本库自动测试覆盖四宿主安装、原生文件解析、规则保留、冲突保护、下载 ZIP 迁移和按需解析器。宿主端是否实际加载、模型执行质量、设备联调分别记录，不以包校验冒充运行验收。
+`--plan` 只预览注册文件和桥接，不复制插件；`--check` 不写文件或启用设置。先核对来源、角色资源与路径闭合，再接入。注册器保留已有配置、JSONC 注释与其他市场条目；禁用设置／同名来源冲突不覆盖。只有安装记录及文件摘要一致的目录才允许 `--update`，不自动升级。原始配置修改前保留 .industrial-plugin.bak。
 
-2026-12-09 在 WorkBuddy 5.5.6 的隔离本地工作区完成自然语言冒烟测试：仅发送“帮我实现一个污水处理系统的 HMI”的只读规划请求，未指定技能名。宿主自动读取 industrial-development、workflow.md、HMI 参考及四角色说明，调用 HMI、需求和测试技能，输出任务依赖、职责、验证及工艺待补信息；空工作区被正确识别为未接入业务工程。该测试验证入口路由与参考读取，不代表实际 HMI 实现或现场验收。Codex、Copilot、Claude Code 本轮已通过安装与格式集成测试，尚未逐一进行客户端对话验收。
+其他宿主本地注册或显式 Copilot 开发注册在完整包来源清理后，可用已安装脚本检查；开发注册必须同时传 --development-register。使用已准备的 Python 环境：
 
-### 安装链路复核（2026-12-09）
+```sh
+"/已检测的环境/python" -B "/安装根/industrial-agent/scripts/native_plugins.py" --host 实际宿主 --source "/安装根/industrial-agent" --workspace "/安装根" --check
+```
 
-在 macOS 的独立临时业务目录验证，启动器为系统 Python 3.9.6；限制 PATH 后通过已有 uv 发现兼容解释器，为每个宿主单独创建 Python 3.12.14 隔离环境并安装依赖。未修改系统 Python 或真实业务工程。
+Copilot 默认原生安装通过宿主管理器检查；开发注册多根检查才传 --editor-workspace 和 --development-register。安装资源只代表可供宿主发现；不能验证老版／未登录／策略禁用的客户端实际加载。
 
-| 安装与检查 | WorkBuddy | Copilot | Codex | Claude Code |
-| --- | --- | --- | --- | --- |
-| 源码 bootstrap 安装及入口检查 | 通过 | 通过 | 通过 | 通过 |
-| ZIP 解压后的 install.py 首次安装 | 通过 | 通过 | 通过 | 通过 |
-| 重复安装复用技能并保留已有项目指令 | 通过 | 通过 | 通过 | 通过 |
-| --check 不改写文件 | 通过 | 通过 | 通过 | 通过 |
-| 移除下载包后自有技能检查 | 通过 | 通过 | 通过 | 通过 |
-| 移除下载包后从缓存按需安装 Vue 技能 | 通过 | 通过 | 通过 | 通过 |
-| 卸载预览只读，卸载保留 docs／业务源码／用户配置 | 通过 | 通过 | 通过 | 通过 |
+## 必须做的宿主验收
 
-此前验证了旧版根目录追加；当前另由自动测试覆盖仅添加助手目录、搜索设置合并、旧版条目迁移及共享指令卸载。只在业务根目录安装一套。自动测试覆盖未托管环境保护、离线准备、参数／路径校验、角色格式、卸载修改保护及配置冲突保护。
+在受信任的目标工程刷新宿主并新建会话：
 
-以上是安装脚本和配置资源的验证，不是四个客户端的完整对话验收；本轮未重测实际 code-server、Windows／Linux 安装和现场设备。客户端真实加载仍按前述新会话步骤核对，既有 WorkBuddy 自然语言冒烟结果单独记录。复核日志仅保留在本机 `.cache/install-review/` 及其记录的临时目录，不进入发布包。
+1. 插件管理器／自定义配置页面出现 industrial-agent，确认启用；Codex 同时检查项目自定义 Agent。
+2. 核对统一入口和四角色、industrial-development 等技能，查看实际来源，不把复制的 Markdown 当成已注册子代理。
+3. 明确请求：“调用 industrial-agent 子代理，只读识别当前 workspace 的 HMI／RT 和 docs 资料，返回目标路径与待确认项，不修改代码。”检查真实子代理工具调用及结果，不接受在主会话里模拟角色的文字作为证据。
+4. 再以自然语言工业任务核对是否读取工程资料和专项技能。默认描述支持自动匹配，但不保证每次必定委派，也不自动启动所有角色。
+
+自动测试验证包、注册配置、桥接、更新及卸载保护；不能代替四个真实客户端验收。前期 WorkBuddy 自然语言规划测试只证明技能入口路由，不证明本次插件子代理接入。
+
+## 业务资料在运行时读取
+
+目标项目或当前 workspace 的 docs/ 及任意子目录均可保存图纸、Excel、工艺说明、图片和其他格式资料；用户指定既有位置优先。按 [共同流程](../references/workflow.md) 先确定多套 HMI／RT 目标和资料归属，递归发现后只读取相关文件。工具无法解析则记录缺失能力，不假装已理解二进制内容。新增或更新资料无需重装、初始化、构建或复制进技能。共享规则位于插件 references/，源码库 docs/ 是本助手说明。
 
 ## 卸载与资料保留
 
-卸载是显式用户操作，任务结束不自动卸载。先定位原业务根目录和实际宿主，通过安装包、源码，或已安装 industrial-initialize 的 context/scripts/uninstall.py 执行。卸载脚本仅使用标准库，Python 3.8+ 可运行，不需要联网或重新准备依赖。
+先确认当前是原生插件还是兼容项目配置，不混用卸载器。Copilot 默认原生安装使用宿主 Plugins → Uninstall，不运行项目卸载脚本，也不删除宿主缓存。其他宿主本地注册入口（Copilot 显式开发模式额外传 --development-register）：
 
 ```sh
-# 完整安装包仍在时
-python3 install.py --workspace "/业务根目录" --uninstall --plan
-python3 install.py --workspace "/业务根目录" --uninstall
-
-# 源码或已安装技能的对应脚本；--host 按实际选择
-python3 scripts/uninstall.py --host copilot --workspace "/业务根目录" --plan
-python3 scripts/uninstall.py --host copilot --workspace "/业务根目录"
+python3 install-plugin.py --workspace "/原安装根" --uninstall --plan
+python3 install-plugin.py --workspace "/原安装根" --uninstall
 ```
 
-- 技能：仅删除带有效助手安装记录且摘要未变化的目录；已有未托管技能及本地修改保留。
-- 原生角色：按安装记录和摘要移除未修改文件；修改过的角色保留并报告。
-- 项目入口：仅移除校验通过的助手标记段落，保留用户自己的指令。助手创建的空入口可删除；含用户内容的 AGENTS.md、CLAUDE.md 或 Copilot／WorkBuddy 规则文件不会整文件删除。旧安装缺少入口记录时仅在标记段与当前规则完全一致时处理，否则报告待人工检查。
-- 宿主目录：只清理空目录，绝不直接删除整个 `.github`、`.agents`、`.codex`、`.claude` 或 `.codebuddy`。CI、其他插件和用户配置保留。
-- 业务资料：`docs/`、截图、工艺资料、HMI／RT 源码和对象文件均不属于卸载目标。工作区中已添加的业务根目录、备份、Python 环境及下载缓存也默认保留，不因卸载改变 IDE 布局或其他宿主的运行条件。
+Copilot 开发模式外部工作区配置须同时传原 --editor-workspace 和 --development-register。下载包不存在时，使用已安装 scripts/native_plugins.py，同上提供 --source、--host、--workspace，再传 --uninstall。仅清理摘要确认未变化的插件、桥接及本次注册内容；配置后来被用户修改时保留并报告，不整文件覆盖新修改。业务 docs、源码、截图、点位与运行环境保留。通过宿主插件管理器安装的缓存与启用状态用宿主卸载，不手工删除其缓存数据库。
 
-有本地修改或无法确认归属时，返回保留列表和非零状态，明确“部分卸载”；不强制清除。完成后新建／刷新宿主会话检查入口已退出；其他来源的全局插件或技能可能仍可用，项目卸载不代表宿主全局能力被移除。
+## 兼容：项目配置接入
 
-## 按需依赖
+只有用户指定或当前客户端确认不支持原生插件时才使用完整包 `install.py`／源码 scripts/bootstrap.py 的旧入口，并明确结果为“项目配置兼容接入”。单项目生成对应入口与角色；Copilot 多根使用 --multi-root --editor-workspace，生成业务根/industrial-agent 下的 .github 标准布局并将配置根加入工作区，保留原业务项目布局。无共同业务根使用 --config-root；不把 .github 本身作为根后宣称原生插件注册。
 
-安装器 --ensure 只接受本任务明确所需技能，优先复用已存在完整技能；额外已知目录用 --search-dir 传入。按宿主检查项目、用户目录及当前技能源。不会因为宿主列表未显示就认定未安装，也不覆盖用户文件。禁用技能即使磁盘存在也不能绕过宿主设置使用。
+旧 `--workspace-file`／`--workspace-folder` 接口必须明确加 --independent-workspaces；通用安装请求不授权逐根安装。项目配置卸载仍使用 scripts/uninstall.py 的 --host 与真实 --workspace，仅删除受管且未修改的内容，保留整个宿主目录的其他文件和 docs。新原生插件入口不会将旧项目配置目录当作可覆盖目标；迁移时先按旧安装记录检查、清理重复的受管入口与角色，保留本地修改。
 
-技能来源固定在 skills.json。CLI flush 输出进度；--events-json 提供结构化事件，聊天宿主应在缺失项安装前后展示消息。返回的 path 是可读取的 SKILL.md，不代表 hooks 或原生工具已注册。新安装能力是否需要刷新按宿主实际行为处理。
+## 官方依据
 
-## 复制与发布
-
-默认产物位于 output/<宿主>/，对应目录就是该宿主的完整安装单元；下载 ZIP 和补充独立技能 ZIP 位于 output/archives/。完整包保留 skills、references、agents、scripts 和清单之间的相对路径，不单独搬走原始技能叶目录。独立 ZIP 包含该技能的必要引用；安装器生成的独立初始化技能使用 context/scripts/initialize.py，可在临时下载目录移除后继续检查依赖。
-
-GitHub CI 每次 push／PR 生成资源附件；v版本号 标签触发正式 Release，标签须匹配 plugin.json。仓库为 https://github.com/LLLoneMa/industrial-agent 。源码安装以仓库实际可访问版本为准，固定下载 URL 仅在匹配版本的 Release 已发布后可用。每次提交不发布正式版本，构建产物不回写源码。
+- [Copilot 插件及组件命名空间](https://code.visualstudio.com/docs/agents/reference/agent-plugin-reference)
+- [Copilot 子代理字段](https://code.visualstudio.com/docs/agents/reference/custom-agent-file-reference)
+- [Codex 插件与本地市场](https://developers.openai.com/plugins/build/plugins)
+- [Codex 自定义子代理](https://developers.openai.com/codex/multi-agent)
+- [Claude 插件清单及代理](https://code.claude.com/docs/en/plugins/manifest-reference)
+- [WorkBuddy Code 插件规范](https://www.codebuddy.cn/docs/cli/plugins-reference)
+- [WorkBuddy 桌面插件](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Plug-In)

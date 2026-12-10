@@ -71,7 +71,7 @@ class Document:
         return self.text
 
 
-def attach_assistant(workspace_file, business_root, dry_run=False):
+def attach_assistant(workspace_file, business_root, dry_run=False, native_root=False):
     path = Path(workspace_file).absolute()
     root = Path(business_root).resolve()
     if path.is_symlink() or not path.is_file() or not root.is_dir():
@@ -93,9 +93,10 @@ def attach_assistant(workspace_file, business_root, dry_run=False):
             text = document.remove_folder(root, path.parent)
             removed = True
     folder = root / '.github'
+    workspace_folder = root if native_root else folder
     document = Document(text)
-    if not has_root(document.data, folder):
-        text = document.append(['folders'], json.dumps({'name': 'industrial-agent', 'path': str(folder)}, ensure_ascii=False))
+    if not has_root(document.data, workspace_folder):
+        text = document.append(['folders'], json.dumps({'name': 'industrial-agent', 'path': str(workspace_folder)}, ensure_ascii=False))
     document = Document(text)
     settings = document.data.get('settings', {})
     if not isinstance(settings, dict):
@@ -104,8 +105,10 @@ def attach_assistant(workspace_file, business_root, dry_run=False):
         raise ValueError('工作区显式禁用技能或指令；保留用户设置，不自动启用')
     if 'settings' not in document.data:
         text = document.append([], '"settings": {}')
-    for key, suffix in (('chat.instructionsFilesLocations', 'instructions'),
-                        ('chat.agentFilesLocations', 'agents'), ('chat.agentSkillsLocations', 'skills')):
+    locations_to_add = [('chat.instructionsFilesLocations', 'instructions'), ('chat.agentFilesLocations', 'agents')]
+    if not native_root:
+        locations_to_add.append(('chat.agentSkillsLocations', 'skills'))
+    for key, suffix in locations_to_add:
         document = Document(text)
         locations = document.data['settings'].get(key, {})
         if not isinstance(locations, dict):
@@ -140,4 +143,5 @@ def attach_assistant(workspace_file, business_root, dry_run=False):
         finally:
             temporary.unlink(missing_ok=True)
     return {'changed': changed, 'folder': str(folder), 'removed_legacy_root': removed,
-            'retained_existing_root': has_root(Document(text).data, root)}
+            'retained_existing_root': has_root(Document(text).data, root) and not native_root,
+            'native_root': native_root, 'workspace_folder': str(workspace_folder)}

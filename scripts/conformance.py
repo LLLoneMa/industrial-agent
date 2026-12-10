@@ -52,9 +52,9 @@ def _yaml_mapping(loader, node):
 UniqueSafeLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _yaml_mapping)
 
 
-def frontmatter(name, description):
+def frontmatter(name, description, **fields):
     return '---\n' + yaml.safe_dump(
-        {'name': name, 'description': description}, allow_unicode=True, sort_keys=False
+        {'name': name, 'description': description, **fields}, allow_unicode=True, sort_keys=False
     ) + '---\n\n'
 
 

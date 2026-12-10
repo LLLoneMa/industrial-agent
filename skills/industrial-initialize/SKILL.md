@@ -1,50 +1,38 @@
 ---
 name: industrial-initialize
-description: 工业助手的按需技能检查、缺失补齐与项目接入；复用现有能力，仅在缺失时从固定来源安装并显示进度，返回可读取的技能路径后继续任务。
+description: 工业助手的原生插件接入、按需技能检查与缺失补齐；复用已有能力，从固定来源安装并保留进度，区分文件校验和宿主实际加载。
 ---
 
-# 按需技能检查与项目接入
+# 插件接入与按需技能准备
 
-## 参考资料读取时机
+## 读取时机
 
-检查或安装前，读取本技能链接的 skills.json，确认本次所需技能和固定来源，读取 [Python 环境选择](references/python-runtime.md) 后，优先使用 [安装前置脚本](../../scripts/bootstrap.py) 自动核对根目录、选择解释器及隔离准备，再执行安装器。纯技能准备无需读取工业业务参考；准备完成后返回所需 SKILL.md 的真实路径，由该技能按自己的读取时机加载 references。不要为初始化预加载全部业务资料。
+安装或补齐前读取 [技能来源清单](../../skills.json) 和 [Python 环境规则](references/python-runtime.md)。来源及运行脚本为 [initialize.py](../../scripts/initialize.py)、[bootstrap.py](../../scripts/bootstrap.py)。纯安装不预读全部工业资料；运行开发任务时再读取专项规则与用户工程 docs。
 
-这是开发入口内部调用的依赖能力，用户不必先说“初始化”。已安装技能无需每会话重装；手动完整准备或离线部署时仍可显式调用。来源清单为 [skills.json](../../skills.json)，执行脚本为 [initialize.py](../../scripts/initialize.py)。
+## 首次接入优先使用原生插件
 
-## 任务中的按需检查
+用户可只说“按仓库说明安装 industrial-agent”。识别真实宿主身份、业务项目与活动 workspace，不能由 cwd、首个项目或 IDE 名称猜测。安装根有歧义才询问一次；项目分散时用稳定工作区配置根，不默认安装到共同祖先或各个项目。
 
-1. 先看当前宿主实际提供的技能与路径。已有适用技能直接读取使用，不因列表没出现就下载，也不要求用户确认常规检查。
-2. 需要核实路径或补齐时，使用安装器的 --ensure，仅传本次需要的 --skill。例如在源码仓库执行 `"/已检测的环境/python" -B scripts/initialize.py --ensure --host codex --workspace /业务根目录 --skill vue`。独立包中脚本位于本文件链接对应的 context/scripts/initialize.py，使用其真实绝对路径。
-3. --host 按实际宿主选择；其他宿主用 --host custom --dest /明确技能目录。宿主已知插件或其他技能根目录用 --search-dir 明确传入。安装器检查目标、项目祖先、该宿主常用用户目录及自有技能源；项目指令和宿主设置中的禁用、优先级或访问限制仍须遵守，不绕过禁用设置。
-4. 对已存在且完整的技能复用，不因来源不同或无本安装器记录而覆盖。有效性无法确认、目录有冲突或资源不闭合时保留原文件，说明阻塞；不自动升级或“修复”用户改动。
-5. 缺失时显示“当前任务需要 xxx，正在安装”，再展示该项成功或失败。CLI 逐行 flush，--events-json 提供结构化进度；聊天宿主不支持流式展示时逐项调用并在每项前后发消息。普通可用性检查无需反复向用户播报。
-6. 检查结果中的 path 指向完整 SKILL.md；读取它和任务所需资源后继续原任务。宿主原生发现、工具注册、hooks 和文件指导分别判断，不把“能读文件”宣称为原生注册成功。需要原生能力但宿主尚未识别时，仅阻塞依赖该能力的步骤，按宿主实际支持提示刷新。
+Copilot 默认通过宿主的 Chat: Install Plugin from Source／Agent Customizations → Plugins → Workspace → + 安装仓库或本地插件根；不要写 chat.pluginLocations 冒充原生安装。自然语言任务有宿主操作能力时调用该入口，没有则给出具体来源和一步手动操作，报告待宿主安装。URL 对应仓库必须已经具有可发现的清单和组件，宿主不执行 README 或自动构建 output；远程本地路径属于服务端。安装位置由宿主管理，不复制到每个项目或添加 folders。
 
---ensure 只接受本次明确所需技能，不默认安装全部，不运行第三方脚本。技能来源必须已在项目清单中配置；Python 和依赖按环境选择规则自动检测、隔离准备并复用；curl 缺失或环境准备受网络／权限阻塞时说明具体问题，不自动扩展为系统软件安装。
+其他完整宿主包使用 install-plugin.py --workspace /明确安装根；源码先在已检测 Python 环境构建 output/各宿主。该入口调用 bootstrap 的 --native-plugin，再通过 native_plugins.py 注册包内 plugin/。Copilot 的 install-plugin.py 默认只返回安装来源及宿主操作，状态码 2 为待宿主安装，--check 只核对来源，不证明宿主状态；不准备 Python 或写配置。只有用户明确开发调试时使用 --development-register，才启用实验性的本地开发注册；检查、更新、卸载均须重复该开关。无法访问活动工作区或确认客户端能力时报告缺口，不假装已完成。
 
-## 一次项目接入与显式完整准备
+统一 Agent 名为 industrial-agent，另外提供四个专项角色。Copilot 使用 plugin.json 和 com.github.copilot/agents；Claude 使用 .claude-plugin/plugin.json；WorkBuddy 包同时提供 .codebuddy-plugin 与 .workbuddy-plugin 兼容清单，但桌面与 Code CLI 须分别验证；Codex 插件分发技能，另以项目 .codex/agents TOML 桥接子代理，不能声称通用插件规范自动注册角色。
 
-用户可只说“按仓库安装说明安装 industrial-agent”。先从当前宿主身份和实际工作区确定 host、一个业务根目录及活动 .code-workspace，再向脚本传参；用户不必填写这些参数。仅在 VS Code／code-server 多根工作区使用 GitHub Copilot 时自动接入助手目录和发现路径，保留原布局。不能用终端 cwd、IDE 名称、已有配置目录或扫描到的 workspace 文件替代宿主上下文；无法确定时只询问阻塞信息。脚本负责路径／Python 校验和安装，不宣称能独立识别 IDE 活动窗口。
+安装器保留既有配置和修改，拒绝禁用／同名来源冲突，不更改全局权限、模型、设备或宿主缓存数据库。--plan 只读预览，--check 只核对文件、原生注册配置和适用桥接，--update 仅用于未修改受管插件的显式更新。进度明确显示安装、成功或失败。最终区分：包资源完整、注册启用配置、宿主发现、实际子代理调用；新会话需真实调用一次统一入口，不能以主会话模拟角色或文本检查代替工具调用。
 
-从源码或独立包运行脚本的 `--host 实际宿主 --workspace /业务根目录`，默认只安装自有技能，生成四个角色的宿主原生 Agent 文件，并将小段入口规则合并到 Codex 的 AGENTS.md、Claude Code 的 CLAUDE.md、Copilot 的 .github/copilot-instructions.md 或 WorkBuddy 的 .codebuddy/rules/industrial-assistant.md。保留已有规则，重复接入仅更新本助手标记段落；目标冲突则报告，不覆盖其他内容。宿主读取该文件后，后续任务按需检查依赖。
+不支持原生插件的宿主只使用明确标注的兼容项目入口 install.py／bootstrap.py --host 实际宿主 --workspace /业务根。Copilot 多根兼容额外传 --multi-root --editor-workspace，生成内部含 .github 的配置根，不能将 .github 本身作为根后声称原生插件注册。历史 --workspace-file／--workspace-folder 必须显式 --independent-workspaces，普通安装不授权逐项目重复安装。
 
---all 才预装全部外部技能；--plan 只展示安装计划、不写入口；--offline 使用已有缓存。仅用 --skill 安装单项不会顺带改项目入口。自定义宿主与 ZIP 上传环境按实际支持接入，不假设存在统一启动钩子。
+## 任务中的按需技能检查
 
-用户已要求接入或任务内按需补齐时直接执行已授权范围，保留明确进度；不反复要求用户发“初始化”。项目入口的文件写入与宿主是否实际读取分别验证。
+先看当前宿主已提供技能及真实路径；适用能力存在就读取，不因当前列表没显示而重复下载。普通检查无需反复汇报。仅补本次确需的 --skill，使用准备好的 Python 调用 --ensure --host 实际宿主 --workspace /明确技能安装根。其他宿主已知技能目录可用 --search-dir。不要将聊天当前子项目误当助手安装位置；原生插件可位于只读缓存，补齐应使用宿主允许的项目技能目录，不改宿主缓存。
 
-安装方式按实际宿主与工作区选择，两者均在明确的集中安装目录只安装一套：
+独立安装技能使用本文件链接对应的 context/scripts/initialize.py；完整原生包使用其 scripts/initialize.py。清单固定来源之外不下载，同名目录及本地修改保留，不自动升级。检查先复用完整技能，无法确认的冲突报告；缺失时提示“当前任务需要 xxx，正在安装”，展示结果后读取返回 SKILL.md 及必要资源，继续原任务，不要求用户重新初始化。失败只阻塞依赖任务，不自动安装系统软件或扩大权限。
 
-- **工程根目录直接安装**：Codex、Claude Code、WorkBuddy，以及单文件夹窗口中的 Copilot，使用 `--workspace /业务根目录`，不添加 IDE 工作区条目，不要求 .code-workspace，不自动上移项目目录。
-- **VS Code／code-server 多根工作区（使用 GitHub Copilot）**：额外使用 `--attach-assistant-folder /实际/engineering.code-workspace`，仅加入 .github 目录和搜索位置，不加入整个业务父目录或 Python 环境，不重复显示 HMI／RT。不能把该参数套用到其他宿主。
+原生插件注册、子代理工具、技能文件可读和 hooks 分别判断；本项目不通过安装启用额外 hooks。业务资料运行时读取目标项目和 workspace 相关 docs/ 及子目录，新增资料无需重装，不将其复制进插件包。
 
-没有共同业务根时，在宿主确认的活动 workspace 范围内选择稳定的专用配置目录，位置有歧义才询问一次。Copilot 多根接入使用 bootstrap.py 的 --config-root /明确专用目录 替代 --workspace，同时传 --attach-assistant-folder /活动.code-workspace；父目录须存在，安装可创建目标目录，--plan／--check 不创建。角色、技能及运行环境只保存一套，业务项目不写入助手配置。已有专用目录复用，后续检查传相同参数；卸载将专用目录作为 --workspace。资料留在原项目 docs，开发按活动 workspace 清单查找工程，不局限安装目录下。不得将第一个项目、聊天主目录、cwd 或 workspace 文件所在目录直接认定为业务根。
+## 卸载
 
-保留用户布局、配置与 docs；旧版添加的父目录仅在安装备份证明归属时移除工作区条目，不删除磁盘数据。配置不可访问或客户端不支持发现时说明限制，不自动改变安装方式。后续新增子工程不重复安装，文件写入与宿主实际加载分开验收。
+先根据安装记录区分原生插件和兼容配置。Copilot 原生安装用宿主插件管理器卸载；只有显式开发注册才调用脚本并传 --development-register。其他原生本地注册用 install-plugin.py --workspace /原根 --uninstall（可先 --plan），Copilot 多根传原 --editor-workspace。来源包不存在时用已安装 scripts/native_plugins.py，--source 指向安装插件目录。仅移除摘要未变的插件及受管注册／桥接；有用户修改先保留并报告，不整目录删除宿主配置或业务 docs。通过宿主管理器安装的插件用宿主卸载，不手工修改缓存数据库。
 
-普通多根 workspace 不得遍历 folders 分别安装，也不得使用 --workspace-file／--workspace-folder。这两个历史参数必须显式加 --independent-workspaces 才能执行；通用“安装助手”请求不授权该开关。集中安装无法确定业务根时只询问根目录，不以逐根安装代替。仅用户明确要求每个工程保存独立副本时才使用历史模式。
-
-接入后可运行 `--check --host 实际宿主 --workspace /业务根目录` 检查入口、原生角色及技能资料。该检查不启动宿主、不执行示例业务任务；安装后在目标工作目录新建宿主会话，让入口被重新加载。WorkBuddy 须选择本地项目工作目录，上传单个技能 ZIP 不代替项目入口接入。
-
-## 用户显式要求卸载时
-
-使用 [卸载脚本](../../scripts/uninstall.py) 的 `--host 实际宿主 --workspace /业务根目录`，可先加 --plan 查看范围。下载包已移除时使用本技能 context 中保留的脚本。只删除安装记录及摘要确认未修改的助手技能和角色，并仅移除受管入口段落；用户修改、其他配置、docs、补充资料、业务源码、workspace 布局和 Python 环境／缓存保留。不能直接 rmtree .github 等宿主目录。有保留项时报告部分卸载，不将其说成完整清除。卸载脚本仅依赖标准库，不为卸载联网或准备新环境。
+兼容项目配置使用 [安全卸载器](../../scripts/uninstall.py)，传实际 --host、--workspace；移除未修改的受管技能、角色与入口段落，其他规则、业务代码、OD、docs、截图和运行环境保留。文件已删除不等于宿主会话已刷新，完成后新会话核对退出。

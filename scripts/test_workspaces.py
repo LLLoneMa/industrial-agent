@@ -46,7 +46,7 @@ class MultiRootTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             for root in roots:
                 self.assertTrue((root / '.github/skills/hmi-development/SKILL.md').is_file())
-                self.assertEqual(4, len(list((root / '.github/agents').glob('*.agent.md'))))
+                self.assertEqual(5, len(list((root / '.github/agents').glob('*.agent.md'))))
             self.assertTrue(entry.read_text().startswith('User project rules\n'))
             self.assertFalse((parent / '.github').exists())
             self.assertEqual(original, workspace.read_text())
