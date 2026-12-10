@@ -24,6 +24,8 @@ description: 工业助手的按需技能检查、缺失补齐与项目接入；�
 
 ## 一次项目接入与显式完整准备
 
+用户可只说“按仓库安装说明安装 industrial-agent”。先从当前宿主身份和实际工作区确定 host、一个业务根目录及活动 .code-workspace，再向脚本传参；用户不必填写这些参数。仅在 Copilot IDE 多根窗口自动接入助手目录和发现路径，保留原布局。不能用终端 cwd、IDE 名称、已有配置目录或扫描到的 workspace 文件替代宿主上下文；无法确定时只询问阻塞信息。脚本负责路径／Python 校验和安装，不宣称能独立识别 IDE 活动窗口。
+
 从源码或独立包运行脚本的 `--host 实际宿主 --workspace /业务根目录`，默认只安装自有技能，生成四个角色的宿主原生 Agent 文件，并将小段入口规则合并到 Codex 的 AGENTS.md、Claude Code 的 CLAUDE.md、Copilot 的 .github/copilot-instructions.md 或 WorkBuddy 的 .codebuddy/rules/industrial-assistant.md。保留已有规则，重复接入仅更新本助手标记段落；目标冲突则报告，不覆盖其他内容。宿主读取该文件后，后续任务按需检查依赖。
 
 --all 才预装全部外部技能；--plan 只展示安装计划、不写入口；--offline 使用已有缓存。仅用 --skill 安装单项不会顺带改项目入口。自定义宿主与 ZIP 上传环境按实际支持接入，不假设存在统一启动钩子。

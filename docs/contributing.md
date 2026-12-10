@@ -38,7 +38,7 @@ output/
 
 每个宿主目录均保留真实宿主布局，例如 Codex 的 `.agents/`、`.codex/agents/` 和 AGENTS.md，WorkBuddy 的 `.codebuddy/`。这些目录只包含安装内容与安装说明，不包含源码测试、CI 或其他宿主的产物。Codex／Copilot 当前仍是项目配置安装包，不能将目录名等同于宿主市场已注册的原生插件。
 
-使用已导出的安装目录或完整 ZIP 时，在上面的对应宿主提示词中将来源改为该本地目录或下载 URL，要求 Agent 阅读包内安装说明并完成接入，无需自己执行安装脚本。
+使用已导出的安装目录或完整 ZIP 时，在 README 的通用安装提示词中将来源改为该本地目录或下载 URL，要求 Agent 阅读包内安装说明并完成接入，无需自己执行安装脚本。
 
 构建目录 output/ 不提交源码，CI 每次 push／PR 自动校验、测试和生成下载包，供 Actions Artifacts 下载；不会在 git commit 时隐式构建或联网。维护者构建与发布步骤见 [维护规范](contributing.md)。
 

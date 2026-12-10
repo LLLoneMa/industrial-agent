@@ -38,31 +38,15 @@
 
 在对应宿主的 Agent 聊天中粘贴下面的提示词即可，无需手动执行安装脚本。Agent 会自动检查路径和运行环境，必要时展示准备进度；仅在缺少条件或目标有歧义时提示。
 
-### WorkBuddy
+### 一句话安装（四个宿主通用）
+
+在 WorkBuddy、GitHub Copilot、Codex 或 Claude Code 的 Agent 聊天中发送：
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 WorkBuddy。完成后检查并报告结果。
+请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明安装 industrial-agent。
 ```
 
-### GitHub Copilot
-
-在 VS Code 或 code-server 的 Copilot Agent 聊天中发送：
-
-```text
-请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 GitHub Copilot；允许仅将助手配置目录加入现有多根 workspace 并配置发现路径，保留原布局。完成后检查并报告结果。
-```
-
-### Codex
-
-```text
-请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 Codex。完成后检查并报告结果。
-```
-
-### Claude Code
-
-```text
-请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明，为当前业务项目安装 industrial-agent，宿主为 Claude Code。完成后检查并报告结果。
-```
+Agent 根据当前宿主和实际工作区选择安装方式，自动调用脚本检查路径、准备 Python 环境并完成安装和检查。Copilot 在 VS Code／code-server 的多根 workspace 中，仅添加助手配置目录和发现路径，保留原布局；无法确定宿主、业务根目录或活动工作区时，才询问缺失信息。
 
 安装后，在同一业务根目录新建或刷新聊天，直接描述任务，**不需要每次初始化**。若已有本地安装包，可将提示词中的仓库来源替换为包的实际路径。安装与发现问题见 [接入说明](docs/setup.md)。
 

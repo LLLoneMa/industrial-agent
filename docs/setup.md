@@ -1,6 +1,17 @@
 # 接入与验证
 
-面向使用者的四宿主安装提示词、项目选择和任务示例见根目录 [README](../README.md)。本页是安装位置、范围及参数的维护依据，供执行安装的 Agent 和维护者查阅。源码运行需要 Python 3.11+ 及 requirements-dev.txt 中的 Python 依赖；资源包使用 requirements.txt。外部技能在线下载需要 curl，已有本地资源的核心安装无需下载外部技能。
+面向使用者的通用安装提示词、项目选择和任务示例见根目录 [README](../README.md)。本页是安装位置、范围及参数的维护依据，供执行安装的 Agent 和维护者查阅。源码运行需要 Python 3.11+ 及 requirements-dev.txt 中的 Python 依赖；资源包使用 requirements.txt。外部技能在线下载需要 curl，已有本地资源的核心安装无需下载外部技能。
+
+## 一句话安装的自动识别流程
+
+用户发送 README 中的通用安装提示词后，执行安装的 Agent 负责从自身宿主身份、宿主提供的当前项目路径、工作区文件夹清单和活动工作区文件识别安装上下文，再向脚本传入确定的参数。用户不必填写宿主名、路径或 Python 参数。
+
+1. 用户明确指定的宿主／目标优先；否则使用当前 Agent 的真实宿主身份选择 `--host`。VS Code、code-server、终端类型和已有 .github／.codex 目录均不能单独证明聊天宿主；不根据这些线索猜测。
+2. 以宿主提供的项目范围确定一个业务根目录，传 `--workspace`。多根窗口结合实际项目范围确认共同业务根；不因存在共同父目录就默认该目录属于同一业务，不将助手下载目录当成目标。
+3. Copilot IDE 多根窗口读取宿主确认正在使用的 .code-workspace，自动传 `--attach-assistant-folder`，仅接入助手目录及发现路径。遵循此安装说明的请求包含这项最小接入，保留原项目布局；显式用户限制优先。不能仅扫描到一个同名文件就认定它是活动工作区，也不扫描其他窗口／进程的私有状态。
+4. 调用 bootstrap 完成路径校验、Python 检测和安装，再用同一组宿主／路径参数执行 --check。安装及环境准备保留进度提示，最后简述宿主、位置、工作区变化、检查结果和未完成的宿主加载验证。
+
+独立 Python 脚本没有通用接口获知当前聊天宿主和 IDE 活动窗口，所以这些信息由宿主中的 Agent 自动提供；脚本仍显式接收参数以保证可复现，不增加不可靠的环境变量猜测。宿主信息不可用、多个业务根有歧义，或工作区未保存且宿主没有操作能力时，只询问阻塞的信息，不静默降级为错误安装。远程／容器窗口必须使用同一环境内的路径。
 
 ## 自动选择 Python 环境
 
@@ -67,7 +78,7 @@ Windows 使用虚拟环境的 Scripts/python.exe 执行相同命令。系统默�
 
 ## 多根 workspace：只显示助手文件夹
 
-读取当前 IDE 实际使用的已保存 `.code-workspace`，在业务根目录安装一套助手，然后仅将 `<业务根目录>/.github` 加入 folders，名称为 industrial-agent。保留原有 HMI／RT 文件夹；不把整个业务父目录、Python 环境或另一套 HMI／RT 加入资源管理器。README 的 Copilot 提示词已明确授权此类 workspace 接入，无需重复询问常规操作。
+读取当前 IDE 实际使用的已保存 `.code-workspace`，在业务根目录安装一套助手，然后仅将 `<业务根目录>/.github` 加入 folders，名称为 industrial-agent。保留原有 HMI／RT 文件夹；不把整个业务父目录、Python 环境或另一套 HMI／RT 加入资源管理器。README 的通用安装提示词遵循本页规则，包含此类最小 workspace 接入；无需重复询问常规操作，用户显式限制优先。
 
 ```sh
 python3 scripts/bootstrap.py --host copilot --workspace "/业务根目录" --attach-assistant-folder "/实际路径/engineering.code-workspace"
