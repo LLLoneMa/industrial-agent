@@ -24,7 +24,7 @@ description: 工业助手的按需技能检查、缺失补齐与项目接入；�
 
 ## 一次项目接入与显式完整准备
 
-用户可只说“按仓库安装说明安装 industrial-agent”。先从当前宿主身份和实际工作区确定 host、一个业务根目录及活动 .code-workspace，再向脚本传参；用户不必填写这些参数。仅在 Copilot IDE 多根窗口自动接入助手目录和发现路径，保留原布局。不能用终端 cwd、IDE 名称、已有配置目录或扫描到的 workspace 文件替代宿主上下文；无法确定时只询问阻塞信息。脚本负责路径／Python 校验和安装，不宣称能独立识别 IDE 活动窗口。
+用户可只说“按仓库安装说明安装 industrial-agent”。先从当前宿主身份和实际工作区确定 host、一个业务根目录及活动 .code-workspace，再向脚本传参；用户不必填写这些参数。仅在 VS Code／code-server 多根工作区使用 GitHub Copilot 时自动接入助手目录和发现路径，保留原布局。不能用终端 cwd、IDE 名称、已有配置目录或扫描到的 workspace 文件替代宿主上下文；无法确定时只询问阻塞信息。脚本负责路径／Python 校验和安装，不宣称能独立识别 IDE 活动窗口。
 
 从源码或独立包运行脚本的 `--host 实际宿主 --workspace /业务根目录`，默认只安装自有技能，生成四个角色的宿主原生 Agent 文件，并将小段入口规则合并到 Codex 的 AGENTS.md、Claude Code 的 CLAUDE.md、Copilot 的 .github/copilot-instructions.md 或 WorkBuddy 的 .codebuddy/rules/industrial-assistant.md。保留已有规则，重复接入仅更新本助手标记段落；目标冲突则报告，不覆盖其他内容。宿主读取该文件后，后续任务按需检查依赖。
 
@@ -35,7 +35,7 @@ description: 工业助手的按需技能检查、缺失补齐与项目接入；�
 安装方式按实际宿主与工作区选择，两者均在明确的业务根目录只安装一套：
 
 - **工程根目录直接安装**：Codex、Claude Code、WorkBuddy，以及单文件夹窗口中的 Copilot，使用 `--workspace /业务根目录`，不添加 IDE 工作区条目，不要求 .code-workspace，不自动上移项目目录。
-- **Copilot 多根 IDE 接入**：仅限 VS Code／code-server 的 Copilot 多根 workspace，额外使用 `--attach-assistant-folder /实际/engineering.code-workspace`，仅加入 .github 目录和搜索位置，不加入整个业务父目录或 Python 环境，不重复显示 HMI／RT。不能把该参数套用到其他宿主。
+- **VS Code／code-server 多根工作区（使用 GitHub Copilot）**：额外使用 `--attach-assistant-folder /实际/engineering.code-workspace`，仅加入 .github 目录和搜索位置，不加入整个业务父目录或 Python 环境，不重复显示 HMI／RT。不能把该参数套用到其他宿主。
 
 保留用户布局、配置与 docs；旧版添加的父目录仅在安装备份证明归属时移除工作区条目，不删除磁盘数据。配置不可访问或客户端不支持发现时说明限制，不自动改变安装方式。后续新增子工程不重复安装，文件写入与宿主实际加载分开验收。
 
