@@ -12,6 +12,28 @@ import bootstrap
 
 
 class BootstrapTests(unittest.TestCase):
+    def test_dedicated_configuration_root_for_unrelated_projects(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            parent = Path(temporary)
+            for name in ('repo-a', 'repo-b', 'workspace'):
+                (parent / name).mkdir()
+            workspace = parent / 'workspace/engineering.code-workspace'
+            workspace.write_text(json.dumps({'folders': [{'path': '../repo-a'}, {'path': '../repo-b'}]}))
+            target = parent / 'workspace/assistant-config'
+            command = [sys.executable, '-B', str(bootstrap.ROOT / 'scripts/bootstrap.py'), '--host', 'copilot',
+                       '--config-root', str(target), '--attach-assistant-folder', str(workspace), '--offline']
+            result = subprocess.run(command + ['--plan'], capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertFalse(target.exists())
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertTrue((target / '.github/copilot-instructions.md').is_file())
+            for name in ('repo-a', 'repo-b'):
+                self.assertFalse((parent / name / '.github').exists())
+            for flags in ([], ['--check']):
+                result = subprocess.run(command[:command.index('--offline')] + flags, capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
     def test_reuses_ready_runtime_without_mutations(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

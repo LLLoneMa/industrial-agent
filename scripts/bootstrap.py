@@ -128,11 +128,46 @@ def runtime(root, readonly=False, offline=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--workspace', type=Path, required=True, help='由宿主提供的整个业务根目录；不以终端 cwd 猜测')
+    targets = parser.add_mutually_exclusive_group(required=True)
+    targets.add_argument('--workspace', type=Path, help='已确定的业务根目录；不以终端 cwd 或第一个项目猜测')
+    targets.add_argument('--config-root', type=Path, help='无共同业务根时明确选择的工作区专用配置目录；仅限 Copilot 多根接入')
     parser.add_argument('--host', required=True, choices=('copilot', 'codex', 'workbuddy', 'claude-code', 'custom'))
     args, remaining = parser.parse_known_args(argv)
     try:
-        root = project_root(args.workspace)
+        if args.config_root:
+            attach = argparse.ArgumentParser(add_help=False)
+            attach.add_argument('--attach-assistant-folder', type=Path)
+            options, _ = attach.parse_known_args(remaining)
+            if args.host != 'copilot' or not options.attach_assistant_folder:
+                raise ValueError('--config-root 仅用于 Copilot 多根接入，需要 --attach-assistant-folder 指向活动工作区')
+            from editor_workspace import Document
+            workspace_file = options.attach_assistant_folder
+            if workspace_file.is_symlink() or not workspace_file.is_file():
+                raise ValueError('需要宿主确认的已保存活动 workspace 文件')
+            data = Document(workspace_file.read_text(encoding='utf-8-sig')).data
+            if not isinstance(data, dict) or not isinstance(data.get('folders'), list):
+                raise ValueError('workspace 必须包含 folders 数组')
+            root = args.config_root.absolute()
+            if root.is_symlink():
+                raise ValueError('专用配置目录不能是符号链接')
+            # Validate the destination boundary even before the directory exists.
+            project_root(root if root.exists() else root.parent)
+            if root.name in {'.github', '.agents', '.codex', '.claude', '.codebuddy', 'node_modules'}:
+                raise ValueError('专用配置目录不能直接指向宿主配置目录')
+            if not root.exists():
+                if '--check' in remaining or '--uninstall' in remaining:
+                    raise ValueError('专用配置目录尚未安装；检查和卸载不会创建目录')
+                if '--plan' in remaining:
+                    print(json.dumps({'config_root': str(root), 'workspace_file': str(workspace_file.absolute()),
+                                      'action': 'create one shared configuration directory; no per-project installs'}))
+                    return 0
+                # Check disabled settings and workspace format before creating anything.
+                from editor_workspace import attach_assistant
+                attach_assistant(workspace_file, root.parent, dry_run=True)
+                root.mkdir()
+            root = project_root(root)
+        else:
+            root = project_root(args.workspace)
         if any(arg.split('=')[0] in ('--workspace-file', '--workspace-folder') for arg in remaining):
             raise ValueError('独立多根安装请使用已检测的解释器直接执行 initialize.py；前置脚本仅集中准备一套环境')
         if '--uninstall' in remaining:

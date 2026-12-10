@@ -1,6 +1,6 @@
 # Python 执行环境选择
 
-默认由标准库前置脚本 scripts/bootstrap.py 执行常规检测与环境准备（入口可用现有 Python 3.8+）；完整包 install.py 自动调用它。Agent 提供宿主识别出的业务根目录，不将临时下载目录或终端 cwd 当作目标。脚本不会自动获知 IDE 活动窗口；若无任何可执行 Python，Agent 仍需使用已有 uv 准备解释器或说明阻塞。高级独立多根操作使用已检测的兼容解释器直接执行 initialize.py。安装 Agent 遵循以下规则。脚本要求 Python 3.11+，不要求系统默认 python3 达到该版本；不能仅因 python3 是 3.10 就停止安装或要求用户升级系统软件。
+默认由标准库前置脚本 scripts/bootstrap.py 执行常规检测与环境准备（入口可用现有 Python 3.8+）；完整包 install.py 自动调用它。Agent 提供宿主识别出的业务根目录；无共同业务根的 Copilot 多根接入使用 --config-root 指定工作区专用配置目录，运行环境及记录也保存在该目录。不将临时下载目录或终端 cwd 当作目标。脚本不会自动获知 IDE 活动窗口；若无任何可执行 Python，Agent 仍需使用已有 uv 准备解释器或说明阻塞。高级独立多根操作使用已检测的兼容解释器直接执行 initialize.py。安装 Agent 遵循以下规则。脚本要求 Python 3.11+，不要求系统默认 python3 达到该版本；不能仅因 python3 是 3.10 就停止安装或要求用户升级系统软件。
 
 ## 检测与准备
 

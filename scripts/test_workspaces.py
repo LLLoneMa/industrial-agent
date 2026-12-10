@@ -34,7 +34,7 @@ class MultiRootTests(unittest.TestCase):
             original = '{"folders":[{"path":"hmi"},{"path":"realtime"}]}'
             workspace.write_text(original)
             command = [sys.executable, '-B', str(ROOT / 'scripts/initialize.py'),
-                       '--host', 'copilot', '--workspace-file', str(workspace), '--offline']
+                       '--host', 'copilot', '--independent-workspaces', '--workspace-file', str(workspace), '--offline']
             result = subprocess.run(command + ['--plan'], capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertTrue(all(not (root / '.github').exists() for root in roots))
@@ -55,9 +55,24 @@ class MultiRootTests(unittest.TestCase):
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
             self.assertEqual(before, {p: p.stat().st_mtime_ns for p in parent.rglob('*') if p.is_file()})
             explicit = [sys.executable, '-B', str(ROOT / 'scripts/initialize.py'), '--host', 'copilot',
-                        '--workspace-folder', str(roots[0]), '--workspace-folder', str(roots[1]), '--check']
+                        '--independent-workspaces', '--workspace-folder', str(roots[0]), '--workspace-folder', str(roots[1]), '--check']
             result = subprocess.run(explicit, capture_output=True, text=True)
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_workspace_file_cannot_implicitly_install_each_project(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ('hmi', 'realtime'):
+                (root / name).mkdir()
+            workspace = root / 'system.code-workspace'
+            workspace.write_text('{"folders":[{"path":"hmi"},{"path":"realtime"}]}')
+            for options in (['--workspace-file', str(workspace)],
+                            ['--workspace-folder', str(root / 'hmi'), '--workspace-folder', str(root / 'realtime')]):
+                result = subprocess.run([sys.executable, '-B', str(ROOT / 'scripts/initialize.py'),
+                                         '--host', 'copilot'] + options, capture_output=True, text=True)
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn('--independent-workspaces', result.stderr)
+                self.assertFalse(list(root.rglob('.github')))
 
     def test_append_business_root_preserves_jsonc_and_is_idempotent(self):
         with tempfile.TemporaryDirectory() as temporary:

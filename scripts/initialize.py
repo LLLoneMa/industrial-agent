@@ -314,6 +314,7 @@ def main(argv=None):
     parser.add_argument('--workspace', type=Path, help='默认目标：整个业务根目录，仅安装一套助手')
     parser.add_argument('--attach-assistant-folder', type=Path, help='将 .github 助手目录加入当前 workspace 并配置搜索位置，不加入整个业务根目录')
     parser.add_argument('--add-workspace-root', type=Path, help='显式允许将 --workspace 追加到指定 .code-workspace；不逐根安装')
+    parser.add_argument('--independent-workspaces', action='store_true', help='仅用户明确要求各工程独立安装时启用；普通多根 workspace 禁用')
     parser.add_argument('--workspace-file', type=Path, help='可选独立多根模式：读取 folders 并分别安装，仅用于用户明确要求逐根接入')
     parser.add_argument('--workspace-folder', action='append', type=Path, default=[], help='可选独立多根模式：显式选择多个根目录，可重复；每根安装一套')
     parser.add_argument('--dest', type=Path, help='Required for a custom host; explicit override for other hosts')
@@ -336,7 +337,11 @@ def main(argv=None):
     if (args.add_workspace_root or args.attach_assistant_folder) and (not args.workspace or args.host != 'copilot' or
             any((args.workspace_file, args.workspace_folder, args.dest, args.skill, args.ensure))):
         parser.error('workspace 接入需要 copilot 和单个 --workspace；不能与逐根或单技能模式混用')
+    if args.independent_workspaces and not (args.workspace_file or args.workspace_folder):
+        parser.error('--independent-workspaces 需要显式逐根目标')
     if args.workspace_file or args.workspace_folder:
+        if not args.independent_workspaces:
+            parser.error('多根工作区默认只安装一套：请传 --workspace /业务根目录 和 --attach-assistant-folder /活动.code-workspace；仅用户明确要求各工程独立安装时使用 --independent-workspaces')
         if args.workspace or args.dest or args.report or args.host == 'custom' or (args.workspace_file and args.workspace_folder):
             parser.error('多根模式不与 --workspace、--dest、--report 或 custom 宿主混用；文件和显式目录二选一')
         try:
@@ -350,6 +355,9 @@ def main(argv=None):
         child_args = []
         index = 0
         while index < len(argv):
+            if argv[index] == '--independent-workspaces':
+                index += 1
+                continue
             if argv[index] in ('--workspace-file', '--workspace-folder'):
                 index += 2
                 continue
