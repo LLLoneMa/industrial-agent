@@ -15,40 +15,17 @@
 请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明安装 industrial-agent。
 ```
 
-Agent 识别宿主、当前业务项目及工作区，优先接入原生插件，准备运行环境并报告结果。位置有歧义时才询问；多根 workspace 不默认选择第一个项目，也不逐项目重复安装。客户端不支持原生插件时，明确说明后使用项目配置兼容方式。
+助手会识别当前客户端并使用其原生插件入口。需要客户端确认时，按提示完成后继续检查；安装完成以客户端中插件已启用、`industrial-agent` 可调用为准。
 
-Copilot 的插件存储由宿主管理；其他宿主的本地接入脚本默认保存到选定安装根的 `industrial-agent/`。业务代码和 `docs/` 不搬迁。原生插件不依赖 Explorer 展示，也不需要把业务父目录或 .github 加入工作区。
-
-| 宿主 | 原生接入方式 |
-| --- | --- |
-| GitHub Copilot | Plugins → Workspace → `+`，输入仓库 URL 或本地插件根；由宿主原生安装 |
-| Codex | 注册技能插件，并通过项目 TOML 桥接统一入口与四角色子代理 |
-| Claude Code | 原生插件清单加载统一入口、四角色和技能 |
-| WorkBuddy | 提供原生兼容包；Code CLI 与桌面版分别核对插件加载能力 |
-
-安装后刷新宿主并新建会话，确认插件和 `industrial-agent` 入口已出现。安装文件校验通过与实际子代理调用分开报告，详见 [安装与验收](docs/setup.md)。
-
-### Copilot 原生安装
-
-在 VS Code／code-server 的 Agent Customizations 中打开 **Plugins → Workspace → `+`**，输入：
+**Copilot 也可直接安装**：在 VS Code／code-server 的 Agent Customizations → Plugins → Workspace → `+` 中输入：
 
 ```text
 https://github.com/LLLoneMa/industrial-agent
 ```
 
-也可输入具备 plugin.json 的本地插件根目录，例如构建包内的 plugin/。URL 指向 Git 仓库，宿主读取其中清单和组件，不会执行 README 或自动构建 output。code-server 的本地路径指服务端／容器内路径。
+已通过图形界面安装成功，无需再次发送安装指令。安装不会搬迁业务代码或 `docs/`，也不需要把业务父目录加入 workspace。
 
-自然语言提示词仍可发起安装：Agent 有宿主操作能力时调用原生安装入口；没有时提供上述一步操作。宿主信任确认正常完成后，再检查插件、角色与技能。**不会用写入 chat.pluginLocations 冒充原生安装完成**；该设置只用于显式开发调试。
-
-## 插件与子代理
-
-**插件是安装包，子代理是宿主可调用的助手，技能是任务方法。** 本插件提供一个统一的 industrial-agent 入口，按实际需要使用工艺与需求、IT、OT、测试四种专业职责；不要求你分别启动四个角色，也不保证每次都启动独立子代理。
-
-例如在宿主中说：
-
-> 调用 industrial-agent 子代理，读取当前项目 docs 中的工艺资料，实现 HMI 并完成相关验证。
-
-宿主不支持嵌套委派时，统一助手按职责顺序执行。业务资料从当前目标项目和 workspace 运行时读取，后续新增无需重装。
+客户端差异、确认步骤与排错见 [安装与验收](docs/setup.md)。
 
 ## 卸载
 

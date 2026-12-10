@@ -11,6 +11,12 @@
 
 例如宿主将“按工艺实现 HMI”委派给 industrial-agent；它定位目标、读取业务 docs 和工业开发入口，按需求、IT、OT、测试职责完成任务并返回证据。四角色可供进一步委派，但宿主禁止嵌套子代理时由统一入口按职责顺序执行；不为获得委派能力更改模型、权限或全局开关。角色可调用不等于模型必定自动选中，显式点名可用于验收。
 
+## 自然语言安装闭环
+
+安装 Agent 必须先读取 [三个客户端原生安装闭环](../references/plugin-installation.md)，按当前宿主执行安装、查询、组件发现和只读调用验收。需要宿主确认时暂停相应步骤，完成后继续查询，不重新安装。README 只保留用户入口；这里记录能力差异。
+
+Codex／WorkBuddy 的本地接入脚本准备成功返回 **2（待宿主操作／验收）**；`--check` 返回 0 默认仅证明本地文件和配置。可选 WorkBuddy 运行时查询也只证明返回的安装状态，不能证明子代理调用。禁止把退出码、目录存在或 enabled 配置当作宿主安装证据。
+
 ## 自动安装规则
 
 1. Agent 从自身宿主身份和活动工程／workspace 识别 host 与一个明确安装根；不凭终端 cwd、IDE 名称、第一个项目或目录名称猜测。多根没有共同业务根时，选择稳定的专用配置目录，有歧义只询问一次。远程／容器中使用同一环境的路径。
@@ -36,7 +42,7 @@ python3 install-plugin.py --workspace "/同一根目录" --check
 
 在当前 VS Code／code-server 中选择 Agent Customizations → Plugins → Workspace → +，输入 GitHub 仓库／Git URL，或包含插件清单的本地插件根。对应命令为 Chat: Install Plugin from Source。宿主负责取得资源、读取清单、安装并注册支持的组件；不执行 README，不运行构建脚本，不推断 output 子目录。仓库根已维护 plugin.json、skills/、references/ 和 com.github.copilot/agents；源码直接作为插件来源时无需先构建。构建包则选择其中 plugin/，不要选择外层兼容配置目录。
 
-自然语言只负责发起流程：Agent 能调用宿主命令／界面时直接使用原生安装；不能调用时返回一个具体来源及 Workspace + 操作，由用户完成。遵守宿主的来源信任、确认及策略，不静默切换到复制 .github、写插件搜索设置或修改宿主缓存。未看到宿主安装结果时报告“待宿主安装”，不报告已完成。
+自然语言发起后，Agent 能调用宿主命令／界面时直接使用原生安装；不能调用时给出具体来源及 Workspace + 操作并标记待确认，用户完成后继续查询组件与调用验收，不重复安装。遵守宿主的来源信任、确认及策略，不静默切换到复制 .github、写插件搜索设置或修改宿主缓存。未看到宿主安装结果时报告“待宿主安装”，不报告已完成。
 
 原生安装作用域由 UI／宿主决定，不等于将文件复制到每个 workspace 项目，也不等于增加 folders。多根布局保持不变，不默认把第一个项目当整个业务根。原生插件磁盘路径由宿主版本与运行环境决定；code-server 本地来源使用服务端路径，不能使用浏览器所在电脑的路径。Workspace 安装和市场插件的 Workspace 启用覆盖不是同一机制，不混用配置字段。
 
@@ -61,7 +67,7 @@ python3 install-plugin.py --workspace "/开发测试工程" --editor-workspace "
 | Claude Code | `.claude-plugin/plugin.json`、agents/、skills/ | 项目本地市场 `.claude-plugin/marketplace.json`，`.claude/settings.local.json` 的 extraKnownMarketplaces 与 enabledPlugins；宿主信任和实际安装缓存由 Claude 管理 |
 | WorkBuddy Code（CLI／支持相同配置的版本） | `.codebuddy-plugin/plugin.json`，兼容 `.workbuddy-plugin/plugin.json`；agents/、skills/ | 项目本地市场 `.codebuddy-plugin/marketplace.json`，`.codebuddy/settings.local.json` 的 extraKnownMarketplaces 与 enabledPlugins |
 
-WorkBuddy 桌面版须区分版本及产品面：官方桌面插件页面支持添加市场，但公开技术文件格式主要见 Code CLI 文档。本包同时提供 WorkBuddy 兼容清单；不能仅凭 CLI 配置写入就声称桌面插件已加载。若当前桌面版不消费项目本地市场，用其插件管理页面安装并核对；不擅自修改全局缓存、私有数据库或伪造 installed_plugins 记录。无法验证时明确阻塞，不静默降级后称为原生插件成功。
+WorkBuddy 桌面版须区分版本及产品面：官方桌面插件页面支持添加市场，但公开技术文件格式主要见 Code CLI 文档。本包同时提供 WorkBuddy 兼容清单；不能仅凭 CLI 配置写入就声称桌面插件已加载。当前桌面明确提供兼容运行时 API 时，可按闭环说明使用 --workbuddy-api-url 调用安装并查询；否则用其插件管理页面安装并核对，完成确认后继续原任务；不擅自修改全局缓存、私有数据库或伪造 installed_plugins 记录。无法验证时明确阻塞，不静默降级后称为原生插件成功。
 
 Codex 插件注册与子代理桥接是两个组件，均需检查。桥接绝对路径在项目移动后应重新生成；有用户修改则保留。宿主只加载受信任项目配置，用户及管理员显式禁用不覆盖。
 

@@ -11,6 +11,8 @@ description: 工业助手的原生插件接入、按需技能检查与缺失补�
 
 ## 首次接入优先使用原生插件
 
+**先读取并执行 [三个客户端原生安装闭环](../../references/plugin-installation.md)**。自然语言是安装流程入口，不代表安装已发生；转交宿主确认后保留上下文，用户返回时从查询状态继续，不重复安装。Codex／WorkBuddy 脚本返回 2 表示仍有宿主步骤，禁止作为失败自动退回旧复制模式，也禁止报告已安装。
+
 用户可只说“按仓库说明安装 industrial-agent”。识别真实宿主身份、业务项目与活动 workspace，不能由 cwd、首个项目或 IDE 名称猜测。安装根有歧义才询问一次；项目分散时用稳定工作区配置根，不默认安装到共同祖先或各个项目。
 
 Copilot 默认通过宿主的 Chat: Install Plugin from Source／Agent Customizations → Plugins → Workspace → + 安装仓库或本地插件根；不要写 chat.pluginLocations 冒充原生安装。自然语言任务有宿主操作能力时调用该入口，没有则给出具体来源和一步手动操作，报告待宿主安装。URL 对应仓库必须已经具有可发现的清单和组件，宿主不执行 README 或自动构建 output；远程本地路径属于服务端。安装位置由宿主管理，不复制到每个项目或添加 folders。

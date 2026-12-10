@@ -233,9 +233,17 @@ def main(argv=None):
     parser.add_argument('--check', action='store_true')
     parser.add_argument('--update', action='store_true')
     parser.add_argument('--uninstall', action='store_true')
+    parser.add_argument('--workbuddy-api-url', help='宿主明确提供且确认属于当前桌面会话的 HTTP API 地址；不扫描端口')
+    parser.add_argument('--workbuddy-token-env', help='已有授权环境变量名；不传令牌值、不读取私有凭据文件')
     parser.add_argument('--development-register', action='store_true', help='仅 Copilot 开发调试：显式写 chat.pluginLocations；不是宿主原生安装')
     args = parser.parse_args(argv)
     try:
+        if (args.workbuddy_api_url or args.workbuddy_token_env) and args.host != 'workbuddy':
+            raise ValueError('WorkBuddy 运行时参数不能用于其他宿主')
+        if args.workbuddy_token_env and not args.workbuddy_api_url:
+            raise ValueError('授权环境变量需要明确运行时 URL')
+        if args.workbuddy_api_url and (args.plan or args.update or args.uninstall):
+            raise ValueError('运行时安装适配仅支持首次安装／查询；计划不连接宿主，更新卸载用原生管理器')
         workspace = args.workspace.resolve()
         if args.editor_workspace:
             args.editor_workspace = args.editor_workspace.resolve()
@@ -307,6 +315,11 @@ def main(argv=None):
                 raise ValueError('插件注册／启用配置缺失')
             if any(not path.is_file() or path.read_text() != text for path, text in bridges):
                 raise ValueError('子代理桥接缺失')
+            if args.host == 'workbuddy' and args.workbuddy_api_url:
+                from host_installation import WorkBuddyRuntime
+                version = json.loads((target / '.codebuddy-plugin/plugin.json').read_text()).get('version')
+                print(json.dumps(WorkBuddyRuntime(args.workbuddy_api_url, args.workbuddy_token_env).install_and_verify(workspace, check=True, expected_version=version), ensure_ascii=False))
+                return 0
             print('PASS: ' + ('Copilot 开发注册配置' if args.development_register else '插件文件、注册启用配置及适用的角色桥接') + '；宿主原生安装和实际子代理调用未验证')
             return 0
         if args.plan:
@@ -354,7 +367,7 @@ def main(argv=None):
                 for path, text in bridges:
                     write(path, text)
                     written[path] = text.encode()
-                write(marker, json.dumps({'host': args.host, 'mode': 'development-registration' if args.development_register else 'native-registration-config', 'files': incoming, 'registrations': registrations, 'bridges': {str(path.relative_to(workspace)): hashlib.sha256(text.encode()).hexdigest() for path, text in bridges}}, indent=2) + '\n')
+                write(marker, json.dumps({'host': args.host, 'mode': 'development-registration' if args.development_register else 'native-registration-config', 'files': incoming, 'host_installed': 'not_verified', 'invocation_verified': False, 'registrations': registrations, 'bridges': {str(path.relative_to(workspace)): hashlib.sha256(text.encode()).hexdigest() for path, text in bridges}}, indent=2) + '\n')
             except OSError:
                 for path, content in written.items():
                     if path.is_file() and path.read_bytes() == content:
@@ -367,8 +380,18 @@ def main(argv=None):
                     if rollback.exists():
                         rollback.rename(target)
                 raise
-        print(('Copilot 开发注册完成（不是宿主原生安装）；' if args.development_register else '插件接入配置完成；') + '请在宿主新会话验证发现和子代理调用。业务 docs 未修改。')
-        return 0
+        if args.host == 'workbuddy' and args.workbuddy_api_url:
+            from host_installation import WorkBuddyRuntime
+            version = json.loads((target / '.codebuddy-plugin/plugin.json').read_text()).get('version')
+            report = WorkBuddyRuntime(args.workbuddy_api_url, args.workbuddy_token_env).install_and_verify(workspace, expected_version=version)
+            print(json.dumps(report, ensure_ascii=False))
+            print('宿主安装／启用已查询确认；仍需当前会话核对组件并实际调用统一子代理。')
+            return 2
+        if args.host == 'codex':
+            from urllib.parse import urlencode
+            print('打开当前 Codex 插件详情并确认安装：codex://plugins/?' + urlencode({'marketplacePath': str(workspace / '.agents/plugins/marketplace.json')}))
+        print(('Copilot 开发注册完成（不是宿主原生安装）；' if args.development_register else '插件接入配置完成；') + '待宿主完成原生安装、组件发现及子代理调用；业务 docs 未修改。')
+        return 2 if args.host in ('codex', 'workbuddy') else 0
     except (OSError, ValueError, KeyError) as error:
         print('原生插件接入失败：' + str(error), file=sys.stderr)
         return 1

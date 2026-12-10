@@ -36,7 +36,7 @@ class NativePluginsTests(unittest.TestCase):
                 self.assertEqual(0, plan.returncode, plan.stdout + plan.stderr)
                 self.assertFalse((root / 'industrial-agent').exists())
                 result = self.run_cli(host, root)
-                self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                self.assertEqual(2 if host in ('codex', 'workbuddy') else 0, result.returncode, result.stdout + result.stderr)
                 target = root / 'industrial-agent'
                 agent_dir = target / ('com.github.copilot/agents' if host == 'copilot' else 'agents')
                 self.assertEqual(5, len(list(agent_dir.glob('*.md'))))
@@ -44,7 +44,7 @@ class NativePluginsTests(unittest.TestCase):
                 self.assertTrue((target / 'references/workflow.md').is_file())
                 for flags in ([], ['--check']):
                     result = self.run_cli(host, root, flags)
-                    self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                    self.assertEqual(2 if not flags and host in ('codex', 'workbuddy') else 0, result.returncode, result.stdout + result.stderr)
                 if host == 'codex':
                     self.assertEqual(5, len(list((root / '.codex/agents').glob('*.toml'))))
                     self.assertIn(str(target / 'agents/industrial-agent.md'), (root / '.codex/agents/industrial-agent.toml').read_text())

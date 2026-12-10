@@ -12,7 +12,7 @@ python3 -B scripts/build.py --platform all --archives --output /tmp/industrial-a
 
 检查本地链接、技能平铺、四角色契约、清单、导出相对路径、独立 ZIP 与按需安装行为。构建只替换带有本工具标记的目录；不要把构建目录设为业务源码。业务工程中的类型、构建、控制逻辑、联合测试和现场验证需另行执行。
 
-统一入口维护于 agents/industrial-agent.md，四角色内容仍维护于 agents/，roles.json 只索引四种专业职责。原生插件构建／注册位于 scripts/native_plugins.py，项目配置兼容格式位于 scripts/host_instructions.py。修改入口路径时同步安装器、导出和 README。发布在 plugin.json 更新版本，提交后 CI 构建所有宿主资源；推送匹配的 v版本号 标签才发布正式附件。不要提交 output，也不在提交钩子中自动联网安装。
+统一入口维护于 agents/industrial-agent.md，四角色内容仍维护于 agents/，roles.json 只索引四种专业职责。原生插件构建／注册位于 scripts/native_plugins.py，项目配置兼容格式位于 scripts/host_instructions.py。修改入口路径时同步安装器、导出和 README。发布在 plugin.json 更新版本，提交后 CI 构建所有宿主资源；推送匹配的 v版本号 标签才发布正式附件。不要提交 output，也不在提交钩子中自动联网安装。 用户明确要求提交／推送时默认使用命令行 Git；认证失败先诊断凭据助手并通过标准登录流程修复，不默认操作 GitHub Desktop，也不读取、复制或打印访问令牌。
 
 Superpowers 的复用映射维护在 references/engineering-method.md，原版按需依赖仅在 skills.json 声明；升级须同时复核依赖技能名、完整资源、许可、commit 和摘要。上游强制审批、默认子 Agent、全流程 TDD 或 Git 操作不得覆盖本项目的用户范围、最小任务流程和 OD 约定。
 
