@@ -22,6 +22,14 @@ Superpowers 的复用映射维护在 references/engineering-method.md，原版�
 
 文档维护时，安装规则以 docs/setup.md 为依据，跨项目读取与 OD 授权边界以 references/workflow.md 为依据，HMI 选型／变量缺失／组件参考以 references/hmi.md 为依据。README 面向使用者做简述，技能保留触发条件、执行动作和共同规则链接，不复制整段专项规则。源码 AGENTS.md 与导出入口统一使用 scripts/host_instructions.py 的 instruction_block 生成；更新入口后同步两者并校验。组件参考不附本地测试的约定仅限 references/hmi-common-components，仓库的 scripts/test_*.py 仍提交并在 CI 执行。
 
+## 工程流程与资料维护
+
+首次完整接入与开发后说明维护的唯一规则源为 references/engineering-onboarding.md；客户资料到业务 reference 的职责在 references/customer-knowledge.md；工具发现、OD 生成／消费者同步、RT 构建和仿真生命周期在 references/project-tasks.md。使用现有 11 个 Skills 和统一 Agent 路由，不为每个步骤新增技能。
+
+整合 hmi-ai-kit 的业务／前端方法时，业务语义由 industrial-requirements 维护，前端实现由 HMI 技能维护；可选行业示例、触屏／Vue／身份与 3D 方法按需引用。工程指南、客户点表与实际运行记录不作为公共发布资源，也不把原方法包安装器并列安装一遍。模型和独立 3D 示例资产不随本次方法整合复制，目标工程按需提供资源。
+
+修改这些规则时同步入口与生成器，并验证各宿主完整包及独立技能的参考闭包。打包和单元测试只能证明分发结构、安装与保护行为，不能声称目标 IDE 的 OD 按钮或 Demo 运行已经验证。
+
 ## 导出、提交与固定下载地址
 
 构建按 `output/<宿主>/` 生成对应宿主的完整安装内容；启用下载包导出时，ZIP、校验和及补充技能包单独放在 `output/archives/`。例如：
@@ -85,6 +93,6 @@ README 仅面向使用者，说明产品能力、安装、资料准备和任务�
 | 将指定页面按钮加大、调整间距 | 目标组件／样式、相关依赖和必要尺寸规则；直接修改并检查，不读 RT／服务／全部 docs。 |
 | 根据指定资料新增报警页面 | 目标工程、相关资料及报警服务 README／接口；不自动重做整套工艺或新建报警服务。 |
 | 将启动按钮改为长按且改变发送方式 | 识别命令语义影响，核对现有绑定和命令契约，必要时跨端验证；不能按视觉小修改豁免。 |
-| 根据新工艺开发整套 HMI／RT | 工艺需求、工程关联、设计与依赖、实际实现及综合验证，OD 默认只读。 |
+| 根据新工艺开发整套 HMI／RT | 工艺需求、工程关联、设计与依赖、实际实现及相关验证，必要 OD 生成同步按任务范围和真实工具执行。 |
 
 对外入口仅 industrial-agent。维护 Copilot 角色时，主入口 user-invocable 为 true，内部四角色为 false，全部保留 disable-model-invocation: false；来源包装、原生包和兼容入口必须一致。其他宿主保留原生子代理格式，不照搬 Copilot 字段。角色不是额外用户技能，通用包只导出 11 个领域技能。内部技术标识保持兼容，展示名使用工艺与方案工程师。

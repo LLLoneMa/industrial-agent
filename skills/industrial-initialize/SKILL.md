@@ -1,13 +1,13 @@
 ---
 name: industrial-initialize
-description: 工业助手的原生插件接入、按需技能检查与缺失补齐；复用已有能力，从固定来源安装并保留进度，区分文件校验和宿主实际加载。
+description: 工业助手首次安装与工程接入、完整项目说明、按需技能补齐和显式升级；保留客户资料与修改，区分宿主安装、工程理解和运行验证。
 ---
 
 # 插件接入与按需技能准备
 
 ## 读取时机
 
-安装或补齐前读取 [技能来源清单](../../skills.json) 和 [Python 环境规则](references/python-runtime.md)。来源及运行脚本为 [initialize.py](../../scripts/initialize.py)、[bootstrap.py](../../scripts/bootstrap.py)。纯安装不预读全部工业资料；运行开发任务时再读取专项规则与用户工程 docs。
+安装或补齐前读取 [技能来源清单](../../skills.json) 和 [Python 环境规则](references/python-runtime.md)。来源及运行脚本为 [initialize.py](../../scripts/initialize.py)、[bootstrap.py](../../scripts/bootstrap.py)。明确只安装插件时不预读全部业务资料；首次业务接入继续下节完整工程梳理，之后开发按任务读取专项规则与用户资料。
 
 ## 首次接入优先使用原生插件
 
@@ -24,6 +24,12 @@ industrial-agent 是唯一对外入口，四个专业角色仅供内部按需使
 安装器保留既有配置和修改，拒绝禁用／同名来源冲突，不更改全局权限、模型、设备或宿主缓存数据库。--plan 只读预览，--check 只核对文件、原生注册配置和适用桥接，--update 仅用于未修改受管插件的显式更新。进度明确显示安装、成功或失败。最终区分：包资源完整、注册启用配置、宿主发现、实际子代理调用；新会话需真实调用一次统一入口，不能以主会话模拟角色或文本检查代替工具调用。
 
 不支持原生插件的宿主只使用明确标注的兼容项目入口 install.py／bootstrap.py --host 实际宿主 --workspace /业务根。Copilot 多根兼容额外传 --multi-root --editor-workspace，生成内部含 .github 的配置根，不能将 .github 本身作为根后声称原生插件注册。历史 --workspace-file／--workspace-folder 必须显式 --independent-workspaces，普通安装不授权逐项目重复安装。
+
+## 首次完整工程接入与主动升级
+
+宿主安装／发现核对后，首次为业务工程接入或开始开发时读取 [完整工程接入](../../references/engineering-onboarding.md)，识别全部实际项目及其关系，核对或创建工程总览和各项目说明。插件安装不是完成工程理解；只安装插件、只读和问答保持用户指定范围。已有接入记录时复用并核实变化，不每次重新生成。
+
+客户业务资料的新增与整理按 [客户业务参考](../../references/customer-knowledge.md) 在下一次相关任务开始时处理；资料和 reference 保留在客户工程中。客户主动要求升级才进入已有更新流程，本地 Skill 修改按差异保留，插件升级不覆盖工程说明、业务资料和历史记录。
 
 ## 任务中的按需技能检查
 

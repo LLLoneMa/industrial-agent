@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "industrial-agent",
-  "version": "0.10.0",
-  "description": "Industrial AI assistant plugin with a unified agent, IT/OT roles, process-driven HMI and RT development, out-of-box service integration, and evidence-based verification.",
+  "version": "0.11.0",
+  "description": "Industrial AI assistant with complete engineering onboarding, customer knowledge, process-driven HMI/RT development, cross-project OD workflows, and evidence-based verification.",
   "keywords": [
     "industrial",
     "ai-assistant",

@@ -38,7 +38,7 @@
 
 | 工作 | 可调用技能 |
 | --- | --- |
-| 缺陷、构建失败或异常行为的根因分析 | systematic-debugging，按需检查安装，遵循工业隔离和对象只读边界 |
+| 缺陷、构建失败或异常行为的根因分析 | systematic-debugging，按需检查安装，遵循工业隔离和任务范围内的数据契约 |
 | 完成声明与验证证据核对 | verification-before-completion，按任务选择检查，结果须匹配当前变更 |
 | PLC／运动控制验收前与整改后代码复核 | plc-motion-review；核对实际差异、OT 自审和执行证据，组织相关联合与回归 |
 | 全系统测试计划、联合验证与回归 | industrial-testing |
