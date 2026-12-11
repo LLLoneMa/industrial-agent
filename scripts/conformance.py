@@ -58,7 +58,7 @@ def frontmatter(name, description, **fields):
     ) + '---\n\n'
 
 
-def validate_skill(entry, native_fields=()):
+def validate_skill(entry, native_fields=(), allow_host_metadata=False):
     entry = Path(entry)
     text = entry.read_text(encoding='utf-8')
     parts = text.split('---', 2)
@@ -70,7 +70,7 @@ def validate_skill(entry, native_fields=()):
         raise ValueError(f'{entry}: unsupported native metadata')
     if isinstance(metadata, dict) and 'hooks' in metadata and not isinstance(metadata['hooks'], dict):
         raise ValueError(f'{entry}: hooks must be a mapping')
-    if not isinstance(metadata, dict) or set(metadata) - allowed:
+    if not isinstance(metadata, dict) or (not allow_host_metadata and set(metadata) - allowed):
         raise ValueError(f'{entry}: invalid/unknown frontmatter fields')
     name = metadata.get('name')
     if (not isinstance(name, str) or len(name) > 64
@@ -165,7 +165,7 @@ def upstream_contracts(root, exclude):
     return contracts
 
 
-def validate_tree(root, exclude=()):
+def validate_tree(root, exclude=(), host_skill=False):
     root = Path(root).resolve()
     skills = 0
     contracts = upstream_contracts(root, exclude)
@@ -179,7 +179,8 @@ def validate_tree(root, exclude=()):
         templates, native = contracts.get(vendor, (set(), []))
         template = vendor is not None and str(path.relative_to(vendor)) in templates
         if path.name == 'SKILL.md':
-            validate_skill(path, native_fields=native)
+            validate_skill(path, native_fields=native,
+                           allow_host_metadata=host_skill and path == root / 'SKILL.md')
             skills += 1
         if path.suffix.lower() == '.md':
             for link in re.findall(r'\]\(([^)]+)\)', path.read_text(encoding='utf-8')):

@@ -37,17 +37,21 @@ OD／available_objects 是 workspace 的核心数据约定，默认只读。HMI 
 
 ## 按任务调用技能
 
-| 工作 | 可调用技能 |
+仅在本角色当前任务触发表中具体用途时读取对应技能；先看名称／简介判断，表格不是逐项必读清单。未触发不读、不检查安装、不传给子代理。主入口自行承担职责时同样适用，不必为了局部任务先读本角色全文。
+
+以下外部技能名称为候选能力，不表示都已安装；统一按来源规则选择：用户指定优先，复用宿主已有适用副本，其次插件备用，确实缺失才按固定清单补齐。frontend-design、ui-ux-pro-max、emil-design-eng 已内置；其余外部条目仍按 skills.json 按需补齐。只读取本次适用的一份真实路径，不覆盖或混用版本。
+
+| 当前任务的触发用途 | 候选技能（按需选择） |
 | --- | --- |
-| 缺陷、构建失败或异常行为的根因分析 | systematic-debugging，按需检查安装，遵循工业隔离和对象只读边界 |
-| 完成声明与验证证据核对 | verification-before-completion，按任务选择检查，结果须匹配当前变更 |
+| 复杂故障、现有定位手段不足时的根因分析 | systematic-debugging，按需检查安装，遵循工业隔离和对象只读边界 |
+| 正式交付或复杂证据需要专项核对 | verification-before-completion，按任务选择检查，结果须匹配当前变更 |
 | 工艺与 HMI 主任务、模块复用或扩展边界确认 | industrial-requirements，协同工艺与方案工程师 |
 | HMI 完整开发 | hmi-development |
-| Vue 3 页面与组件 | hmi-screen-design、vue |
+| Vue 3 页面设计／交互，或需要框架 API 与响应式指导 | hmi-screen-design 仅页面规则需要时；vue 仅框架指导需要时 |
 | React 页面与组件 | hmi-screen-design，沿用实际工程与现有可用技能 |
-| 现有状态、构建、样式与测试工具 | pinia、vite、unocss、vitest，仅在工程采用时选择 |
+| 现有状态、构建、样式与测试工具 | pinia、vite、unocss、vitest，仅工程采用且本次涉及对应状态、构建、样式工具或测试问题时选择 |
 | 公开变量绑定与设备接口消费 | hmi-domain-modeling、hmi-device-integration |
-| HMI 视觉、触屏和交互 | frontend-design、ui-ux-pro-max、emil-design-eng、hmi-screen-design，按任务选择 |
+| HMI 视觉、触屏和交互 | hmi-screen-design 按页面需求；整页视觉、UI／UX 方案、交互细节分别触发 frontend-design、ui-ux-pro-max、emil-design-eng，不整组加载 |
 | 操作许可、命令/参数或报警映射影响 PLC／运动行为 | plc-motion-review，仅审相关映射并协同 OT；控制源码由 OT 负责 |
 | 配套服务接入与配置 | industrial-requirements；按对应 README 接入现有能力，默认不扩展服务；实际契约变化时使用 industrial-cross-app |
 | 页面自测与综合验证交接 | industrial-testing |

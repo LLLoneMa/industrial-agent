@@ -27,8 +27,17 @@ def skill_sources():
     for entry in (ROOT / 'skills').rglob('SKILL.md'):
         if len(entry.relative_to(ROOT / 'skills').parts) != 2:
             raise ValueError(f'source skills must be flat: {entry}')
-    if {item['name'] for item in load_registry(ROOT / 'skills.json')} & sources.keys():
-        raise ValueError('owned and external skill names must not overlap')
+    registry = {item['name']: item for item in load_registry(ROOT / 'skills.json')}
+    bundled = {name for name, item in registry.items() if item.get('bundled')}
+    if (registry.keys() & sources.keys()) != bundled or not bundled <= sources.keys():
+        raise ValueError('local/external overlap must exactly match declared bundled third-party skills')
+    for name in bundled:
+        record = read_json(sources[name] / 'provenance.json')
+        item = registry[name]
+        if (record.get('repository') != item['repository'] or record.get('commit') != item['revision']
+                or record.get('source_path') != item['path']
+                or record.get('upstream_files', {}).get('SKILL.md') != item['skill_sha256']):
+            raise ValueError(f'{name}: bundled skill provenance does not match skills.json')
     return sources
 
 

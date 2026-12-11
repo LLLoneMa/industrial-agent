@@ -17,7 +17,7 @@ def main():
         load_roles()
         count = validate_tree(ROOT, exclude=('.git', '.venv', '.cache', 'local-tests', 'dist', 'output', '__pycache__', '.industrial-agent', '.industrial-agent-cache'))
         print(f'PASS: source manifest, roles, {count} skill documents, resources and containment')
-        print(f'PASS: {len(skill_sources())} flat owned skill entries; external sources are pinned in skills.json')
+        print(f'PASS: {len(skill_sources())} flat bundled skill entries (own + third-party); external sources are pinned in skills.json')
 
 
 if __name__ == '__main__':

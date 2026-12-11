@@ -4,7 +4,7 @@
 
 ## 外部技能
 
-GitHub 仓库、固定提交、完整目录和摘要统一记录在 skills.json。源码库不保存其完整副本，安装时获取完整资源和上游 LICENSE，并保留来源记录；不会因安装而执行其脚本或启用 hooks。
+GitHub 仓库、固定提交、目录与摘要统一记录在 skills.json。frontend-design、ui-ux-pro-max、emil-design-eng 的 bundled 标记为 true，完整副本位于 skills/，各附原始 LICENSE 和 provenance.json（包含上游文件摘要）；其他条目按需下载。安装或构建不会运行其脚本或启用 hooks。使用时按实际选中的技能路径访问资源，固定上游版本只约束插件副本，不覆盖用户已有版本。
 
 | 技能 | 上游仓库 | 原引入许可 |
 | --- | --- | --- |
@@ -15,7 +15,7 @@ GitHub 仓库、固定提交、完整目录和摘要统一记录在 skills.json�
 | systematic-debugging、verification-before-completion | https://github.com/obra/superpowers | MIT |
 | ui-ux-pro-max | https://github.com/nextlevelbuilder/ui-ux-pro-max-skill | MIT |
 
-实际版本以清单和所下载的上游许可为准，第三方许可不自动适用于本项目自有内容。
+内置三项本次按清单固定提交引入，保留上游正文、数据和脚本；同源符号链接仅实体化为包内文件，跨宿主元数据转换由 provenance.json 记录。其他条目仍按需获取。实际版本以清单和技能目录中的许可为准，第三方许可不自动适用于本项目自有内容。
 
 ## 校验资料与可选 UI 包
 

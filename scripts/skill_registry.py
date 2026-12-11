@@ -48,6 +48,8 @@ def load_registry(path):
         for target, source in item.get('files', {}).items():
             relative_path(target)
             relative_path(source)
+        if not isinstance(item.get('bundled', False), bool):
+            raise ValueError(f'{name}: bundled must be a boolean')
         native = item.get('native_frontmatter_fields', [])
         templates = item.get('resource_templates', [])
         if not isinstance(native, list) or any(not isinstance(v, str) for v in native):

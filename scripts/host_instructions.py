@@ -17,11 +17,11 @@ def instruction_block(entry, resolver):
     return f'''{START}
 ## Industrial Agent
 
-对外统一入口为 industrial-agent，四个专业角色仅供内部按需使用。局部任务由主入口直接完成，复杂且可独立拆分时才考虑委派；用户无需逐个选择角色。涉及 HMI、RT、PLC 或工业服务时，先按 [工业开发入口]({entry}) 分流，再读取适用技能与参考章节。局部文案、样式和布局且不改变绑定／权限／控制语义时，直接定位文件、修改并做相关检查；不默认读取共同流程、整套 HMI 参考、角色、交付模板，不扫描全部 docs／RT／服务或安排四角色交接。新增功能按相关工艺与接口实施；完整应用再使用完整流程；命令、联锁、单位、共享契约变化即使改动很小也核对控制与跨端影响。明确任务已有授权就继续，只询问阻塞信息；用户无需先说“初始化”。
+对外统一入口为 industrial-agent，四个专业角色仅供内部按需使用。局部任务由主入口直接完成，复杂且可独立拆分时才考虑委派；用户无需逐个选择角色。仅当本次承担的职责相关且任务触发具体用途时读取技能正文；先看名称／简介选路，不预读角色表中的全部技能，不为选技能而读取全部角色。涉及 HMI、RT、PLC 或工业服务时，先按 [工业开发入口]({entry}) 分流，再读取适用技能与参考章节。局部文案、样式和布局且不改变绑定／权限／控制语义时，直接定位文件、修改并做相关检查；不默认读取共同流程、整套 HMI 参考、角色、交付模板，不扫描全部 docs／RT／服务或安排四角色交接。新增功能按相关工艺与接口实施；完整应用再使用完整流程；命令、联锁、单位、共享契约变化即使改动很小也核对控制与跨端影响。明确任务已有授权就继续，只询问阻塞信息；用户无需先说“初始化”。
 
 助手只安装一套，安装目录不代表业务资料根或修改目标。按依赖读取宿主提供且有权限的 workspace 相关工程，遵守各工程指令；目标明确不重建整个 workspace 拓扑，多套目标有歧义才按入口消歧，不默认选第一个项目。需要资料时按需查找目标及相关 workspace 的 docs/ 和子目录，各种格式均可参考，无法解析时说明；新增资料无需重装。跨工程读取不自动授权修改。写入前简述实际范围；同一会话已核实且未变的上下文复用，文件／需求变化、冲突或上下文丢失时才复核相关部分。
 
-先复用宿主已有技能与真实路径；确需补齐时用 [技能检查与安装器]({resolver}) --ensure，仅传本次 --skill、实际 --host 和安装 --workspace，已知其他技能目录可用 --search-dir。遵循 industrial-initialize 的 Python 环境规则，复用兼容解释器或已有 uv 隔离环境，不修改系统 Python。普通检查不反复播报；确实缺失时提示“正在安装 xxx 技能”，报告成功或失败后继续。仅从固定来源补齐，保留同名目录和本地修改，不自动升级；文件可读不代表原生发现、工具或 hooks 已注册。
+所有外部技能按用户指定来源优先，其次复用宿主已有适用技能，再用插件内置备用；一次只选一份真实路径，不混用版本资源，不覆盖或接管用户副本。确需补齐时用 [技能检查与安装器]({resolver}) --ensure，仅传本次 --skill、实际 --host 和安装 --workspace，已知其他技能目录可用 --search-dir；用户准确指定可用 --skill-path NAME=/路径/SKILL.md。遵循 industrial-initialize 的 Python 环境规则，复用兼容解释器或已有 uv 隔离环境，不修改系统 Python。普通检查不反复播报；确实缺失时提示“正在安装 xxx 技能”，报告成功或失败后继续。仅从固定来源补齐，保留同名目录和本地修改，不自动升级；文件可读不代表原生发现、工具或 hooks 已注册。
 
 OD／available_objects 默认只读；只有用户明确要求按 RT 变量同步整个 workspace 的对象文件才执行，不通过构建、生成或复制脚本间接改写。不编造工艺、点位、设备反馈和验证结果。验证按实际影响及工程要求执行，局部任务不默认全量联调；新差异或疑点出现前不重复有效检查。小任务返回修改、结果与未验证项即可，复杂任务再做正式记录。失败仅阻塞依赖任务；不自动安装系统依赖、扩大权限、部署或连接设备。
 {END}
@@ -243,11 +243,14 @@ def check_workspace(workspace, host):
                 raise ValueError('Copilot 主入口／内部角色可见性错误或已禁用子代理调用')
         except (ValueError, yaml.YAMLError) as error:
             raise ValueError(f'无效原生角色 {relative}: {error}') from error
+    from skill_registry import load_registry
+    registry_root = Path(__file__).resolve().parents[1]
+    external_names = {item['name'] for item in load_registry(registry_root / 'skills.json')}
     for name in skill_sources():
         candidate = workspace / HOST_PATHS[host] / name
         # Installed standalone skills and copied complete exports are both supported.
         try:
-            validate_tree(candidate)
+            validate_tree(candidate, host_skill=name in external_names and not (candidate / '.industrial-skill.json').exists())
         except ValueError:
             validate_tree(workspace / Path(HOST_PATHS[host]).parent)
     return paths

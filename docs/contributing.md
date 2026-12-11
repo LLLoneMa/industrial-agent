@@ -87,4 +87,18 @@ README 仅面向使用者，说明产品能力、安装、资料准备和任务�
 | 将启动按钮改为长按且改变发送方式 | 识别命令语义影响，核对现有绑定和命令契约，必要时跨端验证；不能按视觉小修改豁免。 |
 | 根据新工艺开发整套 HMI／RT | 工艺需求、工程关联、设计与依赖、实际实现及综合验证，OD 默认只读。 |
 
-对外入口仅 industrial-agent。维护 Copilot 角色时，主入口 user-invocable 为 true，内部四角色为 false，全部保留 disable-model-invocation: false；来源包装、原生包和兼容入口必须一致。其他宿主保留原生子代理格式，不照搬 Copilot 字段。角色不是额外用户技能，通用包只导出 11 个领域技能。内部技术标识保持兼容，展示名使用工艺与方案工程师。
+对外入口仅 industrial-agent。维护 Copilot 角色时，主入口 user-invocable 为 true，内部四角色为 false，全部保留 disable-model-invocation: false；来源包装、原生包和兼容入口必须一致。其他宿主保留原生子代理格式，不照搬 Copilot 字段。角色不是额外用户技能，通用包只导出 14 个随包技能。内部技术标识保持兼容，展示名使用工艺与方案工程师。
+
+## 第三方技能清单与审核
+
+skills.json 是全部外部技能的固定来源清单。bundled: true 的三项设计技能完整保存在 skills/，包含许可、数据、脚本和 provenance.json；自有／外部名称仅允许这些已声明的内置项重叠，构建核对其来源摘要。不要在复制技能时运行其脚本或添加全局 hooks，也不要改写上游正文掩盖版本来源。新增外部依赖必须登记完整来源；独立用户版本不受插件固定版本约束。
+
+| 来源分类 | 技能 |
+| --- | --- |
+| 内置第三方 | frontend-design、ui-ux-pro-max、emil-design-eng |
+| 按需外部：工程 | vue、pinia、vite、vitest、unocss |
+| 按需外部：设计与工程方法 | design-taste-frontend、systematic-debugging、verification-before-completion |
+
+上游 using-superpowers／brainstorming／writing-plans 等名称仅标识已有参考方法的借鉴来源，不是额外安装依赖。来源选择统一适用于上述全部外部技能，代码返回单一来源、路径及冲突信息；用户指定路径不自动换版本。测试应验证优先级、内置离线可用、同名不覆盖、不重复下载、资源完整与卸载保留用户副本。
+
+维护技能触发条件时区分职责与任务：角色所属、技术栈命中和已内置都不是单独启用理由；先看名称／简介，只有本次具体用途触发才读正文／补齐来源。不得通过预读所有角色、逐份比较所有技能正文或把完整会话复制给子代理来实现选路。

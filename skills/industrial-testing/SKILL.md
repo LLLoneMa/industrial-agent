@@ -11,7 +11,7 @@ description: 验收工艺方案、HMI、RT 与服务接入；覆盖 HMI 独立�
 
 正式综合、联合或回归计划才读 [测试与证据参考](../../references/testing.md) 的相关章节；复杂审查才读 [执行方法](../../references/engineering-method.md)，需正式记录才读 [交付格式](../../references/delivery.md)。需求与代码质量都要自查，但局部工作不强制两份报告或独立审查者。
 
-工艺资料只查本次依赖的目标及 workspace 相关 docs/ 子目录，各类文件按实际工具解析，不全量预读。仅服务链路测试读取 [服务参考](../../references/services.md) 和对应 README；仅控制／对象／跨端影响读取 [共同流程](../../references/workflow.md) 的相应章节。故障先定位根因，只有确需时使用 systematic-debugging／verification-before-completion，不自动安装整套外部技能。
+工艺资料只查本次依赖的目标及 workspace 相关 docs/ 子目录，各类文件按实际工具解析，不全量预读。仅服务链路测试读取 [服务参考](../../references/services.md) 和对应 README；仅控制／对象／跨端影响读取 [共同流程](../../references/workflow.md) 的相应章节。故障先定位根因，只有确需时使用 systematic-debugging／verification-before-completion，不自动安装整套外部技能；外部能力按 [来源选择](../../references/workflow.md#按需技能) 优先使用用户指定或宿主已有适用副本，一次只用一个真实路径。
 
 验收覆盖本次全部交付：方案的需求符合性、HMI 独立界面／交互／功能与工程质量、RT 控制逻辑及相关服务接入；不以 RT 就绪或联合环境作为 HMI 独立验收的前提。完整 HMI／新增关键交互在交付前核对相关页面证据，具体清单按需读取 [HMI 专项](../../references/testing.md#hmi-专项)，不默认全套执行。
 
