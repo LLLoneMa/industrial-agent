@@ -408,11 +408,17 @@ def main(argv=None):
     parser.add_argument('--offline', action='store_true', help='Use only cached GitHub archives')
     parser.add_argument('--update', action='store_true', help='Update managed, unmodified skill directories')
     parser.add_argument('--cache', type=Path)
+    parser.add_argument('--business-root', type=Path, help='Demo 实际业务根，与安装配置根分开时指定')
+    parser.add_argument('--accept-local-rules', action='store_true', help='确认上次升级已列出的规则冲突保留客户版本')
     parser.add_argument('--events-json', action='store_true', help='Stream JSON Lines progress events')
     parser.add_argument('--report', type=Path, help='Optional machine-readable result file')
     argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
     JSON_EVENTS = args.events_json
+    if args.accept_local_rules and (not args.update or not args.workspace or args.skill or args.plan):
+        parser.error('--accept-local-rules 仅用于显式升级整个工程入口')
+    if args.business_root and (args.workspace_folder or args.workspace_file):
+        parser.error('独立多根安装分别使用各业务根，不共用 --business-root')
     if args.skill_path and not args.ensure:
         parser.error('--skill-path requires --ensure')
     if args.native_workspace_root and not args.attach_assistant_folder:
@@ -518,6 +524,15 @@ def main(argv=None):
         else:
             from build import skill_sources
             selected = args.skill if args.skill is not None else (None if args.all else list(skill_sources()))
+            whole_workspace = args.skill is None and args.workspace and args.host in HOST_PATHS
+            from host_instructions import previous_entry_base
+            demo_root = args.business_root or (args.workspace if not args.native_workspace_root else None)
+            if whole_workspace and demo_root and not args.plan:
+                from project_docs import source_inbox
+                if args.business_root or demo_root.exists():
+                    source_inbox(demo_root)
+            old_base = (previous_entry_base(args.workspace, args.host, save=True)
+                        if whole_workspace and args.update and not args.plan else None)
             results = initialize(destination, selected, args.plan, args.offline, args.update, args.cache)
             if (not args.plan and args.skill is None and args.workspace and args.host in HOST_PATHS
                     and all(item['status'] != 'failed' for item in results)):
@@ -527,7 +542,11 @@ def main(argv=None):
                 from host_instructions import connect_workspace, connect_agents
                 agents = connect_agents(args.workspace, args.host)
                 emit('agents', host=args.host, paths=[str(path) for path in agents])
-                target = connect_workspace(args.workspace, args.host, editor_instructions=bool(args.attach_assistant_folder))
+                target = connect_workspace(args.workspace, args.host, editor_instructions=bool(args.attach_assistant_folder), old_base=old_base,
+                                           accept_local=args.accept_local_rules)
+                if demo_root:
+                    inbox = source_inbox(demo_root, create=True)
+                    emit('workspace', path=str(inbox), message='客户原始资料目录已就绪')
                 emit('bootstrap', path=str(target), message='在此工程目录新建或刷新宿主会话后直接描述任务；可用 --check 核对入口文件')
                 if args.attach_assistant_folder:
                     outcome = attach_assistant(args.attach_assistant_folder, args.workspace, native_root=args.native_workspace_root)

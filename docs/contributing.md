@@ -24,9 +24,9 @@ Superpowers 的复用映射维护在 references/engineering-method.md，原版�
 
 ## 工程流程与资料维护
 
-首次完整接入与开发后说明维护的唯一规则源为 references/engineering-onboarding.md；客户资料到业务 reference 的职责在 references/customer-knowledge.md；工具发现、OD 生成／消费者同步、RT 构建和仿真生命周期在 references/project-tasks.md。使用现有 11 个自有 Skills 和统一 Agent 路由，3 个内置第三方设计 Skills 按需使用，不为每个步骤新增技能。
+首次完整接入与开发后说明维护的唯一规则源为 references/engineering-onboarding.md；客户资料到业务 reference 的职责在 references/customer-knowledge.md；工具发现、OD 生成／消费者同步、RT 构建和仿真生命周期在 references/project-tasks.md。使用现有 12 个自有 Skills 和统一 Agent 路由，3 个内置第三方设计 Skills 按需使用，不为每个步骤新增技能。
 
-整合 hmi-ai-kit 的业务／前端方法时，业务语义由 industrial-requirements 维护，前端实现由 HMI 技能维护；可选行业示例、触屏／Vue／身份与 3D 方法按需引用。工程指南、客户点表与实际运行记录不作为公共发布资源，也不把原方法包安装器并列安装一遍。模型和独立 3D 示例资产不随本次方法整合复制，目标工程按需提供资源。
+industrial-requirements 维护业务语义，HMI 技能维护前端实现。可选行业示例、触屏／Vue／身份与 3D 方法按需引用。工程指南、客户点表与实际运行记录不作为公共发布资源，也不把原方法包安装器并列安装一遍。凹版金属部件模型随 gravure-metallic-parts 维护。凹版、转运和园区三个可运行模板及其锁文件随 hmi-screen-design 分发。
 
 修改这些规则时同步入口与生成器，并验证各宿主完整包及独立技能的参考闭包。打包和单元测试只能证明分发结构、安装与保护行为，不能声称目标 IDE 的 OD 按钮或 Demo 运行已经验证。
 
@@ -95,7 +95,7 @@ README 仅面向使用者，说明产品能力、安装、资料准备和任务�
 | 将启动按钮改为长按且改变发送方式 | 识别命令语义影响，核对现有绑定和命令契约，必要时跨端验证；不能按视觉小修改豁免。 |
 | 根据新工艺开发整套 HMI／RT | 工艺需求、工程关联、设计与依赖、实际实现及相关验证，必要 OD 生成同步按任务范围和真实工具执行。 |
 
-对外入口仅 industrial-agent。维护 Copilot 角色时，主入口 user-invocable 为 true，内部四角色为 false，全部保留 disable-model-invocation: false；来源包装、原生包和兼容入口必须一致。其他宿主保留原生子代理格式，不照搬 Copilot 字段。角色不是额外用户技能，通用包只导出 14 个随包技能。内部技术标识保持兼容，展示名使用工艺与方案工程师。
+对外入口仅 industrial-agent。维护 Copilot 角色时，主入口 user-invocable 为 true，内部四角色为 false，全部保留 disable-model-invocation: false；来源包装、原生包和兼容入口必须一致。其他宿主保留原生子代理格式，不照搬 Copilot 字段。角色不是额外用户技能，通用包只导出 15 个随包技能。内部技术标识保持兼容，展示名使用工艺与方案工程师。
 
 ## 第三方技能清单与审核
 

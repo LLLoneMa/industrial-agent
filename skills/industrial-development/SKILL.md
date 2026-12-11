@@ -9,7 +9,7 @@ industrial-agent 是唯一对外入口；四个内部专业角色仅在复杂任
 
 ## 首次接入与持续开发
 
-首次业务接入或首次在尚未接入的工程开发时，用 industrial-initialize 完成 [完整工程梳理](../../references/engineering-onboarding.md)，保存工程总览和所有项目说明，再继续任务；只读、问答或明确只安装插件不触发业务资料写入。已接入工程使用下表的最小流程。
+首次业务接入或首次在尚未接入的工程开发时，用 industrial-initialize 完成 [完整工程梳理](../../references/engineering-onboarding.md)，保存工程总览和所有项目说明，再继续任务；纯问答与只读分析保持只读；明确只安装插件时仅准备客户原件目录。已接入工程使用下表的最小流程。
 
 新任务检查相关资料变化，涉及新增业务资料时按 [客户资料整理](../../references/customer-knowledge.md) 更新 reference；开发完成后自动更新受影响说明。RT 修改后重新编译，OD、构建或仿真读取 [实际工具流程](../../references/project-tasks.md)，仿真按影响选择。
 

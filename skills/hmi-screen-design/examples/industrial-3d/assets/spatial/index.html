@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三维场景</title></head>
+<body>
+<header><div><h1></h1><small id="source"></small></div><button id="home" type="button">复位视角</button></header>
+<main>
+  <section id="viewport" aria-label="三维场景"><p id="fallback" role="status" hidden>三维视图暂不可用，可在对象列表查看详情。</p></section>
+  <aside><h2>场景对象</h2><nav aria-label="场景对象"></nav><section aria-label="选中对象"><h2 id="name"></h2><p id="detail"></p></section>
+  <section id="job" hidden><h2>模拟搬运</h2><p id="status" role="status"></p><p id="clock" aria-label="仿真时间"></p><button id="toggle" type="button">运行</button> <button id="reset" type="button">重置作业</button></section></aside>
+</main><script type="module" src="./main.js"></script></body></html>

@@ -1,7 +1,8 @@
 # 技能目录
 
-14 项随包技能统一平铺：11 项自有技能与 3 项第三方设计技能。随包提供不代表每次读取，角色不复制技能。
+15 项随包技能采用同级目录，其中有 12 项项目技能和 3 项第三方设计技能。随包提供不代表每次读取，角色不复制技能。
 
+- [gravure-metallic-parts](gravure-metallic-parts/SKILL.md)（凹版印刷机金属部件与八色整线模型）
 - [hmi-development](hmi-development/SKILL.md)
 - [hmi-device-integration](hmi-device-integration/SKILL.md)
 - [hmi-domain-modeling](hmi-domain-modeling/SKILL.md)
