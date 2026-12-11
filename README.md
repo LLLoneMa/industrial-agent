@@ -15,7 +15,7 @@
 https://github.com/LLLoneMa/industrial-agent
 ```
 
-按提示确认安装，检查 **industrial-agent** 已启用（一个主入口、四个内部角色及 11 个 Skill），新建会话即可使用。也可选择 **User → `+`** 安装供个人使用；多根 workspace 无需逐项目安装。
+按提示确认安装，检查 **industrial-agent** 已启用（一个主入口、四个内部角色及 11 个 Skill），新建会话后，在 Agent 选择器中选择 **industrial-agent（主入口）**，直接描述任务；四个内部角色无需手动选择。也可选择 **User → `+`** 安装供个人使用；多根 workspace 无需逐项目安装。
 
 找不到入口时，在命令面板搜索 `Chat: Open Customizations`，并检查 IDE／Copilot 是否支持插件。
 
@@ -94,7 +94,7 @@ engineering（Workspace）
 
 ## 开始使用
 
-在目标工程的聊天会话中描述任务即可，无需先说“初始化”。需要明确使用本助手时，在提示词前加“请调用 industrial-agent”。以下项目名、路径和工艺均为示例，请替换成实际内容。
+**统一主入口：`industrial-agent`。** 在 Copilot 中选择该 Agent 后直接描述任务；其他宿主可在提示词前加“请调用 industrial-agent”。无需先说“初始化”，也无需分别启动内部角色。以下项目名、路径和工艺均为示例，请替换成实际内容。
 
 ### 触屏 HMI
 
