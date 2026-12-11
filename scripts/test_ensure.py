@@ -116,7 +116,7 @@ class EnsureTests(unittest.TestCase):
                 connect_workspace(workspace, 'codex')
             self.assertEqual(content, target.read_text())
 
-    def test_default_cli_connects_workspace_without_installing_external_skills(self):
+    def test_default_cli_connects_workspace_without_downloading_optional_skills(self):
         with tempfile.TemporaryDirectory() as temporary:
             workspace = Path(temporary)
             command = [sys.executable, '-B', str(ROOT / 'scripts/initialize.py'), '--host', 'codex',

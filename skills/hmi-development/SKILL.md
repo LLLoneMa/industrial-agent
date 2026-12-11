@@ -19,7 +19,7 @@ description: 按真实工艺开发 Vue 3 / React HMI 功能或完整应用，复
 | 多套 HMI／RT 目标有歧义或跨工程语义变化 | [目标判断](../../references/workflow.md#多套-hmirt-的目标判断)、industrial-cross-app 的相关范围。 |
 | 整套应用或架构重构 | [共同流程](../../references/workflow.md)、[执行方法](../../references/engineering-method.md)；需正式记录时读 [交付格式](../../references/delivery.md)。 |
 
-只读表中适用项和章节。当前会话已核实且未变的上下文直接复用；小功能不强制任务编号、四角色交接、复用台账或测试矩阵。
+需要额外视觉／交互方法时由 hmi-screen-design 选择内置设计技能，按共同来源规则复用用户／宿主适用副本；不一次加载全部设计方法。只读表中适用项和章节。当前会话已核实且未变的上下文直接复用；小功能不强制任务编号、四角色交接、复用台账或测试矩阵。
 
 ## 接收业务参考与保留客户修改
 

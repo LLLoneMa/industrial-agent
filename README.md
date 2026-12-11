@@ -21,7 +21,7 @@
 https://github.com/LLLoneMa/industrial-agent
 ```
 
-按提示确认安装，检查 **industrial-agent** 已启用（一个主入口、四个内部角色及 11 个 Skill），新建会话后，在 Agent 选择器中选择 **industrial-agent（主入口）**，直接描述任务；四个内部角色无需手动选择。也可选择 **User → `+`** 安装供个人使用；多根 workspace 无需逐项目安装。
+按提示确认安装，检查 **industrial-agent** 已启用（一个主入口、四个内部角色及 14 个 Skill），新建会话后，在 Agent 选择器中选择 **industrial-agent（主入口）**，直接描述任务；四个内部角色无需手动选择。也可选择 **User → `+`** 安装供个人使用；多根 workspace 无需逐项目安装。
 
 找不到入口时，在命令面板搜索 `Chat: Open Customizations`，并检查 IDE／Copilot 是否支持插件。
 
@@ -185,7 +185,11 @@ engineering（Workspace）
 | [OT 工程师](agents/ot-engineer.md) | 根据真实工艺深度开发 C／ST RT 应用，完成控制逻辑、联锁和恢复 |
 | [测试工程师](agents/test-engineer.md) | 负责各类交付验收，覆盖 HMI 独立界面／交互／功能、RT、服务接入及联合回归，核对实际证据 |
 
-你只需使用 **industrial-agent** 描述目标。主入口直接处理小修改，复杂任务再按需使用内部角色，不要求你分别选择或启动。Copilot 的 Agent 选择器只展示主入口；插件管理页仍可能显示 5 个定义，这不表示同时运行 5 个 Agent。
+你只需使用 **industrial-agent** 描述目标。主入口直接处理小修改，复杂任务再按需使用内部角色，不要求你分别选择或启动。技能仅在对应职责与本次任务都需要时读取，不按角色表整组加载。Copilot 的 Agent 选择器只展示主入口；插件管理页仍可能显示 5 个定义，这不表示同时运行 5 个 Agent。
+
+## 设计技能
+
+插件内置 frontend-design、ui-ux-pro-max 和 emil-design-eng，按页面设计、UI／UX 方案和交互细节需要选用，不会每次全部读取。你已在宿主安装适用的同名技能时，助手优先复用；你明确指定的来源优先。插件保留备用副本，不覆盖或升级你的技能，卸载也不会移除用户自行安装的副本。
 
 ## HMI 组件参考
 

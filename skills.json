@@ -77,7 +77,8 @@
       },
       "native_frontmatter_fields": [],
       "resource_templates": [],
-      "archive_sha256": "28cc73b0b22d9129002f027bc2420d2a0faef0313e8806d4624adb80f0c2ea08"
+      "archive_sha256": "28cc73b0b22d9129002f027bc2420d2a0faef0313e8806d4624adb80f0c2ea08",
+      "bundled": true
     },
     {
       "name": "design-taste-frontend",
@@ -114,7 +115,8 @@
       },
       "native_frontmatter_fields": [],
       "resource_templates": [],
-      "archive_sha256": "6221ee904a295132f75174ea680843d84f711630b9e543847f9df3a8c77752db"
+      "archive_sha256": "6221ee904a295132f75174ea680843d84f711630b9e543847f9df3a8c77752db",
+      "bundled": true
     },
     {
       "name": "ui-ux-pro-max",
@@ -127,7 +129,8 @@
       },
       "native_frontmatter_fields": [],
       "resource_templates": [],
-      "archive_sha256": "3290332295ff6734311751f1432c63df83f0c4c21bb438987776dd1eed1f7740"
+      "archive_sha256": "3290332295ff6734311751f1432c63df83f0c4c21bb438987776dd1eed1f7740",
+      "bundled": true
     },
     {
       "name": "systematic-debugging",

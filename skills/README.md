@@ -1,6 +1,6 @@
 # 技能目录
 
-11 项自有技能统一平铺，按任务读取，角色不复制技能。
+14 项随包技能统一平铺：11 项自有技能与 3 项第三方设计技能。随包提供不代表每次读取，角色不复制技能。
 
 - [hmi-development](hmi-development/SKILL.md)
 - [hmi-device-integration](hmi-device-integration/SKILL.md)
@@ -14,7 +14,7 @@
 - [plc-motion-review](plc-motion-review/SKILL.md)
 - [rt-development](rt-development/SKILL.md)
 
-外部技能由根目录 skills.json 固定来源，缺失时按需安装并显示进度；不在本库展开上游文件。参见 [接入说明](../docs/setup.md)和[维护规范](../docs/contributing.md)。
+内置第三方技能：frontend-design、ui-ux-pro-max、emil-design-eng，保留完整资源、许可与 provenance.json。全部外部来源由根目录 skills.json 固定版本，bundled: true 表示随包提供；其余技能缺失时按需补齐。使用顺序为用户指定来源、宿主已有适用副本、插件备用副本、固定来源安装，每次只选一份真实路径，不覆盖或混用。参见 [接入说明](../docs/setup.md)和[维护规范](../docs/contributing.md)。
 
 ## 复用 Superpowers
 

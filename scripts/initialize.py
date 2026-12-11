@@ -1,4 +1,4 @@
-"""Install owned and pinned external skills with visible, per-skill progress."""
+"""Install bundled and pinned external skills with visible, per-skill progress."""
 import argparse
 import hashlib
 import json
@@ -74,7 +74,7 @@ def initialize(destination, selected=None, plan=False, offline=False, update=Fal
     from build import skill_sources, bundle_skill
     core = skill_sources()
     external = {item['name']: item for item in load_registry(ROOT / 'skills.json')}
-    names = list(core) + list(external) if selected is None else list(dict.fromkeys(selected))
+    names = list(dict.fromkeys([*core, *external])) if selected is None else list(dict.fromkeys(selected))
     unknown = set(names) - core.keys() - external.keys()
     if unknown:
         raise ValueError('unknown skills: ' + ', '.join(sorted(unknown)))
@@ -97,11 +97,26 @@ def initialize(destination, selected=None, plan=False, offline=False, update=Fal
     results = []
     for index, name in enumerate(names, 1):
         identity = owned_identity(core[name], context.hexdigest()) if name in core else external_identity(external[name])
+        if name in core and external.get(name, {}).get('bundled'):
+            identity = {'kind': 'bundled-third-party', 'source_sha256': tree_digest(core[name]),
+                        'upstream': external_identity(external[name])}
         emit('planned' if plan else 'start', progress=f'{index}/{len(names)}', skill=name, source=identity['kind'])
         if plan:
             results.append({'skill': name, 'status': 'planned'})
             continue
         try:
+            target = destination / name
+            if name in external and not update and (target.exists() or target.is_symlink()):
+                # Reuse a readable external skill without adopting user files into our receipt.
+                if not (target / RECEIPT).is_file():
+                    if validate_skill(target / 'SKILL.md', allow_host_metadata=True)['name'] != name:
+                        raise ValueError('已有技能名称不匹配，保留原目录')
+                    validate_tree(target, host_skill=True)
+                    origin = skill_origin(target, external)
+                    results.append({'skill': name, 'status': 'skipped', 'reused': True,
+                                    'path': origin['path'], 'source': origin})
+                    emit('skipped', skill=name, path=origin['path'], message='复用已有外部技能，不接管所有权')
+                    continue
             def prepare(stage):
                 if name in core:
                     bundle_skill(core[name], stage)
@@ -130,78 +145,142 @@ def initialize(destination, selected=None, plan=False, offline=False, update=Fal
 
 
 def discovery_roots(destination, host=None, workspace=None, search_dirs=()):
-    """Host-provided roots first; never treat a missing discovery-list item as absence."""
-    roots = list(search_dirs) + [destination]
+    """Explicit host-known roots, project/user skills, then our install/source fallback."""
+    roots = list(search_dirs)
     if workspace and host in HOST_PATHS:
         current = Path(workspace).resolve()
+        # Only walk the supplied project; stop at the Git boundary.
         while True:
             roots.append(current / HOST_PATHS[host])
             if (current / '.git').exists() or current == current.parent:
                 break
             current = current.parent
+    if host in HOST_PATHS:
         home = Path.home()
         roots.extend({'codex': [home / '.agents/skills', home / '.codex/skills'],
                       'claude-code': [home / '.claude/skills'],
                       'copilot': [home / '.copilot/skills', home / '.agents/skills'],
                       'workbuddy': [home / '.codebuddy/skills', home / '.workbuddy/skills']}[host])
-    # Owned source skills are readable guidance; they need not be installed again.
-    roots.append(ROOT / 'skills')
+    roots.extend([destination, ROOT / 'skills'])
     return list(dict.fromkeys(Path(root).absolute() for root in roots))
 
 
+def assistant_copy(candidate):
+    """Keep our bundled/managed fallback behind independent host installations."""
+    if candidate.parent.resolve() == (ROOT / 'skills').resolve():
+        return True
+    marker = candidate / RECEIPT
+    try:
+        if marker.is_file() and json.loads(marker.read_text()).get('installer') == 'industrial-ai-assistant':
+            return True
+        manifest = candidate.parent.parent / 'plugin.json'
+        if candidate.parent.name == 'skills' and manifest.is_file():
+            return json.loads(manifest.read_text()).get('name') == 'industrial-agent'
+    except (OSError, ValueError, AttributeError):
+        pass
+    return False
+
+
+def skill_origin(candidate, registry):
+    """Report paths and recorded provenance; don't invent versions for user skills."""
+    name = candidate.name
+    marker = candidate / RECEIPT
+    provenance = candidate / 'provenance.json'
+    origin = {'path': str((candidate / 'SKILL.md').resolve()), 'kind': 'existing'}
+    if candidate.parent.resolve() == (ROOT / 'skills').resolve():
+        origin['kind'] = 'bundled-third-party' if registry.get(name, {}).get('bundled') else 'bundled-own'
+    if provenance.is_file():
+        data = json.loads(provenance.read_text())
+        if isinstance(data, dict):
+            origin['recorded_provenance'] = {key: data[key] for key in ('repository', 'commit', 'source_path') if key in data}
+    elif marker.is_file():
+        data = json.loads(marker.read_text())
+        if isinstance(data, dict) and isinstance(data.get('source'), dict):
+            origin['recorded_provenance'] = {key: data['source'][key] for key in ('kind', 'repository', 'revision', 'skill_sha256') if key in data['source']}
+    return origin
+
+
 def ensure_skills(destination, selected, host=None, workspace=None, search_dirs=(),
-                  offline=False, cache=None):
+                  offline=False, cache=None, skill_paths=None):
     from build import skill_sources
     if not selected:
         raise ValueError('--ensure requires at least one --skill')
-    known = set(skill_sources()) | {item['name'] for item in load_registry(ROOT / 'skills.json')}
+    registry = {item['name']: item for item in load_registry(ROOT / 'skills.json')}
+    known = set(skill_sources()) | registry.keys()
     names = list(dict.fromkeys(selected))
     if set(names) - known:
         raise ValueError('unknown skills: ' + ', '.join(sorted(set(names) - known)))
+    specified = skill_paths or {}
+    if set(specified) - set(names):
+        raise ValueError('--skill-path must match a selected --skill')
     roots = discovery_roots(destination, host, workspace, search_dirs)
     results = []
     for name in names:
         emit('check', skill=name)
-        candidate = next((root / name for root in roots
-                          if (root / name).exists() or (root / name).is_symlink()), None)
-        if candidate is not None:
+        if name in specified:
+            exact = Path(specified[name]).expanduser().absolute()
+            candidate = exact.parent if exact.name == 'SKILL.md' else exact
+            candidates = [candidate]
+        else:
+            candidates = list(dict.fromkeys(root / name for root in roots
+                                           if (root / name).exists() or (root / name).is_symlink()))
+            candidates.sort(key=assistant_copy)
+        failures = []
+        result = None
+        for candidate in candidates:
             try:
-                validate_skill(candidate / 'SKILL.md')
+                host_copy = not assistant_copy(candidate)
+                metadata = validate_skill(candidate / 'SKILL.md', allow_host_metadata=host_copy)
+                if metadata['name'] != name:
+                    raise ValueError('技能名称与请求不一致')
                 source_root = ROOT.resolve()
-                if candidate.parent.resolve() == (ROOT / 'skills').resolve():
+                if candidate.parent.resolve() == (ROOT / 'skills').resolve() and not registry.get(name, {}).get('bundled'):
                     validate_tree(source_root, exclude=('.git', '.venv', '.cache', 'local-tests', 'dist', 'output',
                                   '__pycache__', '.industrial-agent', '.industrial-agent-cache'))
                 elif (candidate.parent.name == 'skills'
                       and (candidate.parent.parent / 'plugin.json').is_file()
-                      and (candidate.parent.parent / 'references').is_dir()):
-                    # Complete assistant packages share resources beside skills.
+                      and (candidate.parent.parent / 'references').is_dir()
+                      and not registry.get(name, {}).get('bundled')):
                     from conformance import load_manifest
                     load_manifest(candidate.parent.parent / 'plugin.json')
                     validate_tree(candidate.parent.parent)
                 else:
-                    validate_tree(candidate)
-                result = {'skill': name, 'status': 'available',
-                          'path': str((candidate / 'SKILL.md').resolve()),
+                    validate_tree(candidate, host_skill=host_copy)
+                origin = skill_origin(candidate, registry)
+                alternatives = [str((path / 'SKILL.md').resolve()) for path in candidates
+                                if path.resolve() != candidate.resolve()]
+                result = {'skill': name, 'status': 'available', 'path': origin['path'],
+                          'source': origin, 'selection': 'user-specified' if name in specified else 'existing-before-bundled',
+                          'alternatives': alternatives, 'rejected_sources': failures,
                           'discovery': 'file-readable; native host discovery not verified'}
-                results.append(result)
                 emit('available', **result)
+                break
             except (ValueError, OSError) as error:
-                reason = f'已有技能不完整或不兼容，保留原目录：{error}'
-                results.append({'skill': name, 'status': 'failed', 'reason': reason})
-                emit('failed', skill=name, reason=reason)
+                failures.append({'path': str(candidate / 'SKILL.md'), 'reason': str(error)})
+        if result is not None:
+            results.append(result)
+            continue
+        # A user-selected invalid path is blocking, never silently switch versions.
+        # Preserve incomplete user folders; don't install over them.
+        if candidates:
+            reason = '指定或已有技能不完整／不兼容，保留原目录；请确认来源：' + json.dumps(failures, ensure_ascii=False)
+            results.append({'skill': name, 'status': 'failed', 'reason': reason})
+            emit('failed', skill=name, reason=reason)
             continue
         emit('missing', skill=name, message=f'当前任务需要 {name}，正在补齐；完成后继续原任务')
         installed = initialize(destination, [name], offline=offline, cache=cache, on_demand=True)
         result = installed[0]
         if result['status'] in ('installed', 'skipped'):
-            result = dict(result, path=str((Path(destination) / name / 'SKILL.md').resolve()),
+            candidate = Path(destination) / name
+            origin = skill_origin(candidate, registry)
+            result = dict(result, path=origin['path'], source=origin, selection='installed-from-pinned-registry',
                           discovery='file-readable; native host discovery not verified')
             emit('available', **result)
         results.append(result)
     emit('summary', available=sum(item['status'] == 'available' for item in results),
          installed=sum(item['status'] == 'installed' for item in results),
          failed=sum(item['status'] == 'failed' for item in results))
-    emit('ready', message='读取结果中的 SKILL.md 与必要资源后继续原任务；宿主原生发现与附加能力另行验证')
+    emit('ready', message='只读取所选真实路径的 SKILL.md 与必要资源，不混用同名版本；宿主原生发现与附加能力另行验证')
     return results
 
 
@@ -323,7 +402,8 @@ def main(argv=None):
     parser.add_argument('--check', action='store_true', help='Verify project entry, native agents and skill resources without writes')
     parser.add_argument('--ensure', action='store_true', help='Reuse available skills and install only missing task dependencies')
     parser.add_argument('--search-dir', action='append', type=Path, default=[], help='Additional host-known skill roots in priority order')
-    parser.add_argument('--all', action='store_true', help='Eagerly install owned and all external skills')
+    parser.add_argument('--skill-path', action='append', default=[], metavar='NAME=PATH', help='User-selected exact SKILL.md or skill directory, only with --ensure')
+    parser.add_argument('--all', action='store_true', help='Eagerly prepare bundled and all optional external skills')
     parser.add_argument('--plan', action='store_true', help='Show the plan without writes or downloads')
     parser.add_argument('--offline', action='store_true', help='Use only cached GitHub archives')
     parser.add_argument('--update', action='store_true', help='Update managed, unmodified skill directories')
@@ -333,6 +413,8 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
     JSON_EVENTS = args.events_json
+    if args.skill_path and not args.ensure:
+        parser.error('--skill-path requires --ensure')
     if args.native_workspace_root and not args.attach_assistant_folder:
         parser.error('--native-workspace-root 需要 --attach-assistant-folder')
     if args.add_workspace_root and args.attach_assistant_folder:
@@ -422,9 +504,17 @@ def main(argv=None):
     if args.all and args.skill:
         parser.error('--all cannot be combined with --skill')
     try:
+        if args.skill_path and not args.ensure:
+            raise ValueError('--skill-path requires --ensure')
+        paths = {}
+        for value in args.skill_path:
+            name, separator, path = value.partition('=')
+            if not separator or not name or not path or name in paths:
+                raise ValueError('--skill-path requires unique NAME=PATH entries')
+            paths[name] = path
         if args.ensure:
             results = ensure_skills(destination, args.skill, args.host, args.workspace,
-                                    args.search_dir, args.offline, args.cache)
+                                    args.search_dir, args.offline, args.cache, paths)
         else:
             from build import skill_sources
             selected = args.skill if args.skill is not None else (None if args.all else list(skill_sources()))
