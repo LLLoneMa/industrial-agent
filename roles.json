@@ -1,14 +1,14 @@
 {
   "process-requirements-lead": {
-    "description": "工艺与需求负责人：统一 IT／OT 需求、工艺流程、操作场景、接口语义与可观察验收条件。"
+    "description": "内部专业角色，由 industrial-agent 按需委派：工艺与方案工程师，梳理真实工艺、IT／OT 需求、功能方案、接口语义与验收条件；不代替主入口协调或 OT 控制实现。"
   },
   "it-engineer": {
-    "description": "IT 工程师：负责所有非实时侧应用，核心是基于真实工艺深度设计与实现 Vue 3 / React HMI；网关、报警、用户、配方默认开箱即用，按对应项目 README 接入，默认不扩展服务，并完成相关开发自测。"
+    "description": "内部专业角色，由 industrial-agent 按需委派：IT 工程师：负责所有非实时侧应用，核心是基于真实工艺深度设计与实现 Vue 3 / React HMI；网关、报警、用户、配方默认开箱即用，按对应项目 README 接入，默认不扩展服务，并完成相关开发自测。"
   },
   "ot-engineer": {
-    "description": "OT 工程师：核心是根据真实工艺、设备和项目需求，使用 C／ST 深度设计、开发与实现 RT 应用，覆盖控制架构、状态机、联锁、参数报警、恢复、自测与适用代码自审。"
+    "description": "内部专业角色，由 industrial-agent 按需委派：OT 工程师：核心是根据真实工艺、设备和项目需求，使用 C／ST 深度设计、开发与实现 RT 应用，覆盖控制架构、状态机、联锁、参数报警、恢复、自测与适用代码自审。"
   },
   "test-engineer": {
-    "description": "测试工程师：全模块综合、契约、联合与回归测试，包含适用的 PLC／运动代码复核、整改与验收证据闭环。"
+    "description": "内部专业角色，由 industrial-agent 按需委派：测试工程师，负责工艺方案、HMI、RT 与配套服务接入的验收；包含 HMI 独立视觉、触屏交互、功能与工程质量检查，以及相关控制契约、联合和回归证据。"
   }
 }

@@ -36,8 +36,7 @@ class ExportTests(unittest.TestCase):
             validate_tree(output)
             base = output / {'copilot': '.github', 'codex': '.agents', 'workbuddy': '.codebuddy'}.get(platform, '.')
             discovered = {p.parent.name for p in (base / 'skills').glob('*/SKILL.md')}
-            expected = owned if platform != 'agent-plugin' else owned | {
-                f'industrial-role-{name}' for name in roles}
+            expected = owned
             self.assertEqual(expected, discovered)
             self.assertFalse((base / 'skills/frontend').exists())
             self.assertFalse(list(output.glob('*.zip')))  # Downloads never pollute host packages.
@@ -48,9 +47,9 @@ class ExportTests(unittest.TestCase):
                     self.assertTrue((base / 'agents' / f'industrial-{role}{suffix}').exists())
                 elif platform == 'agent-plugin':
                     folder = base / 'skills' / f'industrial-role-{role}'
-                    self.assertEqual(['SKILL.md'], [p.name for p in folder.iterdir()])
+                    self.assertFalse(folder.exists())
         self.assertEqual(set(validate_package(self.output / 'agent-plugin')),
-                         owned | {f'industrial-role-{role}' for role in roles})
+                         owned)
         native = json.loads((self.output / 'claude-code/.claude-plugin/plugin.json').read_text())
         self.assertEqual('industrial-agent', native['name'])
         self.assertNotIn('$schema', native)
@@ -62,8 +61,9 @@ class ExportTests(unittest.TestCase):
         native = self.output / 'copilot/.github/agents'
         self.assertEqual({f'industrial-{name}.agent.md' for name in expected} | {'industrial-agent.agent.md'},
                          {p.name for p in native.glob('*.agent.md')})
-        for role in native.glob('*.agent.md'):
-            self.assertIn('user-invocable: true', role.read_text())
+        for role in [*native.glob('*.agent.md'), *(ROOT / 'com.github.copilot/agents').glob('*.agent.md')]:
+            visible = 'true' if role.name == 'industrial-agent.agent.md' else 'false'
+            self.assertIn('user-invocable: ' + visible, role.read_text())
             self.assertIn('disable-model-invocation: false', role.read_text())
 
     def test_zip_packages_are_independently_contained(self):

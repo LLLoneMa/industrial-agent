@@ -6,9 +6,9 @@
 
 依次记录四项证据：
 
-1. 来源完整：清单、统一入口、四角色和 11 个技能可读。
+1. 来源完整：清单、唯一主入口、四个内部角色和 11 个技能可读。
 2. 宿主已安装：当前客户端 Plugins 中身份、来源、实际版本和启用状态；已有同源启用版本直接复用。
-3. 组件发现：当前客户端能列出统一入口、四个角色及 11 个技能，核实来源，不能用其他项目残留的同名项凑数。
+3. 组件发现：当前客户端能使用主入口和 11 个技能，管理清单可核查四个内部角色及来源。Copilot 选择器只展示 industrial-agent，四角色保持可委派；其他宿主不保证隐藏管理项。不能用其他项目残留的同名项凑数。
 4. 实际调用：使用宿主真正的子代理工具调用 industrial-agent，任务为“只读报告当前 workspace 可访问的项目及 docs 位置、可用工业技能；不要修改文件、安装依赖或连接设备”。保留调用结果；不以主会话模拟角色代替。
 
 未具备查询或调用能力时明确哪项待验证，不能报全部完成。不支持子代理的客户端明确能力限制。安装本身不要求运行工业开发初始化、连接设备或补齐全部外部技能。
@@ -20,14 +20,14 @@
 - 使用宿主暴露的 Install Plugin from Source 操作；VS Code 命令 ID 为 `workbench.action.chat.installPluginFromSource`。当前实现会弹出来源输入，不接受用 URL 参数直接代替输入的约定。
 - 来源为 `https://github.com/LLLoneMa/industrial-agent` 或服务端可访问的完整本地插件根。保留当前多根布局，不复制 .github，不追加父目录。
 - 有宿主界面工具时完成来源输入；信任和安装作用域遵循宿主确认。无宿主操作能力时，只提示用户在 Agent Customizations → Plugins → Workspace → + 输入上述 URL；状态为待宿主操作。用户完成后继续核对，不再运行旧 install.py。
-- 查询当前 Plugins 及 Agents／Skills 面板（或当前宿主的等价工具），核对 5 agents、11 skills，再真实调用统一入口。User 作用域安装同样有效，不因 Workspace 显示 0 重装；插件缓存不必出现在 Explorer。
+- 查询当前 Plugins 及 Agents／Skills 面板（或当前宿主的等价工具），核对管理清单中 1 个主入口＋4 个内部角色及 11 skills，选择器只显示主入口，再真实调用统一入口；不为验证数量逐个启动四角色。User 作用域安装同样有效，不因 Workspace 显示 0 重装；插件缓存不必出现在 Explorer。
 - `install-plugin.py` 默认只交付来源，返回 2；`--check` 只校验来源。`chat.pluginLocations` 仅显式开发调试使用，不能作为正式安装替代。
 
 ## Codex 桌面
 
-- 从完整包运行 install-plugin.py，在明确业务根或专用配置根准备本地市场及五个角色 TOML 桥接；不按每个业务工程重复安装。脚本输出的 `codex://plugins/?marketplacePath=...` 使用 URL 编码后的绝对 marketplace.json 路径，打开当前桌面插件详情。
+- 从完整包运行 install-plugin.py，在明确业务根或专用配置根准备本地市场及主入口及四个内部角色的 TOML 桥接；不按每个业务工程重复安装。脚本输出的 `codex://plugins/?marketplacePath=...` 使用 URL 编码后的绝对 marketplace.json 路径，打开当前桌面插件详情。
 - 有宿主提供的正式插件安装工具时按其真实参数使用；否则通过桌面 Plugins 页面／上述详情确认安装。能打开链接不等于已安装。不得把项目 config 的 enabled=true 或 TOML 文件当作 Plugins 库存证据。
-- 查询当前客户端插件详情中的来源、版本、启用状态，以及当前会话的技能和五个角色桥接，再真实调用 industrial-agent。桥接属于项目作用域，应在目标项目会话核验；插件本体与角色桥接分别报告。
+- 查询当前客户端插件详情中的来源、版本、启用状态，以及当前会话的技能和主入口及四个内部角色的桥接，再真实调用 industrial-agent。桥接属于项目作用域，应在目标项目会话核验；插件本体与角色桥接分别报告。
 - 官方 app-server 文档将 plugin/list、plugin/read、plugin/install、plugin/uninstall 标为开发中并要求生产客户端暂勿调用，本流程不使用这些内部接口，不直接编辑缓存、私有数据库或伪造安装记录。工具未暴露时等待桌面确认后继续验收。
 
 ## WorkBuddy 桌面

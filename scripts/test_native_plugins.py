@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 from build import ROOT
-from native_plugins import HOSTS, populate_native, MARKER
+from native_plugins import HOSTS, populate_native, validate_native, MARKER
 
 
 class NativePluginsTests(unittest.TestCase):
@@ -89,6 +89,31 @@ class NativePluginsTests(unittest.TestCase):
             self.assertIn('// keep layout', ws.read_text())
             result = self.run_cli('copilot', root, flags + ['--check'])
             self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+
+    def test_copilot_exposes_only_main_entry_and_keeps_internal_delegation(self):
+        import shutil
+        import yaml
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / 'plugin'
+            shutil.copytree(self.packages / 'copilot', source)
+            agents = source / 'com.github.copilot/agents'
+            visible = []
+            for path in agents.glob('*.md'):
+                header = yaml.safe_load(path.read_text().split('---', 2)[1])
+                if header['user-invocable']:
+                    visible.append(header['name'])
+                self.assertIs(header['disable-model-invocation'], False)
+            self.assertEqual(['industrial-agent'], visible)
+            internal = agents / 'industrial-it-engineer.agent.md'
+            original = internal.read_text()
+            internal.write_text(original.replace('user-invocable: false', 'user-invocable: true'))
+            with self.assertRaisesRegex(ValueError, '内部'):
+                validate_native('copilot', source)
+            internal.write_text(original)
+            main = agents / 'industrial-agent.agent.md'
+            main.write_text(main.read_text().replace('user-invocable: true', 'user-invocable: false'))
+            with self.assertRaisesRegex(ValueError, '主入口'):
+                validate_native('copilot', source)
 
     def test_incomplete_native_entry_is_rejected_before_registration(self):
         import shutil

@@ -17,7 +17,7 @@ def instruction_block(entry, resolver):
     return f'''{START}
 ## Industrial Agent
 
-涉及 HMI、RT、PLC 或工业服务时，先按 [工业开发入口]({entry}) 分流，再读取适用技能与参考章节。局部文案、样式和布局且不改变绑定／权限／控制语义时，直接定位文件、修改并做相关检查；不默认读取共同流程、整套 HMI 参考、角色、交付模板，不扫描全部 docs／RT／服务或安排四角色交接。新增功能按相关工艺与接口实施；完整应用再使用完整流程；命令、联锁、单位、共享契约变化即使改动很小也核对控制与跨端影响。明确任务已有授权就继续，只询问阻塞信息；用户无需先说“初始化”。
+对外统一入口为 industrial-agent，四个专业角色仅供内部按需使用。局部任务由主入口直接完成，复杂且可独立拆分时才考虑委派；用户无需逐个选择角色。涉及 HMI、RT、PLC 或工业服务时，先按 [工业开发入口]({entry}) 分流，再读取适用技能与参考章节。局部文案、样式和布局且不改变绑定／权限／控制语义时，直接定位文件、修改并做相关检查；不默认读取共同流程、整套 HMI 参考、角色、交付模板，不扫描全部 docs／RT／服务或安排四角色交接。新增功能按相关工艺与接口实施；完整应用再使用完整流程；命令、联锁、单位、共享契约变化即使改动很小也核对控制与跨端影响。明确任务已有授权就继续，只询问阻塞信息；用户无需先说“初始化”。
 
 助手只安装一套，安装目录不代表业务资料根或修改目标。按依赖读取宿主提供且有权限的 workspace 相关工程，遵守各工程指令；目标明确不重建整个 workspace 拓扑，多套目标有歧义才按入口消歧，不默认选第一个项目。需要资料时按需查找目标及相关 workspace 的 docs/ 和子目录，各种格式均可参考，无法解析时说明；新增资料无需重装。跨工程读取不自动授权修改。写入前简述实际范围；同一会话已核实且未变的上下文复用，文件／需求变化、冲突或上下文丢失时才复核相关部分。
 
@@ -99,6 +99,11 @@ def connect_workspace(workspace, host, editor_instructions=False):
     return target
 
 
+def agent_fields(host, name):
+    """Copilot picker visibility is separate from model delegation eligibility."""
+    return {'user-invocable': name == 'industrial-agent', 'disable-model-invocation': False} if host == 'copilot' else {}
+
+
 def native_agents(host):
     """Render native role definitions without selecting models or changing permissions."""
     from build import load_roles, role_file
@@ -117,7 +122,7 @@ def native_agents(host):
             folder = {'copilot': '.github/agents', 'workbuddy': '.codebuddy/agents',
                       'claude-code': '.claude/agents'}[host]
             suffix = '.agent.md' if host == 'copilot' else '.md'
-            fields = {'user-invocable': True, 'disable-model-invocation': False} if host == 'copilot' else {}
+            fields = agent_fields(host, name)
             result[f'{folder}/{name}{suffix}'] = frontmatter(name, config['description'], **fields) + body
     runtime_root = Path(__file__).resolve().parents[1]
     body = (runtime_root / ('role-sources' if (runtime_root / 'role-sources').is_dir() else 'agents') / 'industrial-agent.md').read_text()
@@ -136,7 +141,7 @@ def native_agents(host):
             suffix = '.agent.md' if host == 'copilot' else '.md'
             body = body.replace(f'({role}.md)', f'(industrial-{role}{suffix})')
         suffix = '.agent.md' if host == 'copilot' else '.md'
-        fields = {'user-invocable': True, 'disable-model-invocation': False} if host == 'copilot' else {}
+        fields = agent_fields(host, 'industrial-agent')
         result[f'{resource_root}/agents/industrial-agent{suffix}'] = frontmatter(
             'industrial-agent', '统一工业助手：HMI、RT、服务接入及联合验证；根据真实工程与工艺协调四种专业职责。', **fields) + body
     return result
@@ -234,8 +239,8 @@ def check_workspace(workspace, host):
                 metadata = yaml.load(parts[1], Loader=UniqueSafeLoader)
             if not isinstance(metadata, dict) or not metadata.get('name') or not metadata.get('description'):
                 raise ValueError('missing agent name/description')
-            if host == 'copilot' and (metadata.get('disable-model-invocation', False) is not False or metadata.get('user-invocable', True) is not True):
-                raise ValueError('Copilot 角色不可调用或已禁用子代理调用')
+            if host == 'copilot' and (metadata.get('disable-model-invocation', False) is not False or metadata.get('user-invocable', True) is not (metadata.get('name') == 'industrial-agent')):
+                raise ValueError('Copilot 主入口／内部角色可见性错误或已禁用子代理调用')
         except (ValueError, yaml.YAMLError) as error:
             raise ValueError(f'无效原生角色 {relative}: {error}') from error
     for name in skill_sources():

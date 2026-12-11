@@ -5,7 +5,7 @@
 - **HMI**：基于实际工艺深度设计画面、业务组件、操作交互与变量绑定。Vue 3 默认使用 antdv-next，React 默认使用 Ant Design（antd）；用户指定其他组件库时遵循其选择，已有工程优先沿用现有方案。
 - **RT**：根据真实工艺使用 C／ST 开发控制逻辑、状态机、时序、联锁和故障恢复，沿用工程实际工具链。
 - **配套服务**：网关、报警、用户、配方等模块服务默认开箱即用，助手按 workspace 中对应项目的 README 和现有接口接入 HMI／RT，默认不进行扩展开发。
-- **测试**：覆盖 HMI／RT 及相关模块联合验证。
+- **测试**：覆盖方案符合性、HMI 界面与交互、功能与工程检查、RT 控制逻辑，以及相关模块联合验证。
 
 ## 安装：IDE 中的 GitHub Copilot
 
@@ -15,7 +15,7 @@
 https://github.com/LLLoneMa/industrial-agent
 ```
 
-按提示确认安装，检查 **industrial-agent** 已启用（5 个 Agent、11 个 Skill），新建会话即可使用。也可选择 **User → `+`** 安装供个人使用；多根 workspace 无需逐项目安装。
+按提示确认安装，检查 **industrial-agent** 已启用（一个主入口、四个内部角色及 11 个 Skill），新建会话即可使用。也可选择 **User → `+`** 安装供个人使用；多根 workspace 无需逐项目安装。
 
 找不到入口时，在命令面板搜索 `Chat: Open Customizations`，并检查 IDE／Copilot 是否支持插件。
 
@@ -154,16 +154,16 @@ engineering（Workspace）
 
 助手会按任务需要读取 workspace 中相关的 HMI、RT 和服务工程，修改前说明范围。缺少技能时会显示安装进度，完成后继续任务；缺少工艺、变量或环境时会说明受阻部分。跨工程读取遵守权限与工程规则，修改按本次授权执行；演示和软件测试不替代真实设备验收。
 
-## 四个角色
+## 一个主入口，四个内部角色
 
 | 角色 | 职责 |
 | --- | --- |
-| [工艺与需求负责人](agents/process-requirements-lead.md) | 整理真实工艺、IT／OT 需求、操作流程和验收条件 |
+| [工艺与方案工程师](agents/process-requirements-lead.md) | 梳理真实工艺、IT／OT 需求、功能方案、操作流程和验收条件 |
 | [IT 工程师](agents/it-engineer.md) | 负责非实时应用，核心是 HMI 深度设计与实现，按配套项目 README 接入已有服务 |
 | [OT 工程师](agents/ot-engineer.md) | 根据真实工艺深度开发 C／ST RT 应用，完成控制逻辑、联锁和恢复 |
-| [测试工程师](agents/test-engineer.md) | 组织各模块、接口、HMI／RT 联合及回归测试，核对实际证据 |
+| [测试工程师](agents/test-engineer.md) | 负责各类交付验收，覆盖 HMI 独立界面／交互／功能、RT、服务接入及联合回归，核对实际证据 |
 
-助手按任务规模安排这些职责，小修改直接处理，无需你逐个指定角色。
+你只需使用 **industrial-agent** 描述目标。主入口直接处理小修改，复杂任务再按需使用内部角色，不要求你分别选择或启动。Copilot 的 Agent 选择器只展示主入口；插件管理页仍可能显示 5 个定义，这不表示同时运行 5 个 Agent。
 
 ## HMI 组件参考
 

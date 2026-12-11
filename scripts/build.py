@@ -131,6 +131,7 @@ def bundle_skill(source, destination, include_ui=False):
 
 
 def populate(platform, output, include_ui=False):
+    from host_instructions import agent_fields
     base = output / {'copilot': '.github', 'codex': '.agents', 'workbuddy': '.codebuddy'}.get(platform, '.')
     base.mkdir(parents=True, exist_ok=True)
     for name, source in skill_sources().items():
@@ -143,13 +144,9 @@ def populate(platform, output, include_ui=False):
         if platform in ('copilot', 'claude-code', 'workbuddy'):
             suffix = '.agent.md' if platform == 'copilot' else '.md'
             write(base / 'agents' / f'industrial-{role}{suffix}',
-                  frontmatter(f'industrial-{role}', config['description'], **({'user-invocable': True, 'disable-model-invocation': False} if platform == 'copilot' else {})) + body)
+                  frontmatter(f'industrial-{role}', config['description'], **agent_fields(platform, f'industrial-{role}')) + body)
         else:
             write(base / 'agents' / f'{role}.md', body)
-            if platform == 'agent-plugin':
-                name = f'industrial-role-{role}'
-                write(base / 'skills' / name / 'SKILL.md',
-                      frontmatter(name, config['description'] + ' 用户要求以该职责开展工作时使用。') + body)
     manifest = load_manifest(ROOT / 'plugin.json')
     if platform == 'agent-plugin':
         shutil.copytree(ROOT / 'com.github.copilot', output / 'com.github.copilot')
@@ -206,7 +203,7 @@ def populate(platform, output, include_ui=False):
     else:
         native_hint = '本目录自身为 Agent Plugins 1.0 包，交给支持该格式的宿主安装。skills/ 为通用技能，com.github.copilot/agents 为 Copilot 原生角色；其他客户端不保证读取 Copilot 专属组件。'
     write(output / 'INSTALL.md', '# Industrial Agent\n\n' + native_hint +
-          '\n\n统一入口 industrial-agent 和四种专业职责按任务加载技能。references/ 为通用知识；真实工程资料运行时读取目标项目／workspace 的 docs/ 及子目录，不复制入插件。'
+          '\n\n对外只使用 industrial-agent，四个内部专业角色按任务需要使用，不要求用户分别启动。Copilot 选择器仅主入口可见，管理页仍可能统计 5 个定义；其他宿主不保证隐藏内部定义。references/ 为通用知识；真实工程资料运行时读取目标项目／workspace 的 docs/ 及子目录，不复制入插件。'
           '先读取 plugin/references/plugin-installation.md（通用包为 references/plugin-installation.md）。Codex／WorkBuddy 本地准备返回 2 表示待宿主步骤，不是安装失败或已安装；确认后查询并继续验收。安装文件校验、注册配置、宿主发现、子代理实际调用分别报告；刷新并新建会话，真实调用统一助手验证，不以文字模拟角色代替。'
           '\n\n兼容项目配置：只有用户指定或宿主确认不支持原生插件时，才使用外层 install.py --workspace /业务根目录。Copilot 多根兼容额外传 --multi-root --editor-workspace /活动.code-workspace，生成内部含 .github 的配置根，不逐项目安装；这不是原生插件注册。'
           '兼容配置用 install.py --workspace /原根 --uninstall 或 scripts/uninstall.py 卸载，不整目录删除宿主配置。'

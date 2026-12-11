@@ -19,7 +19,7 @@ Copilot 默认通过宿主的 Chat: Install Plugin from Source／Agent Customiza
 
 其他完整宿主包使用 install-plugin.py --workspace /明确安装根；源码先在已检测 Python 环境构建 output/各宿主。该入口调用 bootstrap 的 --native-plugin，再通过 native_plugins.py 注册包内 plugin/。Copilot 的 install-plugin.py 默认只返回安装来源及宿主操作，状态码 2 为待宿主安装，--check 只核对来源，不证明宿主状态；不准备 Python 或写配置。只有用户明确开发调试时使用 --development-register，才启用实验性的本地开发注册；检查、更新、卸载均须重复该开关。无法访问活动工作区或确认客户端能力时报告缺口，不假装已完成。
 
-统一 Agent 名为 industrial-agent，另外提供四个专项角色。Copilot 使用 plugin.json 和 com.github.copilot/agents；Claude 使用 .claude-plugin/plugin.json；WorkBuddy 包同时提供 .codebuddy-plugin 与 .workbuddy-plugin 兼容清单，但桌面与 Code CLI 须分别验证；Codex 插件分发技能，另以项目 .codex/agents TOML 桥接子代理，不能声称通用插件规范自动注册角色。
+industrial-agent 是唯一对外入口，四个专业角色仅供内部按需使用。Copilot 选择器中主入口可见、四角色隐藏且可委派；其他宿主保留原生子代理定义，不声称管理页面一定隐藏。Copilot 使用 plugin.json 和 com.github.copilot/agents；Claude 使用 .claude-plugin/plugin.json；WorkBuddy 包同时提供 .codebuddy-plugin 与 .workbuddy-plugin 兼容清单，但桌面与 Code CLI 须分别验证；Codex 插件分发技能，另以项目 .codex/agents TOML 桥接子代理，不能声称通用插件规范自动注册角色。
 
 安装器保留既有配置和修改，拒绝禁用／同名来源冲突，不更改全局权限、模型、设备或宿主缓存数据库。--plan 只读预览，--check 只核对文件、原生注册配置和适用桥接，--update 仅用于未修改受管插件的显式更新。进度明确显示安装、成功或失败。最终区分：包资源完整、注册启用配置、宿主发现、实际子代理调用；新会话需真实调用一次统一入口，不能以主会话模拟角色或文本检查代替工具调用。
 

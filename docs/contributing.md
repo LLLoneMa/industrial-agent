@@ -12,7 +12,7 @@ python3 -B scripts/build.py --platform all --archives --output /tmp/industrial-a
 
 检查本地链接、技能平铺、四角色契约、清单、导出相对路径、独立 ZIP 与按需安装行为。构建只替换带有本工具标记的目录；不要把构建目录设为业务源码。业务工程中的类型、构建、控制逻辑、联合测试和现场验证需另行执行。
 
-统一入口维护于 agents/industrial-agent.md，四角色内容仍维护于 agents/，roles.json 只索引四种专业职责。原生插件构建／注册位于 scripts/native_plugins.py，项目配置兼容格式位于 scripts/host_instructions.py。修改入口路径时同步安装器、导出和 README。发布在 plugin.json 更新版本，提交后 CI 构建所有宿主资源；推送匹配的 v版本号 标签才发布正式附件。不要提交 output，也不在提交钩子中自动联网安装。 用户明确要求提交／推送时默认使用命令行 Git；认证失败先诊断凭据助手并通过标准登录流程修复，不默认操作 GitHub Desktop，也不读取、复制或打印访问令牌。
+统一入口维护于 agents/industrial-agent.md，四个内部角色仍维护于 agents/，roles.json 只索引四种专业职责。原生插件构建／注册位于 scripts/native_plugins.py，项目配置兼容格式位于 scripts/host_instructions.py。修改入口路径时同步安装器、导出和 README。发布在 plugin.json 更新版本，提交后 CI 构建所有宿主资源；推送匹配的 v版本号 标签才发布正式附件。不要提交 output，也不在提交钩子中自动联网安装。 用户明确要求提交／推送时默认使用命令行 Git；认证失败先诊断凭据助手并通过标准登录流程修复，不默认操作 GitHub Desktop，也不读取、复制或打印访问令牌。
 
 Superpowers 的复用映射维护在 references/engineering-method.md，原版按需依赖仅在 skills.json 声明；升级须同时复核依赖技能名、完整资源、许可、commit 和摘要。上游强制审批、默认子 Agent、全流程 TDD 或 Git 操作不得覆盖本项目的用户范围、最小任务流程和 OD 约定。
 
@@ -86,3 +86,5 @@ README 仅面向使用者，说明产品能力、安装、资料准备和任务�
 | 根据指定资料新增报警页面 | 目标工程、相关资料及报警服务 README／接口；不自动重做整套工艺或新建报警服务。 |
 | 将启动按钮改为长按且改变发送方式 | 识别命令语义影响，核对现有绑定和命令契约，必要时跨端验证；不能按视觉小修改豁免。 |
 | 根据新工艺开发整套 HMI／RT | 工艺需求、工程关联、设计与依赖、实际实现及综合验证，OD 默认只读。 |
+
+对外入口仅 industrial-agent。维护 Copilot 角色时，主入口 user-invocable 为 true，内部四角色为 false，全部保留 disable-model-invocation: false；来源包装、原生包和兼容入口必须一致。其他宿主保留原生子代理格式，不照搬 Copilot 字段。角色不是额外用户技能，通用包只导出 11 个领域技能。内部技术标识保持兼容，展示名使用工艺与方案工程师。

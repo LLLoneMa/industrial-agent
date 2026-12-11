@@ -69,10 +69,7 @@ class ConformanceTests(unittest.TestCase):
             output = build(Path(tmp) / 'output')
             package = output / 'agent-plugin'
             skills = validate_package(package)
-            expected = set(skill_sources()) | {
-                'industrial-role-process-requirements-lead', 'industrial-role-it-engineer',
-                'industrial-role-test-engineer', 'industrial-role-ot-engineer'
-            }
+            expected = set(skill_sources())
             self.assertEqual(expected, set(skills))
             for group in ('product', 'frontend', 'backend', 'shared', 'ui'):
                 self.assertFalse((package / 'skills' / group).exists())

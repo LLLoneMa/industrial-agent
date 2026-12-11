@@ -39,6 +39,6 @@ description: 根据真实工艺、设备和项目需求，使用 C／ST 深度�
 
 规则见 [工业开发边界](../../references/workflow.md)，交付采用 [验收记录](../../references/delivery.md)。这是框架无关工作指导；首个真实 RT 框架的工具适配和现场验证仍需工程接入。
 
-OT 工程师提供 RT 开发自测；测试工程师使用 industrial-testing 覆盖 IT／OT 契约、相关网关/报警服务与完整链路，工艺与需求负责人核对工艺和验收条件。
+OT 工程师提供 RT 开发自测；测试工程师使用 industrial-testing 覆盖 IT／OT 契约、相关网关/报警服务与完整链路，工艺与方案工程师核对工艺和验收条件。
 
 

@@ -28,6 +28,7 @@ def hashes(root):
 
 def populate_native(host, destination, include_ui=False):
     from build import ROOT, copy_runtime, load_roles, skill_sources
+    from host_instructions import agent_fields
     from conformance import frontmatter, load_manifest, validate_tree
     ROOT = ROOT.resolve()
     copy_runtime(destination, include_ui)
@@ -52,7 +53,7 @@ def populate_native(host, destination, include_ui=False):
             mapped = destination / remap.get(canonical, canonical)
             return '](' + os.path.relpath(mapped, target.parent).replace(os.sep, '/') + (separator + anchor if separator else '') + ')'
         body = re.sub(r'\]\(([^)]+)\)', link, source.read_text())
-        fields = {'user-invocable': True, 'disable-model-invocation': False} if host == 'copilot' else {}
+        fields = agent_fields(host, name)
         write(target, frontmatter(name, description, **fields) + body)
         if host == 'codex':
             # Codex plugins don't promise agent registration: project TOML is an explicit bridge.
@@ -92,8 +93,11 @@ def validate_native(host, root):
         if header.get('name') in found:
             raise ValueError('原生 Agent 重名')
         found.add(header.get('name'))
-        if host == 'copilot' and header.get('disable-model-invocation', False) is not False:
-            raise ValueError('Copilot Agent 已禁止子代理调用')
+        if host == 'copilot':
+            if header.get('disable-model-invocation', False) is not False:
+                raise ValueError('Copilot Agent 已禁止子代理调用')
+            if header.get('user-invocable', True) is not (header.get('name') == 'industrial-agent'):
+                raise ValueError('Copilot 应仅主入口对用户可见，四角色须为内部可委派')
     if found != expected:
         raise ValueError('统一入口和四角色原生声明不完整')
     if not (root / 'skills/industrial-development/SKILL.md').is_file():
