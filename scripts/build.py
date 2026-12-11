@@ -212,11 +212,12 @@ def populate(platform, output, include_ui=False):
     else:
         native_hint = '本目录自身为 Agent Plugins 1.0 包，交给支持该格式的宿主安装。skills/ 为通用技能，com.github.copilot/agents 为 Copilot 原生角色；其他客户端不保证读取 Copilot 专属组件。'
     write(output / 'INSTALL.md', '# Industrial Agent\n\n' + native_hint +
-          '\n\n对外只使用 industrial-agent，四个内部专业角色按任务需要使用，不要求用户分别启动。Copilot 选择器仅主入口可见，管理页仍可能统计 5 个定义；其他宿主不保证隐藏内部定义。references/ 为通用知识；真实工程资料运行时读取目标项目／workspace 的 docs/ 及子目录，不复制入插件。'
+          '\n\n对外只使用 industrial-agent，四个内部专业角色按任务需要使用，不要求用户分别启动。Copilot 选择器仅主入口可见，管理页仍可能统计 5 个定义；其他宿主不保证隐藏内部定义。references/ 为通用方法；真实工程资料及业务 reference 留在客户工程，读取实际 docs/、documentation/ 或已有资料目录及子目录，不复制入插件。'
           '先读取 plugin/references/plugin-installation.md（通用包为 references/plugin-installation.md）。Codex／WorkBuddy 本地准备返回 2 表示待宿主步骤，不是安装失败或已安装；确认后查询并继续验收。安装文件校验、注册配置、宿主发现、子代理实际调用分别报告；刷新并新建会话，真实调用统一助手验证，不以文字模拟角色代替。'
           '\n\n兼容项目配置：只有用户指定或宿主确认不支持原生插件时，才使用外层 install.py --workspace /业务根目录。Copilot 多根兼容额外传 --multi-root --editor-workspace /活动.code-workspace，生成内部含 .github 的配置根，不逐项目安装；这不是原生插件注册。'
           '兼容配置用 install.py --workspace /原根 --uninstall 或 scripts/uninstall.py 卸载，不整目录删除宿主配置。'
-          '\n\n已有规则、本地修改、显式禁用及业务 docs 保留。插件 hooks、MCP 和角色调用分开验证；本项目不额外启用 hooks 或连接设备。'
+          '\n\n宿主接入后，由 industrial-initialize 的工程接入流程完整梳理实际项目，复用或创建工程总览与各项目说明；安装器不代替源码阅读，明确只安装插件时保持该范围。后续任务检查相关新增资料，开发完成后自动维护受影响说明。OD 与编译使用实际工具，仿真按任务需要启动；工具不可调用时由客户协助一步，检查产物后继续。第一版自动流程不含现场部署与设备重启。'
+          '\n\n升级由客户主动发起；已有规则、本地修改、显式禁用及客户文档保留。插件 hooks、MCP 和角色调用分开验证；本项目不额外启用 hooks 或连接设备。'
           '可选 HMI 组件默认不包含，显式 --with-components 构建时提供。\n')
 
 
