@@ -27,6 +27,12 @@ description: Vue 3 / React HMI 页面、触屏交互与视觉设计，适用于�
 
 开发完成后将确有变化的页面入口、视觉约定或操作方式更新到对应项目说明，保留客户既有选择。
 
+## 生成独立 3D 示例
+
+客户要求可运行示例时，使用本技能的[工程生成器](examples/industrial-3d/scripts/create-project.mjs)。从本技能目录运行 `node examples/industrial-3d/scripts/create-project.mjs <预设> <新项目路径>`，预设为凹版整线 `gravure`、转运作业 `transfer` 或园区 `campus`。选取新目录，在生成的项目中按锁文件运行 `npm ci`，用 `npm run dev` 预览，`npm run build` 验证构建。日常 HMI 开发仅在需要对应造型或交互时读取相关资源。
+
+页面涉及报警定位时读取 [从报警定位设备](../../references/hmi.md#从报警定位设备)，用两台设备的同名字段核对选中对象，验证全程只读。
+
 ## 实现与验证
 
 沿用工程 Vue 3 / React 组件和现有通信，交付真实可运行代码，不用 iframe 或静态参考替代应用。触屏保持可读、可点击和输入确认可见，不靠裁剪隐藏内容；涉及订阅时正确清理，涉及命令时区分发送和完成，不新增底层连接。

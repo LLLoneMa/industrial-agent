@@ -19,7 +19,7 @@ def instruction_block(entry, resolver):
 
 对外统一入口为 industrial-agent，四个专业角色仅供内部按需使用。局部任务由主入口直接完成，复杂且可独立拆分时才考虑委派；用户无需逐个选择角色。仅当本次承担的职责相关且任务触发具体用途时读取技能正文；先看名称／简介选路，不预读角色表中的全部技能，不为选技能而读取全部角色。首次业务接入或首次在尚未接入的工程开发时，按 industrial-initialize 完整识别全部实际项目并保存工程总览与各项目说明；问答、只读和明确只安装插件保持原范围。已接入后，涉及 HMI、RT、PLC 或工业服务时，先按 [工业开发入口]({entry}) 分流，再读取适用技能与参考章节。局部文案、样式和布局且不改变绑定／权限／控制语义时，直接定位文件、修改并做相关检查；不默认读取共同流程、整套 HMI 参考、角色、交付模板，不扫描全部 docs／RT／服务或安排四角色交接。新增功能按相关工艺与接口实施；完整应用再使用完整流程；命令、联锁、单位、共享契约变化即使改动很小也核对控制与跨端影响。明确任务已有授权就继续，只询问阻塞信息；用户无需先说“初始化”。
 
-助手只安装一套，安装目录不代表业务资料根或修改目标。按依赖读取宿主提供且有权限的 workspace 相关工程，遵守各工程指令；目标明确不重建整个 workspace 拓扑，多套目标有歧义才按入口消歧，不默认选第一个项目。每次新任务检查相关资料变化，需要时按需读取目标及 workspace 的 docs/、documentation/、document/ 或已有资料目录及子目录，各种格式均可参考；无法解析时说明。客户业务 reference 留在客户工程，下一次任务整理新增资料，无后台监听；无需重装。开发完成后自动更新受影响总览和项目说明，不重写整套资料。跨工程读取不自动授权修改。写入前简述实际范围；同一会话已核实且未变的上下文复用，文件／需求变化、冲突或上下文丢失时才复核相关部分。
+助手只安装一套，安装目录不代表业务资料根或修改目标。按依赖读取宿主提供且有权限的 workspace 相关工程，遵守各工程指令；目标明确不重建整个 workspace 拓扑，多套目标有歧义才按入口消歧，不默认选第一个项目。每次新任务检查相关资料变化，需要时按需读取目标及 workspace 的 docs/、documentation/、document/ 或已有资料目录及子目录，各种格式均可参考；无法解析时说明。安装时为已确定的 Demo 复用或创建 documentation/，原件保留。首次接入把总览与项目说明写到客户独立资料区 docs/，下一次相关任务把提取出的业务规则写到该资料区 references/。建档和资料变更后按 industrial-initialize 自动运行工程预检，无后台监听；无需重装。开发完成后自动更新受影响总览和项目说明，不重写整套资料。跨工程读取不自动授权修改。写入前简述实际范围；同一会话已核实且未变的上下文复用，文件／需求变化、冲突或上下文丢失时才复核相关部分。
 
 所有外部技能按用户指定来源优先，其次复用宿主已有适用技能，再用插件内置备用；一次只选一份真实路径，不混用版本资源，不覆盖或接管用户副本。确需补齐时用 [技能检查与安装器]({resolver}) --ensure，仅传本次 --skill、实际 --host 和安装 --workspace，已知其他技能目录可用 --search-dir；用户准确指定可用 --skill-path NAME=/路径/SKILL.md。遵循 industrial-initialize 的 Python 环境规则，复用兼容解释器或已有 uv 隔离环境，不修改系统 Python。普通检查不反复播报；确实缺失时提示“正在安装 xxx 技能”，报告成功或失败后继续。仅从固定来源补齐，保留同名目录和本地修改，不自动升级；文件可读不代表原生发现、工具或 hooks 已注册。
 
@@ -28,7 +28,40 @@ def instruction_block(entry, resolver):
 '''
 
 
-def connect_workspace(workspace, host, editor_instructions=False):
+def write_entry_receipt(path, record):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=path.parent, delete=False) as file:
+        temporary = Path(file.name)
+        json.dump(record, file, indent=2, ensure_ascii=False)
+        file.write('\n')
+    try:
+        temporary.replace(path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def previous_entry_base(workspace, host, save=False):
+    from entry_merge import legacy_base
+    skills = workspace / HOST_PATHS[host]
+    receipt = skills.parent / '.industrial-entry.json'
+    if not receipt.is_file() or receipt.is_symlink() or not receipt.resolve().is_relative_to(workspace.resolve()):
+        return None
+    previous = json.loads(receipt.read_text())
+    if not isinstance(previous, dict) or previous.get('merge_base'):
+        return None
+    prefix = {'codex': '.agents/skills', 'claude-code': '.claude/skills',
+              'copilot': 'skills', 'workbuddy': '../skills'}[host]
+    values = {'START': START, 'END': END, 'entry': prefix + '/industrial-development/SKILL.md',
+              'resolver': prefix + '/industrial-initialize/context/scripts/initialize.py'}
+    base = legacy_base(skills / 'industrial-initialize/context/scripts/host_instructions.py',
+                       values, previous.get('block_sha256'))
+    if save and base is not None:
+        # Keep the verified old baseline even if a later skill prevents this upgrade finishing.
+        write_entry_receipt(receipt, {**previous, 'merge_base': base})
+    return base
+
+
+def connect_workspace(workspace, host, editor_instructions=False, old_base=None, accept_local=False):
     """Append or refresh only our block; preserve all other project instructions."""
     workspace = Path(workspace).resolve()
     if host not in INSTRUCTION_PATHS:
@@ -43,10 +76,42 @@ def connect_workspace(workspace, host, editor_instructions=False):
     original = target.read_text() if existed else ''
     if original.count(START) != original.count(END) or original.count(START) > 1:
         raise ValueError('project instructions contain malformed assistant markers; merge manually')
+    receipt = workspace / Path(HOST_PATHS[host]).parent / '.industrial-entry.json'
+    if receipt.is_symlink() or not receipt.resolve().is_relative_to(workspace):
+        raise ValueError('入口所有权记录必须位于业务根目录内')
+    previous = json.loads(receipt.read_text()) if receipt.is_file() else {}
+    if not isinstance(previous, dict):
+        raise ValueError('入口所有权记录无效，保留原文件')
+    from entry_merge import digest, merge_rules
+    incoming = block.rstrip('\n')
+    retry_base = incoming
+    conflicts = []
+    pending_choice = None
     if START in original:
         before, rest = original.split(START, 1)
-        _, after = rest.split(END, 1)
-        updated = before + block.rstrip('\n') + after
+        if END not in rest:
+            raise ValueError('入口标记顺序无效，保留原文件')
+        middle, after = rest.split(END, 1)
+        local = START + middle + END
+        expected = previous.get('block_sha256')
+        base = previous.get('merge_base') or old_base
+        if base is None and (digest(local) == expected or local == incoming):
+            base = local
+        if base is None or (expected and digest(base) != expected):
+            from difflib import unified_diff
+            difference = ''.join(unified_diff(local.splitlines(True), incoming.splitlines(True),
+                                               fromfile='客户入口', tofile='新版入口'))
+            raise ValueError('无法还原原安装版本，保留客户规则并请客户选择：\n' + difference)
+        merged, retry_base, conflicts = merge_rules(base, local, incoming)
+        if conflicts:
+            pending_choice = digest(incoming + '\0' + '\0'.join(conflicts))
+            if accept_local and previous.get('pending_choice') == pending_choice:
+                retry_base = incoming
+                conflicts = []
+                pending_choice = None
+        updated = before + merged + after
+    elif previous:
+        raise ValueError('客户已移除入口规则，保留当前文件；请确认是否恢复')
     else:
         updated = original + ('\n\n' if original and not original.endswith('\n\n') else '') + block
     if host == 'workbuddy' and not updated.startswith('---\n'):
@@ -56,12 +121,6 @@ def connect_workspace(workspace, host, editor_instructions=False):
         header = yaml.load(updated.split('---', 2)[1], Loader=UniqueSafeLoader)
         if not isinstance(header, dict) or header.get('enabled', True) is not True or header.get('alwaysApply', True) is not True:
             raise ValueError('现有 WorkBuddy 入口规则已禁用或非始终加载，保留设置；需手动确认启用后接入')
-    receipt = workspace / Path(HOST_PATHS[host]).parent / '.industrial-entry.json'
-    if receipt.is_symlink() or not receipt.resolve().is_relative_to(workspace):
-        raise ValueError('入口所有权记录必须位于业务根目录内')
-    previous = json.loads(receipt.read_text()) if receipt.is_file() else {}
-    if not isinstance(previous, dict):
-        raise ValueError('入口所有权记录无效，保留原文件')
     extra_files = dict(previous.get('extra_files', {}))
     if editor_instructions:
         if host != 'copilot':
@@ -90,12 +149,12 @@ def connect_workspace(workspace, host, editor_instructions=False):
             temporary.replace(target)
         finally:
             temporary.unlink(missing_ok=True)
-    installed = updated[updated.index(START):updated.index(END) + len(END)]
-    receipt.parent.mkdir(parents=True, exist_ok=True)
-    receipt.write_text(json.dumps({'path': INSTRUCTION_PATHS[host],
+    write_entry_receipt(receipt, {'path': INSTRUCTION_PATHS[host],
                                   'created': previous.get('created', not existed),
-                                  'block_sha256': hashlib.sha256(installed.encode()).hexdigest(),
-                                  'extra_files': extra_files}, indent=2) + '\n')
+                                  'block_sha256': digest(retry_base), 'merge_base': retry_base,
+                                  'pending_choice': pending_choice, 'extra_files': extra_files})
+    if conflicts:
+        raise ValueError('已合并独立改动。以下规则保留客户版本，请核对后手动采纳新版，或用 --update --accept-local-rules 确认保留所列客户规则：\n' + '\n'.join(conflicts))
     return target
 
 
