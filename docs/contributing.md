@@ -18,6 +18,8 @@ Superpowers 的复用映射维护在 references/engineering-method.md，原版�
 
 可选 HMI 组件源码维护在 references/hmi-common-components，完整包显式添加 --with-components 时才包含（--with-ui 为兼容别名）。默认核心包和技能安装不复制组件。HmiKeyboard 的内置拼音模块、dicts/ 下的两份 JSON 和 NOTICE.md 属于运行资源，迁移时一并保留。同步后更新 provenance.json 与对应说明，验证 Vite 子路径构建和中文选词。参考目录不包含测试、Demo、项目级 package.json、锁文件、node_modules 或 dist。
 
+HMI 全局样式的默认值维护在 [变量样板](../references/hmi/index.css)。改色后运行 `python3 -B scripts/hmi_palette.py`，同步首页色样、两份 Markdown 色表和本地 SVG 色块。保留 `hmi-palette` 标记，避免在标记范围内手改。用浏览器打开[样式预览](../references/hmi/preview.html)核对主题切换和复制结果。发布预览时保留同目录的样板文件。
+
 组件开发测试保留在本机 `local-tests/hmi/`，该目录由 `.gitignore` 排除，不提交到远程，也不进入宿主安装包。使用 Node >=20.19，在该目录安装开发依赖后运行 `pnpm test`；测试读取参考目录的实际源码。原始测试备份保留于本机 `.cache/ui-archive/`。本地测试与依赖不属于可迁移的助手资源，新克隆不会自动包含它们。
 
 文档维护时，安装规则以 docs/setup.md 为依据，跨项目读取与 OD 授权边界以 references/workflow.md 为依据，HMI 选型／变量缺失／组件参考以 references/hmi.md 为依据。README 面向使用者做简述，技能保留触发条件、执行动作和共同规则链接，不复制整段专项规则。源码 AGENTS.md 与导出入口统一使用 scripts/host_instructions.py 的 instruction_block 生成；更新入口后同步两者并校验。组件参考不附本地测试的约定仅限 references/hmi-common-components，仓库的 scripts/test_*.py 仍提交并在 CI 执行。

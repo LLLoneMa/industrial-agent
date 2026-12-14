@@ -53,17 +53,145 @@ HMI 消费侧不手改生成对象；涉及 RT 源定义或公开契约变化时
 
 适用：Vue 3 / React HMI 上位机，主要输入为手指触摸。以下是本插件工程基线，不声称是所有工业设备的法定标准。戴手套、振动、安装距离、显示缩放应在现场提高要求。
 
+## 全局样式：字号、颜色、间距
+
+新建 HMI、页面或业务组件，以及调整布局或主题时，**先定操作视口、字号、颜色和间距，再排版**。用户明确要求和已确认的项目规范优先，缺项用下列样板值。即使只有配色参考，也要单独核对文字和触摸尺寸。
+
+[打开样式预览](hmi/preview.html)可切换三套配色，查看实际字号和间距，复制变量与色值。离线使用时让预览文件与[全局变量样板](hmi/index.css)位于同一目录。
+
+### 字号
+
+先按信息用途选字号。表格、导航和告警中的必要信息按正文处理。屏幕放不下时优先减少条目、重排或分页，按[实际操作视口](#尺寸排版与容量)核对缩放后的字号。
+
+| 用途 | 样板变量 | 默认值 | 选用依据 |
+| --- | --- | --- | --- |
+| 辅助说明、单位、时间 | `--hmi-font-aux` | 14px | 仅用于次要信息，单位紧邻数值 |
+| 正文、字段名、表格、导航、报警正文 | `--hmi-font-body` | 16px | 主要文字选 16 或 18px |
+| 输入值、主要操作 | `--hmi-font-control` | 18px | 选 16 或 18px，检查实际输入框和按钮文字 |
+| 页面标题 | `--hmi-font-title` | 24px | 22–28px |
+| 关键读数 | `--hmi-font-value` | 28px | 24–32px，使用等宽数字 `tabular-nums` |
+
+### 颜色
+
+无主题约定时默认使用 **P1 雾蓝银白**。按 **6∶3∶1** 分配画布、面板和强调色，强调色控制在 10% 以内，优先留给选中项和主要操作。P2 的琥珀色按钮配深色文字。P3 使用深色面板，状态色也随之切换。
+
+<!-- hmi-palette:start -->
+
+| 用途 | CSS 变量 | P1 雾蓝银白 | P2 海军蓝与琥珀 | P3 石墨冰蓝 |
+| --- | --- | --- | --- | --- |
+| 画布底色 | `--theme-canvas` | ![](hmi/swatches/EFF3F7.svg) `#EFF3F7` | ![](hmi/swatches/F1F4F8.svg) `#F1F4F8` | ![](hmi/swatches/101B29.svg) `#101B29` |
+| 面板底色 | `--theme-panel` | ![](hmi/swatches/FFFFFF.svg) `#FFFFFF` | ![](hmi/swatches/FFFFFF.svg) `#FFFFFF` | ![](hmi/swatches/1D2D40.svg) `#1D2D40` |
+| 选中与主操作 | `--theme-primary` | ![](hmi/swatches/285EAB.svg) `#285EAB` | ![](hmi/swatches/F6B344.svg) `#F6B344` | ![](hmi/swatches/77C8FF.svg) `#77C8FF` |
+| 主操作文字 | `--theme-on-primary` | ![](hmi/swatches/FFFFFF.svg) `#FFFFFF` | ![](hmi/swatches/192A40.svg) `#192A40` | ![](hmi/swatches/101B29.svg) `#101B29` |
+| 正文与读数 | `--theme-text` | ![](hmi/swatches/1C344D.svg) `#1C344D` | ![](hmi/swatches/192A40.svg) `#192A40` | ![](hmi/swatches/F0F6FC.svg) `#F0F6FC` |
+| 辅助文字 | `--theme-text-secondary` | ![](hmi/swatches/52677D.svg) `#52677D` | ![](hmi/swatches/4F6178.svg) `#4F6178` | ![](hmi/swatches/B4C6D9.svg) `#B4C6D9` |
+| 深色导航底 | `--theme-nav` | ![](hmi/swatches/1C344D.svg) `#1C344D` | ![](hmi/swatches/1D2D43.svg) `#1D2D43` | ![](hmi/swatches/0B1420.svg) `#0B1420` |
+| 导航文字 | `--theme-on-nav` | ![](hmi/swatches/FFFFFF.svg) `#FFFFFF` | ![](hmi/swatches/FFFFFF.svg) `#FFFFFF` | ![](hmi/swatches/F0F6FC.svg) `#F0F6FC` |
+| 焦点轮廓 | `--theme-focus` | ![](hmi/swatches/285EAB.svg) `#285EAB` | ![](hmi/swatches/192A40.svg) `#192A40` | ![](hmi/swatches/77C8FF.svg) `#77C8FF` |
+| ● 运行 | `--theme-running` | ![](hmi/swatches/087456.svg) `#087456` | ![](hmi/swatches/087456.svg) `#087456` | ![](hmi/swatches/62DBAC.svg) `#62DBAC` |
+| ▲ 预警 | `--theme-warning` | ![](hmi/swatches/985400.svg) `#985400` | ![](hmi/swatches/985400.svg) `#985400` | ![](hmi/swatches/FFD078.svg) `#FFD078` |
+| ◆ 故障 | `--theme-fault` | ![](hmi/swatches/BA303D.svg) `#BA303D` | ![](hmi/swatches/BA303D.svg) `#BA303D` | ![](hmi/swatches/FF9199.svg) `#FF9199` |
+| — 离线 | `--theme-offline` | ![](hmi/swatches/5A697B.svg) `#5A697B` | ![](hmi/swatches/5A697B.svg) `#5A697B` | ![](hmi/swatches/B4C6D9.svg) `#B4C6D9` |
+
+<!-- hmi-palette:end -->
+
+`--theme-primary` 搭配 `--theme-on-primary`，`--theme-nav` 搭配 `--theme-on-nav`。状态色用于面板上的状态文字和图形，运行、预警、故障与离线要有文字或图标标识。不要用选中色代替告警。切换主题只调整颜色，保留字号和间距。
+
+在全局入口设置主题，组件根据用途引用变量。例如 P1 主操作使用下列配色，切换 P2、P3 时组件样式保持不变。
+
+```css
+/* 全局入口中的 P1 片段 */
+:root {
+  --theme-primary: #285EAB;
+  --theme-on-primary: #FFFFFF;
+}
+
+/* 页面和组件 */
+.primary-action {
+  color: var(--theme-on-primary);
+  background-color: var(--theme-primary);
+}
+```
+
+### 间距
+
+样板按 4px 的倍数组织间距。**数字与单位可以紧邻，独立操作之间一般至少留 8px。** 页面和面板优先引用用途明确的变量，便于在全局调整密度。以下留白为样板建议值，按项目视口和内容容量调整。
+
+| 默认值 | 基础变量 | 用途变量 | 场景 |
+| --- | --- | --- | --- |
+| 4px | `--hmi-space-1` | 直接用基础变量 | 读数与单位、图标与文字 |
+| 8px | `--hmi-space-2` | `--hmi-touch-gap` | 相邻独立按钮 |
+| 12px | `--hmi-space-3` | `--hmi-panel-gap` | 相邻面板 |
+| 16px | `--hmi-space-4` | `--hmi-panel-padding` | 面板内边距 |
+| 24px | `--hmi-space-6` | `--hmi-page-padding` | 页面内边距 |
+| 32px | `--hmi-space-8` | 直接用基础变量 | 大区块分隔 |
+
+### 其他可复用变量
+
+重复出现、跨页面使用或需要随主题统一调整的值，按用途提炼到全局。单个设备插画的坐标和只在一处出现的尺寸留在组件内。
+
+| 用途 | 变量 | 样板值或使用方式 |
+| --- | --- | --- |
+| 字体与字重 | `--hmi-font-family`、`--hmi-weight-body`、`--hmi-weight-strong` | 系统与中文字体回退，正文 400，标题与关键值 600 |
+| 行高 | `--hmi-line-height`、`--hmi-line-height-tight` | 正文 1.5，标题与关键值 1.25 |
+| 触控与图标 | `--hmi-touch-compact`、`--hmi-touch-size`、`--hmi-touch-primary`、`--hmi-icon-size` | 命中区 40 / 44 / 48px，图标 20px，分别核对 |
+| 圆角 | `--hmi-radius-control`、`--hmi-radius-panel` | 控件 8px，面板 12px |
+| 边框 | `--hmi-border-width`、`--theme-border` | 1px，颜色从当前辅助文字色和面板色混合得到 |
+| 键盘焦点 | `--hmi-focus-width`、`--hmi-focus-offset`、`--theme-focus` | 轮廓 2px，外移 2px，颜色见上表 |
+| 弹层阴影 | `--hmi-shadow-overlay` | 向下 8px，模糊 24px，导航色不透明度 20% |
+| 交互动效 | `--hmi-motion-duration`、`--hmi-motion-easing` | 160ms、`ease-out`，系统要求减少动态效果时为 0ms。报警和状态反馈即时显示 |
+
+### 接入项目与组件
+
+1. **沿用项目初始化选定的样式工具。** 核对应用入口、全局样式导入和构建配置，必要时查依赖与组件的 `lang`。多种语言并存时以实际全局主题入口为准。已有 `main.scss`、`theme.less` 等就地补齐变量，保留路径和命名。局部任务只改受影响的样式和必要变量。
+2. **缺少全局入口时才创建。** 按项目约定使用 `src/styles/index.scss`、`src/styles/index.less`、`src/styles/index.css` 或其他实际路径。没有选定工具时默认原生 CSS。不要为了套用样板更换工具、安装额外预处理器或再建一套入口。
+3. **全局变量只输出一次。** 在应用入口或框架全局配置加载对应样式文件，例如 SCSS 工程可在 `src/main.ts` 写 `import './styles/index.scss'`。在 `:root` 或已有主题根上输出 CSS 自定义属性。不要把全局声明放进 `scoped`、局部 CSS Module 或逐组件注入的预处理器配置。
+4. 页面、组件及弹层继承或使用 `var(...)`。避免重复硬编码字号、主题色、通用间距和回退值。检查 `font` 简写、行内样式、媒体查询和组件库默认值。统一在主题配置或组件封装层适配，避免逐页覆盖或全局强制 `!important`。
+
+已有预处理器变量时，在主题根直接映射。例如 SCSS 可写 `--hmi-font-body: #{$project-body};`，Less 可写 `--hmi-font-body: @project-body;`。两者的页面都用 `font-size: var(--hmi-font-body)`。
+
+以下读数区同时使用字号、颜色和间距。也可以直接复用样板的 `.hmi-panel`、`.hmi-value`、`.hmi-aux` 等类。
+
+```css
+.reading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--hmi-space-1);
+  padding: var(--hmi-panel-padding);
+  border-radius: var(--hmi-radius-panel);
+  color: var(--theme-text);
+  background-color: var(--theme-panel);
+  font-size: var(--hmi-font-value);
+  font-variant-numeric: tabular-nums;
+}
+.unit {
+  font-size: var(--hmi-font-aux);
+  color: var(--theme-text-secondary);
+}
+```
+
+组件库或图表 API 只接受数字时，从当前主题根的计算样式读取对应变量并转换成所需单位，主题切换时同步更新。弹窗、下拉层、屏幕键盘挂载到 Portal、Teleport 或 ShadowRoot 时核实实际继承路径。样板末尾有可选 Vue 通用组件的适配，迁移时核对输入框、分段选项、长按按钮及键盘确认键。把入口、项目选值和必要例外记入工程说明，后续页面沿用。
+
 ## 尺寸、排版与容量
 
 | 项目 | 基线 | 核对方式 |
 | --- | --- | --- |
-| 常规正文/输入 | 主要文字使用16px或18px；辅助文字按层级与现场可读性选择 | 正文、输入和主要操作优先16/18；辅助说明、单位、时间等可使用14px等较小字号，不一刀切要求16px |
-| 标题/关键值 | 标题22–28px，关键数值24–32px按层级选择 | 不靠巨型数字挤占操作空间；数字用等宽数值、单位紧邻 |
-| 命中区 | 40/44/48 CSS px分档，默认44px；紧凑操作可40px，主要操作可48px | 测实际点击元素 boundingClientRect，不是只看图标大小 |
-| 独立操作间隔 | 一般至少8px | 分段组可为连续互斥目标，但每项仍需足够命中区，不得挤成微小选项 |
+| 文字 | 按[字号层级](#字号)区分正文、操作、辅助、标题与关键值 | 逐层核对有效字号，关键读数不能挤占操作空间 |
+| 命中区 | `--hmi-touch-size` 默认 44px，紧凑操作 `--hmi-touch-compact` 40px，主要操作 `--hmi-touch-primary` 48px | 测实际点击元素的宽高，不只看图标大小 |
+| 独立操作间隔 | `--hmi-touch-gap` 一般至少 8px | 分段组可为连续互斥目标，但每项仍需足够命中区，不得挤成微小选项 |
 | 目标画布 | 默认检查1920×1080和1280×720，最终按现场分辨率与缩放 | 固定画布按项目约定缩放，缩放后的字号／热区仍须满足实际操作要求 |
 
-有效字号=计算字号×实际缩放系数。CSS写16px但父级缩放0.8时需按实际可读性复核；同时用DOM计算值、几何尺寸和截图判断，不仅全文搜索px。真实IPC还需验证系统DPI与浏览器缩放。
+**有效字号 = 文字元素的计算字号 × 实际画布缩放系数**。在目标视口读取 `getComputedStyle(element).fontSize`，计入元素和祖先的实际缩放。等比固定画布可用渲染宽度除以设计宽度，响应式重排且无缩放时系数为 1。不要直接拿屏幕宽度比或设备像素比代替。1920×1080 画布等比缩至 1280×720 时，16px 正文实际仅约 10.7px，不能按 16px 通过。优先重排或分页，必须缩放时在全局适配目标尺寸并复测，不能只放大文字而截断内容。真实 IPC 另验系统 DPI 与浏览器缩放。
+
+在浏览器测试中可用下例核对单一等比缩放容器。传入实际承载文字的元素和它所在的固定画布。无缩放或位于画布外的弹层省略第二个参数。嵌套缩放、SVG 和 Canvas 文字按各自实际变换另测。
+
+```js
+function measureHmiText(element, canvas) {
+  const cssPx = parseFloat(getComputedStyle(element).fontSize)
+  const scale = canvas ? canvas.getBoundingClientRect().width / canvas.offsetWidth : 1
+  return { cssPx, scale, effectivePx: cssPx * scale }
+}
+```
 
 先测可用高度：视口−状态栏−导航−外边距−固定操作区；表格每页容量=floor((可用区域−表头−工具栏−分页器)/行高)。示例可用区域440、表头56、工具栏56、分页器56、行高56，则最多4行。数字只解释计算方式，不作为所有页面固定行数。
 
@@ -115,7 +243,7 @@ HMI 消费侧不手改生成对象；涉及 RT 源定义或公开契约变化时
 ## 验收清单与证据
 
 1. 两个目标视口中菜单、主要操作与必要状态可见；整页无溢出，长内容有明确分页/局部滚动理由；打开输入法再检查。
-2. 收集所有可见文本的有效字号、可交互命中框、目标间距，低于基线逐项修正；禁用控件和隐藏元素另行解释，不能掩盖可用操作。
+2. 核对全局样式实际加载、页面与组件复用字号、颜色和间距变量。收集本次范围内所有可见文本的有效字号、可交互命中框与间距，按层级逐项修正偏差。记录视口、缩放、各层实测值及例外，缺少运行环境时标注未实测。禁用控件和隐藏元素另行解释，不能掩盖可用操作。
 3. 手指完成导航、选择、输入、取消、确认、弹层关闭；验证外部值变化、中文失败降级、重复按压停止、焦点恢复及所有宿主主题。
 4. mock 工程公开连接接口检查未收到、0、断开保留值、恢复、只读/越界拒绝、重复点击与结果未知；不得连接真实设备做自动试写。
 5. 类型/构建/相关自动化测试通过，记录命令、环境、截图、缺口与现场待验证项。静态HTML预览和mock不等于真实设备验收。

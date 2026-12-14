@@ -197,6 +197,18 @@ HMI 能力覆盖工艺总览、设备详情、调试维护、参数、报警、�
 
 先选首页布局，再选配色，两者可以自由组合。点击图片查看原图，或打开[布局与配色总览](references/hmi/overview.png)快速比较。已有项目的视觉规范和用户指定参考优先。
 
+### 全局样式：字号、颜色、间距
+
+HMI 沿用项目初始化选定的样式语言，在同一个全局入口（如 `index.scss`、`index.less` 或 `index.css`）统一管理字号、颜色和间距。页面和组件共用[样式变量](references/hmi/index.css)，触控尺寸、图标、圆角、边框、焦点和动效也能集中调整。默认正文 16px、输入与主要操作 18px、辅助文字 14px、标题 24px、关键读数 28px。
+
+<!-- hmi-palette:start -->
+
+**默认配色 P1 雾蓝银白**　画布 ![](references/hmi/swatches/EFF3F7.svg) `#EFF3F7`　面板 ![](references/hmi/swatches/FFFFFF.svg) `#FFFFFF`　主操作 ![](references/hmi/swatches/285EAB.svg) `#285EAB`
+
+<!-- hmi-palette:end -->
+
+面板默认留 16px 内边距，相邻面板间隔 12px，独立按钮间隔至少 8px。[全局样式说明](references/hmi.md#全局样式字号颜色间距)列出三套主题的色块、HEX 值和 CSS 变量。[离线预览](references/hmi/preview.html)可切换主题、比较字号与间距并复制色值。
+
 ### 通用布局参考
 
 四种首页都把约三分之二的主工作区留给工艺流程。根据操作员最常做的事选布局，再用项目里的设备、路径和测点替换图中的通用节点。

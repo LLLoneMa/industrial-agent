@@ -2,6 +2,10 @@
 
 按操作任务选 **L 布局图**，按现场光照和已有主题选 **P 配色板**。两者可以独立使用。例如 L3 + P1 用浅色画布展示完整流程，点选设备时在右侧查看详情。只调色时沿用项目布局。
 
+**选配色时一起核对字号。** [全局变量样板](index.css)默认使用 P1。按初始化选用的样式语言，将变量合入项目全局入口，如 `index.scss`、`index.less` 或 `index.css`，只加载一次。已有主题沿用其入口和变量名。样板可在 `<html>` 上设置 `data-hmi-palette="p2"` 或 `data-hmi-palette="p3"` 切换配色。
+
+页面和组件默认使用正文 16px、输入及主操作 18px、辅助说明与单位 14px、标题 24px、关键读数 28px。按实际操作视口检查缩放后的字号，图片缩略图不作为字号依据。
+
 [![四种通用首页的工艺区、导航和读数区，以及三套配色的面积比例](overview.png)](overview.png)
 
 ## 通用首页原型
@@ -25,17 +29,28 @@
 | --- | --- | --- | --- |
 | 界面示例 | [![浅底与蓝色选中项](P1-mist.png)](P1-mist.png) | [![深蓝导航与琥珀色选中项](P2-amber.png)](P2-amber.png) | [![暗色画布与冰蓝色选中项](P3-graphite.png)](P3-graphite.png) |
 | 适用场景 | 浅色总览、日常触屏操作 | 多工位切换、深色侧栏 | 有低照度需求的夜班 |
-| 画布底色 60% | `#EFF3F7` | `#F1F4F8` | `#101B29` |
-| 面板与读数区 30% | `#FFFFFF` | `#FFFFFF` | `#1D2D40` |
-| 选中与主操作 ≤10% | `#285EAB` | `#F6B344` | `#77C8FF` |
-| 强调底上的文字 | `#FFFFFF` | `#192A40` | `#101B29` |
-| 标题与数值 | `#1C344D` | `#192A40` | `#F0F6FC` |
-| 标签与单位 | `#52677D` | `#4F6178` | `#B4C6D9` |
-| 深色导航底 | `#1C344D` | `#1D2D43` | `#0B1420` |
-| ● 运行 | `#087456` | `#087456` | `#62DBAC` |
-| ▲ 预警 | `#985400` | `#985400` | `#FFD078` |
-| ◆ 故障 | `#BA303D` | `#BA303D` | `#FF9199` |
-| — 离线 | `#5A697B` | `#5A697B` | `#B4C6D9` |
+
+[打开样式预览](preview.html)可直接切换主题、查看色块和复制色值。下面每一行对应同一个 CSS 变量，切换主题后用途保持不变。
+
+<!-- hmi-palette:start -->
+
+| 用途 | CSS 变量 | P1 雾蓝银白 | P2 海军蓝与琥珀 | P3 石墨冰蓝 |
+| --- | --- | --- | --- | --- |
+| 画布底色 | `--theme-canvas` | ![](swatches/EFF3F7.svg) `#EFF3F7` | ![](swatches/F1F4F8.svg) `#F1F4F8` | ![](swatches/101B29.svg) `#101B29` |
+| 面板底色 | `--theme-panel` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/1D2D40.svg) `#1D2D40` |
+| 选中与主操作 | `--theme-primary` | ![](swatches/285EAB.svg) `#285EAB` | ![](swatches/F6B344.svg) `#F6B344` | ![](swatches/77C8FF.svg) `#77C8FF` |
+| 主操作文字 | `--theme-on-primary` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/192A40.svg) `#192A40` | ![](swatches/101B29.svg) `#101B29` |
+| 正文与读数 | `--theme-text` | ![](swatches/1C344D.svg) `#1C344D` | ![](swatches/192A40.svg) `#192A40` | ![](swatches/F0F6FC.svg) `#F0F6FC` |
+| 辅助文字 | `--theme-text-secondary` | ![](swatches/52677D.svg) `#52677D` | ![](swatches/4F6178.svg) `#4F6178` | ![](swatches/B4C6D9.svg) `#B4C6D9` |
+| 深色导航底 | `--theme-nav` | ![](swatches/1C344D.svg) `#1C344D` | ![](swatches/1D2D43.svg) `#1D2D43` | ![](swatches/0B1420.svg) `#0B1420` |
+| 导航文字 | `--theme-on-nav` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/F0F6FC.svg) `#F0F6FC` |
+| 焦点轮廓 | `--theme-focus` | ![](swatches/285EAB.svg) `#285EAB` | ![](swatches/192A40.svg) `#192A40` | ![](swatches/77C8FF.svg) `#77C8FF` |
+| ● 运行 | `--theme-running` | ![](swatches/087456.svg) `#087456` | ![](swatches/087456.svg) `#087456` | ![](swatches/62DBAC.svg) `#62DBAC` |
+| ▲ 预警 | `--theme-warning` | ![](swatches/985400.svg) `#985400` | ![](swatches/985400.svg) `#985400` | ![](swatches/FFD078.svg) `#FFD078` |
+| ◆ 故障 | `--theme-fault` | ![](swatches/BA303D.svg) `#BA303D` | ![](swatches/BA303D.svg) `#BA303D` | ![](swatches/FF9199.svg) `#FF9199` |
+| — 离线 | `--theme-offline` | ![](swatches/5A697B.svg) `#5A697B` | ![](swatches/5A697B.svg) `#5A697B` | ![](swatches/B4C6D9.svg) `#B4C6D9` |
+
+<!-- hmi-palette:end -->
 
 无既有主题或用户指定时优先使用浅色。P2 在浅底上用深蓝画细线，若现场将黄色专用于预警，可改选 P1。P3 切换为浅色主题时同步替换状态字。状态色用于对应的面板背景，搭配文字和图形，并遵循工程已有语义。设备本色与物料颜色独立于运行状态。
 

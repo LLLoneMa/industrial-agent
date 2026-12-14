@@ -10,6 +10,7 @@ import zipfile
 
 from build import ROOT, EXPORTS, BUILD_MARKER, MARKER_TEXT, build, bundle_skill, load_roles, skill_sources
 from conformance import validate_tree, validate_package
+from hmi_palette import samples
 
 
 class ExportTests(unittest.TestCase):
@@ -35,6 +36,8 @@ class ExportTests(unittest.TestCase):
             self.assertTrue((output / 'INSTALL.md').is_file())
             validate_tree(output)
             base = output / {'copilot': '.github', 'codex': '.agents', 'workbuddy': '.codebuddy'}.get(platform, '.')
+            stylesheet = 'references/hmi/index.css'
+            self.assertEqual((ROOT / stylesheet).read_bytes(), (base / stylesheet).read_bytes())
             discovered = {p.parent.name for p in (base / 'skills').glob('*/SKILL.md')}
             expected = owned
             self.assertEqual(expected, discovered)
@@ -126,6 +129,22 @@ class ExportTests(unittest.TestCase):
             method = task / 'context/references/engineering-method.md'
             self.assertTrue(method.is_file())
             self.assertIn('Copyright (c) 2025 Jesse Vincent', method.read_text())
+
+    def test_documented_colors_match_hmi_stylesheet(self):
+        for path, expected in samples():
+            with self.subTest(path=path.relative_to(ROOT)):
+                self.assertEqual(expected, path.read_text(encoding='utf-8'),
+                                 'Refresh color samples with python -B scripts/hmi_palette.py')
+
+    def test_standalone_hmi_skills_include_offline_style_guide(self):
+        hmi = ROOT / 'references/hmi'
+        files = [hmi / 'index.css', hmi / 'preview.html']
+        files.extend(path for path, _ in samples() if path.suffix == '.svg')
+        for skill in ('hmi-development', 'hmi-screen-design', 'industrial-testing'):
+            with zipfile.ZipFile(self.output / 'archives/skills/workbuddy' / f'{skill}.zip') as archive:
+                for path in files:
+                    relative = path.relative_to(ROOT).as_posix()
+                    self.assertEqual(path.read_bytes(), archive.read(f'{skill}/context/{relative}'))
 
     def test_relocated_package_discovery_and_optional_ui(self):
         with tempfile.TemporaryDirectory() as temporary:
