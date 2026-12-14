@@ -25,11 +25,15 @@ industrial-agent 是唯一对外入口，四个专业角色仅供内部按需使
 
 不支持原生插件的宿主只使用明确标注的兼容项目入口 install.py／bootstrap.py --host 实际宿主 --workspace /业务根。Copilot 多根兼容额外传 --multi-root --editor-workspace，生成内部含 .github 的配置根，不能将 .github 本身作为根后声称原生插件注册。历史 --workspace-file／--workspace-folder 必须显式 --independent-workspaces，普通安装不授权逐项目重复安装。
 
+## 安装时准备客户资料入口
+
+确定实际 Demo 业务根，复用或创建其 `documentation/`，保留已有原件。安装器与 Demo 不在同一目录时显式传入 `--business-root`。宿主通过原生 UI 安装、未执行项目脚本时，由 Agent 在本次安装流程中运行 [工程资料工具](../../scripts/project_docs.py) 的 `inbox --business-root <Demo根>`（有文件工具的宿主也可创建该普通目录）。仅检查或预览安装时保持只读。首次建档与后续变更按工程接入参考自动运行 prepare／check。
+
 ## 首次完整工程接入与主动升级
 
 宿主安装／发现核对后，首次为业务工程接入或开始开发时读取 [完整工程接入](../../references/engineering-onboarding.md)，识别全部实际项目及其关系，核对或创建工程总览和各项目说明。插件安装不是完成工程理解；只安装插件、只读和问答保持用户指定范围。已有接入记录时复用并核实变化，不每次重新生成。
 
-客户业务资料的新增与整理按 [客户业务参考](../../references/customer-knowledge.md) 在下一次相关任务开始时处理；资料和 reference 保留在客户工程中。客户主动要求升级才进入已有更新流程，本地 Skill 修改按差异保留，插件升级不覆盖工程说明、业务资料和历史记录。
+客户业务资料的新增与整理按 [客户业务参考](../../references/customer-knowledge.md) 在下一次相关任务开始时处理；客户原件在 Demo 的 documentation/，生成的说明与业务参考分别在客户独立资料区的 docs/ 和 references/。客户主动要求升级才进入已有更新流程，本地 Skill 修改按差异保留，插件升级不覆盖工程说明、业务资料和历史记录。
 
 ## 任务中的按需技能检查
 
