@@ -16,7 +16,7 @@ python3 -B scripts/build.py --platform all --archives --output /tmp/industrial-a
 
 Superpowers 的复用映射维护在 references/engineering-method.md，原版按需依赖仅在 skills.json 声明；升级须同时复核依赖技能名、完整资源、许可、commit 和摘要。上游强制审批、默认子 Agent、全流程 TDD 或 Git 操作不得覆盖本项目的用户范围、最小任务流程和 OD 约定。
 
-可选 HMI 组件源码维护在 references/hmi-common-components，完整包显式添加 --with-components 时才包含（--with-ui 为兼容别名）；默认核心包和技能安装不复制它们。提交的参考目录仅保存组件示例和必要辅助文件，不包含测试、Demo、项目级 package.json、锁文件或词库数据；依赖与封装来源写在每个组件的 README 中。采用时在目标工程检查构建和交互，不提交 node_modules 或 dist。
+可选 HMI 组件源码维护在 references/hmi-common-components，完整包显式添加 --with-components 时才包含（--with-ui 为兼容别名）。默认核心包和技能安装不复制组件。HmiKeyboard 的内置拼音模块、dicts/ 下的两份 JSON 和 NOTICE.md 属于运行资源，迁移时一并保留。同步后更新 provenance.json 与对应说明，验证 Vite 子路径构建和中文选词。参考目录不包含测试、Demo、项目级 package.json、锁文件、node_modules 或 dist。
 
 组件开发测试保留在本机 `local-tests/hmi/`，该目录由 `.gitignore` 排除，不提交到远程，也不进入宿主安装包。使用 Node >=20.19，在该目录安装开发依赖后运行 `pnpm test`；测试读取参考目录的实际源码。原始测试备份保留于本机 `.cache/ui-archive/`。本地测试与依赖不属于可迁移的助手资源，新克隆不会自动包含它们。
 

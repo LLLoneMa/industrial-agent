@@ -1,7 +1,7 @@
 .hmi-input-host { display:inline-flex; width:100%; min-width:0; vertical-align:middle; }
 .hmi-input-host .hmi-input { width:100%; min-width:0; color:var(--theme-text,#253244); background:var(--theme-surface-soft,#fff); border:1px solid var(--theme-panel-border,#b8c3cf); border-radius:8px; font:inherit; padding:8px 12px; }
 .hmi-input-host .hmi-input:focus-visible { outline:2px solid var(--theme-primary,#536b94); outline-offset:2px; }
-.hmi-keyboard { pointer-events:auto; position:fixed; inset:auto; box-sizing:border-box; margin:0; padding:16px; width:min(1280px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; border:1px solid var(--theme-panel-border,#b8c3cf); border-radius:20px; background:var(--hmi-panel-background,var(--theme-popover-bg,#f7f7f7)); color:var(--theme-text,#253244); box-shadow:0 12px 48px color-mix(in srgb,var(--theme-keyboard-shadow-color,#000) var(--theme-keyboard-shadow-strength,24%),transparent); font:18px/1.4 system-ui,sans-serif; touch-action:manipulation; }
+.hmi-keyboard { pointer-events:auto; position:fixed; inset:auto; box-sizing:border-box; margin:0; padding:16px; width:min(1280px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; border:1px solid var(--theme-panel-border,#b8c3cf); border-radius:20px; background:var(--hmi-panel-background,var(--theme-popover-bg,#f7f7f7)); color:var(--theme-text,#253244); box-shadow:0 12px 48px color-mix(in srgb,var(--theme-keyboard-shadow-color,#000) var(--theme-keyboard-shadow-strength,24%),transparent); font:16px/1.4 system-ui,sans-serif; touch-action:manipulation; }
 .hmi-keyboard.is-number { --hmi-number-padding:16px; width:min(440px,calc(100vw - 24px)); }
 .hmi-keyboard:not(.is-number)::backdrop {
   background:var(--theme-keyboard-backdrop,color-mix(in srgb,var(--theme-scrim,#00000080) 32%,transparent));
@@ -13,22 +13,22 @@
 .hmi-keyboard header div { min-width:0; flex:1; }
 .hmi-keyboard header small { display:block; color:var(--theme-text-secondary,#64707d); }
 .hmi-keyboard header strong { display:block; font-size:26px; overflow-wrap:anywhere; max-height:76px; overflow:auto; }
-.hmi-keyboard button { display:flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:var(--hmi-control-size,44px); min-height:var(--hmi-control-size,44px); padding:8px; border:1px solid var(--theme-key-border,var(--theme-border,#b8c3cf)); border-radius:10px; background:var(--theme-key-bg,var(--theme-control,#e2e6ed)); color:inherit; font:inherit; font-weight:600; cursor:pointer; touch-action:manipulation; transition:background-color 100ms; }
+.hmi-keyboard button { display:flex; align-items:center; justify-content:center; box-sizing:border-box; min-width:44px; min-height:48px; padding:8px; border:1px solid var(--theme-key-border,var(--theme-border,#b8c3cf)); border-radius:10px; background:var(--theme-key-bg,var(--theme-control,#e2e6ed)); color:inherit; font:inherit; font-weight:600; cursor:pointer; touch-action:manipulation; transition:background-color 100ms; }
 .hmi-keyboard button:active { background:color-mix(in srgb,var(--theme-primary,#536b94) 18%,var(--theme-key-bg,var(--theme-control,#e2e6ed))); }
 .hmi-keyboard button:focus-visible { outline:2px solid var(--theme-primary,#536b94); outline-offset:2px; }
 .hmi-keyboard button:disabled { opacity:.45; cursor:default; }
 .hmi-keyboard-layout { display:grid; grid-template-columns:minmax(0,1fr) 240px; gap:16px; }
 .hmi-keyboard-letters { display:grid; gap:8px; align-content:start; }
 .hmi-keyboard-row { display:flex; justify-content:center; gap:6px; }
-.hmi-keyboard-row button { flex:1; min-width:0; font-size:22px; min-height:var(--hmi-control-size,44px); }
+.hmi-keyboard-row button { flex:1; min-width:0; font-size:22px; min-height:56px; }
 .hmi-keyboard-row .hmi-key-space { flex:3; }
 .hmi-keyboard-numbers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
 .hmi-keyboard-numbers button { font-size:24px; }
 .hmi-keyboard.is-number:popover-open { display:grid; grid-template-columns:minmax(0,1fr); direction:var(--hmi-number-direction,ltr); }
 .hmi-keyboard.is-number .hmi-keyboard-content { width:100%; min-width:0; max-width:calc(440px - 2 * var(--hmi-number-padding) - 2px); justify-self:var(--hmi-number-align,start); direction:ltr; }
 .hmi-keyboard.is-number .hmi-keyboard-layout { display:block; }
-.hmi-keyboard.is-number .hmi-keyboard-numbers button { min-height:var(--hmi-control-size,44px); font-weight:700; }
-.hmi-keyboard-candidates { display:flex; align-items:center; gap:8px; margin-bottom:12px; min-height:var(--hmi-control-size,44px); overflow-x:auto; }
+.hmi-keyboard.is-number .hmi-keyboard-numbers button { min-height:56px; font-weight:700; }
+.hmi-keyboard-candidates { display:flex; align-items:center; gap:8px; margin-bottom:12px; min-height:48px; overflow-x:auto; }
 .hmi-keyboard-candidates span { white-space:nowrap; color:var(--theme-text-secondary,#64707d); }
 .hmi-keyboard-candidates button { flex-shrink:0; }
 .hmi-keyboard .hmi-key-confirm { background:var(--theme-key-confirm-bg,var(--theme-primary,#536b94)); color:var(--theme-on-primary,#fff); padding-inline:20px; }
@@ -37,7 +37,7 @@
   .hmi-keyboard.is-number { --hmi-number-padding:12px; }
   .hmi-keyboard-layout { grid-template-columns:minmax(0,1fr) 148px; gap:8px; }
   .hmi-keyboard-row { gap:3px; }
-  .hmi-keyboard-row button { font-size:16px; padding:4px; min-height:var(--hmi-control-size,44px); }
+  .hmi-keyboard-row button { font-size:16px; padding:4px; min-height:48px; }
 }
 @media(max-width:520px) {
   .hmi-keyboard-layout { grid-template-columns:1fr; }
@@ -60,7 +60,7 @@
 .hmi-keyboard-row .hmi-key-wide { flex:1.6; }
 .hmi-keyboard-row-1 { padding-left:3%; }
 .hmi-keyboard-row .hmi-key-language { flex:1.8; gap:10px; }
-.hmi-keyboard .hmi-key-language span { position:static; inset:auto; width:auto; transform:none; color:var(--theme-text-secondary,#64707d); font-size:16px; font-weight:400; opacity:.7; pointer-events:none; }
+.hmi-keyboard .hmi-key-language span { position:static; inset:auto; width:auto; transform:none; color:var(--theme-text-secondary,#64707d); font-size:14px; font-weight:400; opacity:.7; pointer-events:none; }
 .hmi-keyboard .hmi-key-language span.is-active { color:var(--theme-text,#253244); font-size:22px; font-weight:750; opacity:1; }
 .hmi-keyboard .hmi-key-clear { color:var(--theme-text-secondary,#64707d); }
 @media(max-width:700px) { .hmi-keyboard .hmi-keyboard-edit-row { flex-wrap:wrap; } .hmi-keyboard .hmi-keyboard-editor { flex-basis:100%; } }
@@ -68,7 +68,7 @@
 
 .hmi-keyboard header .hmi-keyboard-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:12px; flex:1; }
 .hmi-keyboard header .hmi-keyboard-heading > small:first-child { font-size:18px; font-weight:650; color:var(--theme-text,#253244); }
-.hmi-keyboard header .hmi-keyboard-hint { opacity:.65; font-size:16px; }
+.hmi-keyboard header .hmi-keyboard-hint { opacity:.65; font-size:13px; }
 .hmi-keyboard header .hmi-keyboard-submit { display:flex; gap:8px; flex:0 0 auto; }
 .hmi-keyboard:not(.is-number) header .hmi-keyboard-submit { display:grid; grid-template-columns:repeat(2,1fr); }
 .hmi-keyboard .hmi-keyboard-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
@@ -82,8 +82,8 @@
 .hmi-candidate-page svg { width:16px; height:16px; fill:currentColor; }
 .hmi-keyboard .hmi-keyboard-edit-actions { flex-shrink:0; }
 
-.hmi-keyboard .hmi-keyboard-toolbar { height:var(--hmi-control-size,44px); min-height:var(--hmi-control-size,44px); }
-.hmi-keyboard .hmi-keyboard-candidates { height:var(--hmi-control-size,44px); }
+.hmi-keyboard .hmi-keyboard-toolbar { height:48px; min-height:48px; }
+.hmi-keyboard .hmi-keyboard-candidates { height:48px; }
 .hmi-keyboard.is-number header { flex-wrap:wrap; gap:12px; }
 .hmi-keyboard.is-number header .hmi-keyboard-heading { flex-basis:100%; }
 .hmi-keyboard.is-number header .hmi-keyboard-submit { gap:4px; }
@@ -96,23 +96,23 @@
 }
 
 
-.hmi-keyboard .hmi-keyboard-edit-actions button { min-width:64px; min-height:var(--hmi-control-size,44px); padding-inline:12px; }
+.hmi-keyboard .hmi-keyboard-edit-actions button { min-width:64px; min-height:48px; padding-inline:12px; }
 .hmi-keyboard-toolbar .hmi-keyboard-candidates { overflow-x:auto; overflow-y:hidden; }
 @media(max-width:700px) { .hmi-keyboard .hmi-keyboard-edit-actions button { min-width:56px; padding-inline:8px; } }
 
-.hmi-keyboard.is-number .hmi-keyboard-toolbar { height:auto; min-height:var(--hmi-control-size,44px); }
+.hmi-keyboard.is-number .hmi-keyboard-toolbar { height:auto; min-height:48px; }
 .hmi-keyboard.is-number .hmi-keyboard-edit-actions { flex-wrap:wrap; justify-content:flex-end; }
 
 /* Numeric entry: header, full-width tools, editor, then keypad. */
-.hmi-keyboard.is-number header { flex-wrap:nowrap; align-items:center; min-height:var(--hmi-control-size,44px); }
+.hmi-keyboard.is-number header { flex-wrap:nowrap; align-items:center; min-height:48px; }
 .hmi-keyboard.is-number header .hmi-keyboard-heading { flex:1 1 auto; flex-basis:auto; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:4px; }
-.hmi-keyboard.is-number header .hmi-keyboard-hint { font-size:16px; line-height:1.4; min-height:17px; }
+.hmi-keyboard.is-number header .hmi-keyboard-hint { font-size:12px; line-height:1.4; min-height:17px; }
 .hmi-keyboard.is-number header .hmi-keyboard-submit { align-items:center; gap:8px; }
-.hmi-keyboard.is-number header .hmi-keyboard-submit button { height:var(--hmi-control-size,44px); min-height:var(--hmi-control-size,44px); max-height:var(--hmi-control-size,44px); }
+.hmi-keyboard.is-number header .hmi-keyboard-submit button { height:48px; min-height:48px; max-height:48px; }
 .hmi-keyboard.is-number .hmi-keyboard-entry { display:flex; flex-direction:column; }
 .hmi-keyboard.is-number .hmi-keyboard-toolbar { order:-1; width:100%; margin-bottom:12px; }
 .hmi-keyboard.is-number .hmi-keyboard-edit-actions { display:flex; flex-wrap:nowrap; flex:1; margin:0; gap:8px; }
-.hmi-keyboard.is-number .hmi-keyboard-edit-actions button { flex:1 1 0; width:0; min-width:0; min-height:var(--hmi-control-size,44px); padding:6px 4px; font-size:16px; }
+.hmi-keyboard.is-number .hmi-keyboard-edit-actions button { flex:1 1 0; width:0; min-width:0; min-height:44px; padding:6px 4px; font-size:14px; }
 .hmi-keyboard.is-number .hmi-keyboard-edit-row { margin:0 0 12px; }
 
 .hmi-keyboard.is-number { border-color:transparent; border-radius:var(--hmi-input-radius,8px); box-shadow:none; }
@@ -139,19 +139,19 @@
 
 .hmi-keyboard.is-number .hmi-keyboard-editor { border-radius:var(--hmi-input-radius,8px); }
 
-.hmi-keyboard .hmi-clear-pinyin { margin-left:auto; flex-shrink:0; white-space:nowrap; font-size:16px; color:var(--theme-text-secondary,#64707d); }
+.hmi-keyboard .hmi-clear-pinyin { margin-left:auto; flex-shrink:0; white-space:nowrap; font-size:14px; color:var(--theme-text-secondary,#64707d); }
 
-.hmi-keyboard .hmi-candidate-hint { color:var(--theme-text-secondary,#64707d); font-size:16px; font-weight:400; white-space:nowrap; }
+.hmi-keyboard .hmi-candidate-hint { color:var(--theme-text-secondary,#64707d); font-size:14px; font-weight:400; white-space:nowrap; }
 
 /* Share the toolbar/keypad columns so their outer edges always align. */
 .hmi-keyboard:not(.is-number) { --hmi-tools-width:280px; --hmi-column-gap:16px; }
 .hmi-keyboard:not(.is-number) .hmi-keyboard-layout,
 .hmi-keyboard:not(.is-number) .hmi-keyboard-toolbar { display:grid; grid-template-columns:minmax(0,1fr) var(--hmi-tools-width); gap:var(--hmi-column-gap); }
 .hmi-keyboard:not(.is-number) .hmi-keyboard-edit-actions { width:100%; margin:0; gap:8px; }
-.hmi-keyboard:not(.is-number) .hmi-keyboard-edit-actions button { flex:1 1 0; min-width:0; padding-inline:4px; font-size:16px; }
+.hmi-keyboard:not(.is-number) .hmi-keyboard-edit-actions button { flex:1 1 0; min-width:0; padding-inline:4px; font-size:14px; }
 .hmi-keyboard-toolbar .hmi-keyboard-candidates { overflow:hidden; }
 .hmi-keyboard .hmi-candidate-list { flex:1; overflow:hidden; }
-.hmi-keyboard .hmi-candidate-list button { flex:1 1 0; min-width:var(--hmi-control-size,44px); overflow:hidden; text-overflow:ellipsis; display:block; white-space:nowrap; }
+.hmi-keyboard .hmi-candidate-list button { flex:1 1 0; min-width:44px; overflow:hidden; text-overflow:ellipsis; display:block; white-space:nowrap; }
 .hmi-keyboard .hmi-candidate-pinyin { overflow:hidden; text-overflow:ellipsis; }
 .hmi-keyboard .hmi-candidate-hint { white-space:normal; }
 @media(max-width:700px) {
@@ -167,18 +167,18 @@
 .hmi-keyboard .hmi-key-cancel:active { background:var(--theme-key-bg,var(--theme-control,#e2e6ed)); }
 
 .hmi-keyboard.is-number header .hmi-keyboard-field-label { font-size:16px; font-weight:650; }
-.hmi-keyboard.is-number header .hmi-keyboard-heading > .hmi-keyboard-hint { font-size:16px; }
+.hmi-keyboard.is-number header .hmi-keyboard-heading > .hmi-keyboard-hint { font-size:13px; }
 
 /* Placement uses the complete keypad height rather than a scrolling viewport. */
 .hmi-keyboard.is-number { overflow:visible; max-height:none; }
 @media(max-height:600px) {
   .hmi-keyboard.is-number { --hmi-number-padding:12px; padding:12px; }
   .hmi-keyboard.is-number header { margin-bottom:8px; }
-  .hmi-keyboard.is-number header .hmi-keyboard-submit button { height:var(--hmi-control-size,44px); min-height:var(--hmi-control-size,44px); max-height:var(--hmi-control-size,44px); }
-  .hmi-keyboard.is-number .hmi-keyboard-toolbar { margin-bottom:8px; min-height:var(--hmi-control-size,44px); }
+  .hmi-keyboard.is-number header .hmi-keyboard-submit button { height:44px; min-height:44px; max-height:44px; }
+  .hmi-keyboard.is-number .hmi-keyboard-toolbar { margin-bottom:8px; min-height:44px; }
   .hmi-keyboard.is-number .hmi-keyboard-edit-row { margin-bottom:8px; }
-  .hmi-keyboard.is-number .hmi-keyboard-editor { min-height:var(--hmi-control-size,44px); font-size:22px; }
-  .hmi-keyboard.is-number .hmi-keyboard-numbers button { min-height:var(--hmi-control-size,44px); font-size:22px; }
+  .hmi-keyboard.is-number .hmi-keyboard-editor { min-height:44px; font-size:22px; }
+  .hmi-keyboard.is-number .hmi-keyboard-numbers button { min-height:44px; font-size:22px; }
   .hmi-keyboard.is-number .hmi-keyboard-numbers { gap:6px; }
 }
 
@@ -192,7 +192,7 @@
 .hmi-keyboard:not(.is-number) { padding:24px; }
 @media(max-width:700px) { .hmi-keyboard:not(.is-number) { padding:16px; } }
 
-.hmi-keyboard .hmi-caret-button-label { display:block; font-size:16px; line-height:16px; white-space:nowrap; }
+.hmi-keyboard .hmi-caret-button-label { display:block; font-size:13px; line-height:16px; white-space:nowrap; }
 
 .hmi-keyboard.is-number header .hmi-keyboard-heading { gap:2.5px; }
 

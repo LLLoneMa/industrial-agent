@@ -1,11 +1,11 @@
 # HMI 通用组件封装示例
 
-精选 4 个 Vue 3 SFC 示例，每个组件一个目录。它们用于帮助 AI 理解“如何基于已有 UI／键盘能力封装工业业务交互”，不是需要整包安装的组件库，提交与发布内容不包含 Demo 工程、测试、词库数据或依赖安装目录。本地开发测试保留在 Git 忽略的 `local-tests/hmi/`，直接验证此处源码。
+四个 Vue 3 组件可按需复制。要使用带屏幕输入法的输入框，将 `hmi-input/` 和完整的 `hmi-keyboard/` 并排放到目标工程，保留 `dicts/` 和来源说明。使用已有 Vue 3.5、antdv-next 与 @floating-ui/dom，无需另装键盘库、配置 pnpm 补丁或手动部署词库。
 
 | 示例 | 封装来源 | 重点 |
 | --- | --- | --- |
 | [HmiInput](hmi-input/README.md) | antdv-next Input + 本目录 HmiKeyboard | 输入外观、字段属性透传、草稿确认／取消、业务事件 |
-| [HmiKeyboard](hmi-keyboard/README.md) | vue3-virtual-keyboard-cn 的候选词引擎二次开发 | 独立输入会话、自定义软键盘面板、数字校验、词库降级 |
+| [HmiKeyboard](hmi-keyboard/README.md) | Vue 3 + @floating-ui/dom，内置拼音引擎与词库 | 数字和文本面板、候选词翻页、会话隔离、加载失败降级 |
 | [HmiSegmented](hmi-segmented/README.md) | antdv-next Segmented | 互斥选项、主题和触屏尺寸、受控值及选项事件 |
 | [HmiRepeatButton](hmi-repeat-button/README.md) | Vue 3 + 原生 button／Pointer Events | 单击、按住重复、取消与卸载清理，不依赖第三方 UI 库 |
 
@@ -14,7 +14,7 @@
 当需要封装或改造 HMI 业务组件时，先选与任务相符的示例，读取对应 README，再检查 SFC 及其局部依赖。已有业务组件满足需求时直接复用；不要为了使用示例重建组件库、安装所有依赖或覆盖目标主题。
 
 - 保持每个示例目录内的相对路径；HmiInput 额外依赖相邻的 hmi-keyboard 目录，复制时一并处理，或替换成目标已有键盘。
-- 这些源码原来使用 Vite 的 CSS ?raw 导入；使用其他构建链时按目标方式适配，不能仅复制 SFC 就宣称可运行。
+- Vite 通过 CSS `?raw` 和模块相对 URL 处理样式和词库。其他构建链需验证静态资源输出和子路径访问。
 - 当前示例仅为 Vue 3。React 项目借鉴交互与业务边界，按其现有组件体系实现，不直接导入 .vue。
 - 示例提供本地界面行为，实际数据绑定与提交由目标应用接入。
 - 本地草稿／preview 不写设备；业务层在权限、只读、范围和前置条件满足后调用已有公开 API，按真实回执处理拒绝、超时及结果未知。
@@ -32,4 +32,4 @@
 
 ## 来源
 
-由本项目原有可选 HMI UI 参考精简而来，原始摘要与本次整理见 provenance.json。保留的底层依赖及补丁各自遵循原许可；原组件自身的发布许可未明确，不擅自标记为 MIT。采用前检查目标工程、依赖版本和实际交互行为，示例不代表现场设备或安全功能验收。
+同步自 `print/hmi-p`，保留助手原有目录和导入名。源文件摘要与适配说明见 [provenance.json](provenance.json)。[词组词库声明](hmi-keyboard/dicts/NOTICE.md)随资源保留，其许可仅适用于声明所指数据。组件交互需在目标工程验证。

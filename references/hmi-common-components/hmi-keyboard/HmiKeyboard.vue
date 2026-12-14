@@ -21,15 +21,16 @@
           </div>
         </div>
         <div class="hmi-keyboard-toolbar">
-          <div v-if="!numeric" class="hmi-keyboard-candidates">
-            <span v-if="!engine?.cn_input" class="hmi-candidate-hint">{{ candidateHint }}</span>
-            <span v-if="engine?.cn_input" class="hmi-candidate-pinyin">{{ engine.cn_input }}</span>
-            <button v-if="engine?.cn_input && engine?.cn_list_str.length > 1" type="button" class="hmi-candidate-page" aria-label="上一页候选词" :disabled="!engine || engine.l_min===0" @click="candidatePrevious"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 4 8l7 5Z" /></svg></button>
+          <div v-if="!numeric" class="hmi-keyboard-candidates"
+            :data-dictionary-notice="phraseDictionary === undefined ? dictionaryNoticeUrl : undefined">
+            <span v-if="!pinyin" class="hmi-candidate-hint">{{ candidateHint }}</span>
+            <span v-if="pinyin" class="hmi-candidate-pinyin">{{ pinyin }}</span>
+            <button v-if="pinyin && candidates.length > 1" type="button" class="hmi-candidate-page" aria-label="上一页候选词" :disabled="pageStart === 0" @click="previousPage"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11 3 4 8l7 5Z" /></svg></button>
             <div ref="candidateList" class="hmi-candidate-list">
-              <button v-for="(word, index) in engine?.cut_cn_list || []" :key="index" type="button" :title="word" @click="choose(word)">{{ word }}</button>
+              <button v-for="(word, index) in visibleCandidates" :key="index" type="button" :title="word" @click="choose(word)">{{ word }}</button>
             </div>
-            <button v-if="engine?.cn_input && engine?.cn_list_str.length > 1" type="button" class="hmi-candidate-page" aria-label="下一页候选词" :disabled="!engine || engine.l_max >= engine.cn_list_str.length" @click="candidateNext"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 7 5-7 5Z" /></svg></button>
-            <button v-if="engine?.cn_input" type="button" class="hmi-clear-pinyin" @click="clearPinyin">清空拼音</button>
+            <button v-if="pinyin && candidates.length > 1" type="button" class="hmi-candidate-page" aria-label="下一页候选词" :disabled="pageStart + pageSize >= candidates.length" @click="nextPage"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m5 3 7 5-7 5Z" /></svg></button>
+            <button v-if="pinyin" type="button" class="hmi-clear-pinyin" @click="clearPinyin">清空拼音</button>
           </div>
           <div class="hmi-keyboard-edit-actions">
           <button type="button" aria-label="光标左移" @click="moveCaret(-1)">光标左移</button>
@@ -44,22 +45,20 @@
           <div v-if="!numeric" class="hmi-keyboard-letters">
             <div v-for="(row, index) in activeKeyRows" :key="row" class="hmi-keyboard-row" :class="`hmi-keyboard-row-${index}`">
               <button v-if="index===2 && !symbols" type="button" class="hmi-key-wide hmi-key-shift" aria-label="切换英文大小写" :aria-pressed="upper" @click="changeCase"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path fill="currentColor" d="M379.794286 909.714286h264.411428c60.013714 0 92.16-35.145143 92.16-91.721143v-192h174.427429c34.706286 0 62.134857-21.430857 62.134857-53.997714 0-20.132571-9.874286-35.145143-25.709714-50.56L564.937143 140.434286c-16.292571-16.713143-33.865143-26.148571-52.717714-26.148572-19.291429 0-36.425143 9.435429-53.156572 26.148572L76.8 521.435429c-16.274286 16.274286-25.709714 30.427429-25.709714 50.56 0 32.585143 27.428571 53.997714 62.573714 53.997714h173.988571v192c0 56.576 32.146286 91.721143 92.16 91.721143z m6.857143-66.432c-16.292571 0-27.428571-11.154286-27.428572-26.989715V575.853714c0-10.715429-3.858286-14.573714-14.153143-14.573714H147.510857c-3.017143 0-4.717714-1.28-4.717714-3.419429 0-1.718857 0.420571-2.998857 2.56-5.138285l357.851428-355.712a11.154286 11.154286 0 0 1 9.014858-4.297143c2.998857 0 5.577143 0.859429 8.996571 4.297143l357.851429 355.712c1.718857 2.139429 2.578286 3.419429 2.578285 5.12 0 2.157714-1.718857 3.437714-4.717714 3.437714H678.948571c-10.294857 0-14.134857 3.858286-14.134857 14.573714v240.438857c0 15.414857-11.574857 26.989714-27.428571 26.989715z" /></svg></button>
-              <button v-for="letter in row" :key="letter" type="button" @click="symbols ? edit(letter) : letterKey($event, letter)">{{ upper ? letter.toUpperCase() : letter }}</button>
-              <button v-if="index===0" type="button" class="hmi-key-wide" aria-label="退格删除" @click="numericKey($event,'backspace')">⌫</button>
+              <button v-for="letter in row" :key="letter" type="button" @click="symbols ? edit(letter) : letterKey(letter)">{{ upper ? letter.toUpperCase() : letter }}</button>
+              <button v-if="index===0" type="button" class="hmi-key-wide" aria-label="退格删除" @click="numericKey('backspace')">⌫</button>
               <template v-if="index===1 && !symbols"><button type="button" @click="edit(';')">;</button><button type="button" @click="edit(String.fromCharCode(39))" >'</button></template>
               <template v-if="index===2 && !symbols"><button type="button" @click="edit(',')">,</button><button type="button" @click="edit('.')">.</button></template>
             </div>
             <div class="hmi-keyboard-row">
               <button type="button" class="hmi-key-language" :aria-label="language==='cn' ? '当前中文，切换英文' : '当前英文，切换中文'" :disabled="type==='password' || !dictReady" @click="changeLanguage">
-                <template v-if="dictReady"><span :class="{'is-active':language==='cn'}">中</span><span :class="{'is-active':language==='en'}">EN</span></template><template v-else><span class="is-active">EN</span><span>{{ dictStatus==='loading' ? '加载中' : '中文不可用' }}</span></template>
+                <template v-if="dictReady"><span :class="{'is-active':language==='cn'}">中</span><span :class="{'is-active':language==='en'}">EN</span></template><template v-else><span class="is-active">EN</span><span v-if="dictStatus !== 'idle'">{{ dictStatus==='loading' ? '加载中' : '中文不可用' }}</span></template>
               </button>
               <button type="button" class="hmi-key-function" :aria-pressed="symbols" @click="symbols=!symbols">{{ symbols ? '字母' : '符号' }}</button><button type="button" class="hmi-key-space" @click="space">空格</button><button type="button" @click="edit('_')">_</button>
             </div>
           </div>
-          <div class="hmi-keyboard-numbers"><button v-for="key in numeric ? numberKeys : fullNumberKeys" :key="key" type="button" :class="{'hmi-key-sign':key==='sign'}" :disabled="numeric && ((key==='sign' && !isAllowedNumericDraft('-',props)) || (key==='.' && !isAllowedNumericDraft('.',props)))" :aria-label="key==='backspace' ? '退格删除' : key==='sign' ? '切换正负号' : undefined" @click="numericKey($event,key)">{{ key==='backspace' ? '⌫' : key==='sign' ? '± 正负' : key }}</button></div>
+          <div class="hmi-keyboard-numbers"><button v-for="key in numeric ? numberKeys : fullNumberKeys" :key="key" type="button" :class="{'hmi-key-sign':key==='sign'}" :disabled="numeric && ((key==='sign' && !isAllowedNumericDraft('-',props)) || (key==='.' && !isAllowedNumericDraft('.',props)))" :aria-label="key==='backspace' ? '退格删除' : key==='sign' ? '切换正负号' : undefined" @click="numericKey(key)">{{ key==='backspace' ? '⌫' : key==='sign' ? '± 正负' : key }}</button></div>
         </div>
-
-        <KeyboardEngine v-if="!numeric" ref="engine" :max-quantify="candidatePageSize" :show-keyboard="true" :blur-hide="false" :input-event="engineInput" :single-dict="dictionary" :many-dict="phraseDictionary" @edit="edit" @init-result="dictionaryLoaded" />
       </div>
     </section>
     <div ref="outline" popover="manual" class="hmi-number-outline" aria-hidden="true"><svg>
@@ -79,25 +78,30 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, useId } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
-import KeyboardEngine from './KeyboardEngine.mjs';
+import { useKeyboardEngine } from './KeyboardEngine.mjs';
+import { dictionaryNoticeUrl } from './keyboardDictionary.mjs';
 import { numberPanelOutline, numberPanelFill } from './numberPanelOutline.mjs';
 import { editText, numberError, isAllowedNumericDraft } from './keyboardModel.mjs';
 import styles from './keyboard.css?raw';
 
-defineOptions({ inheritAttrs: false });
+defineOptions({ name: 'HmiKeyboard', inheritAttrs: false });
 const props = defineProps({ anchor: [Object,Function], modelValue: { type: [String, Number], default: '' }, type: { type: String, default: 'text' }, numberInput: Boolean,
   defaultValue: { type: [String,Number], default: undefined }, description: { type:String, default:'' }, label: String, disabled: Boolean, readonly: Boolean, min: [Number,String], max: [Number,String], step: [Number,String], required: Boolean,
-  maxlength: [Number,String], virtualKeyboard: { type: Boolean, default: true }, dictionary: { type: String, default: `${import.meta.env.BASE_URL}dicts/baseDict.json` }, phraseDictionary: { type: String, default: `${import.meta.env.BASE_URL}dicts/phrases.json` } });
+  maxlength: [Number,String], virtualKeyboard: { type: Boolean, default: true }, dictionary: String, phraseDictionary: String });
 const emit = defineEmits(['update:modelValue','confirm','cancel','preview','focus','blur']);
-const host=ref(), editor=ref(), panel=ref(), engine=ref(), engineInput=ref();
-const candidateList=ref(),candidatePageSize=ref(4);
+const host=ref(), editor=ref(), panel=ref(), candidateList=ref();
 const caretMeasure=ref(),caretIndex=ref(0),caretX=ref(13),caretSelected=ref(false);
 const caretPrefix=computed(()=>props.type==='password' ? '•'.repeat(caretIndex.value) : draft.value.slice(0,caretIndex.value));
 const outlineShadowId=`hmi-number-shadow-${useId()}`;
 const outline=ref(),outlinePath=ref(''),outlineFill=ref('');
 const activeLabel=ref('输入');
-const open=ref(false), draft=ref(''), original=ref(), language=ref('en'), upper=ref(false), dictReady=ref(false), dictStatus=ref('loading');
+const open=ref(false), draft=ref(''), original=ref();
 const numeric=computed(()=>props.numberInput || props.type==='number');
+const engine = useKeyboardEngine(props, open, numeric);
+const {
+  language, upper, dictReady, dictStatus, changeLanguage, changeCase,
+  pinyin, candidates, pageStart, pageSize, visibleCandidates, previousPage, nextPage,
+} = engine;
 const error=computed(()=>numeric.value ? numberError(draft.value,props) : props.required && !draft.value ? '请输入内容' : '');
 const resetDisabled=computed(()=>props.defaultValue===undefined || String(props.defaultValue ?? '')===draft.value ||
   (numeric.value && !!numberError(String(props.defaultValue ?? ''),props)) ||
@@ -200,7 +204,7 @@ async function activate(event) {
   panel.value.showPopover();
   if(numeric.value)outline.value.showPopover(); editor.value.focus({preventScroll:true});
   editor.value.setSelectionRange(draft.value.length,draft.value.length);await updateCaret();
-  await nextTick(); engineInput.value={target:editor.value,mode:props.type==='password' ? 'password' : language.value};
+  if(!open.value || token!==session)return;
   cleanup=autoUpdate(nativeInput(),panel.value,()=>position(token),{animationFrame:true});
 }
 async function updateCaret(){
@@ -224,25 +228,37 @@ function edit(key) {
   nextTick(()=>{if(open.value){input.value=draft.value;input.setSelectionRange(result.caret,result.caret);updateCaret();}});
 }
 function preserveEditorFocus(event){if(event.target !== editor.value)event.preventDefault();}
-function selectAll(){if(engine.value?.cn_input)engine.value.cn_change(language.value);editor.value.focus({preventScroll:true});editor.value.select();updateCaret();}
+function selectAll(){engine.reset();editor.value.focus({preventScroll:true});editor.value.select();updateCaret();}
 function moveCaret(direction){
   const input=editor.value,start=input.selectionStart ?? 0,end=input.selectionEnd ?? start;
   const caret=start!==end ? direction<0 ? start : end : Math.max(0,Math.min(draft.value.length,start+direction));
   input.focus({preventScroll:true});input.setSelectionRange(caret,caret);updateCaret();
 }
-function engineEvent(){editor.value?.focus({preventScroll:true});return {preventDefault(){},stopImmediatePropagation(){},target:{style:{}}};}
-function letterKey(event,key){engine.value?.clickKey(engineEvent(),upper.value ? key.toUpperCase() : key);}
-function numericKey(event,key){if(!numeric.value && /^\d$/.test(key) && engine.value?.cn_input)engine.value.clickNumber(engineEvent(),key);else if(key==='backspace' && engine.value?.cn_input)engine.value.del(engineEvent());else edit(key==='sign' && !numeric.value ? '-' : key);}
-let candidateMeasureKey='',candidateHistory=[];
+function letterKey(key) {
+  editor.value?.focus({ preventScroll: true });
+  if (language.value === 'cn') engine.append(key);
+  else edit(upper.value ? key.toUpperCase() : key);
+}
+function numericKey(key) {
+  if (pinyin.value && /^\d$/.test(key)) {
+    const word = visibleCandidates.value[Number(key) - 1];
+    if (word) choose(word);
+  } else if (key === 'backspace' && pinyin.value) {
+    engine.backspace();
+  } else {
+    edit(key === 'sign' && !numeric.value ? '-' : key);
+  }
+}
+let candidateMeasureKey = '';
+watch([pinyin, pageStart], fitCandidates, { flush: 'post' });
 function fitCandidates(){
-  const list=candidateList.value,region=list?.parentElement,current=engine.value;
-  if(!list || !region || !current?.cn_input){candidateMeasureKey='';candidateHistory=[];return;}
-  const words=current.cn_list_str.slice(current.l_min,current.l_min+10);
+  const list=candidateList.value,region=list?.parentElement;
+  if(!list || !region || !pinyin.value){candidateMeasureKey='';return;}
+  const words=candidates.value.slice(pageStart.value,pageStart.value+10);
   const width=region.clientWidth-[...region.children].filter(child=>child!==list).reduce((sum,child)=>sum+child.getBoundingClientRect().width,0)-Math.max(0,region.children.length-1)*8;
   if(width<=0)return;
-  const key=JSON.stringify([current.cn_input,current.l_min,width,words]);
+  const key=JSON.stringify([pinyin.value,pageStart.value,width,words]);
   if(key===candidateMeasureKey)return;
-  if(current.l_min===0)candidateHistory=[];
   candidateMeasureKey=key;
   const probe=document.createElement('button');
   probe.type='button';probe.setAttribute('aria-hidden','true');
@@ -257,40 +273,37 @@ function fitCandidates(){
     if(used>=width)break;
   }
   probe.remove();
-  candidatePageSize.value=Math.max(1,count);
-  current.l_max=current.l_min+candidatePageSize.value;
+  pageSize.value = Math.max(1, count);
 }
-function candidateNext(){
-  const current=engine.value;if(!current || current.l_max>=current.cn_list_str.length)return;
-  candidateHistory.push(current.l_min);current.l_min=current.l_max;current.l_max=Math.min(current.l_min+10,current.cn_list_str.length);
-  candidateMeasureKey='';nextTick(fitCandidates);
+function choose(word) {
+  engine.select(word);
+  edit(word);
 }
-function candidatePrevious(){
-  const current=engine.value;if(!current || current.l_min===0)return;
-  current.l_min=candidateHistory.pop() ?? 0;current.l_max=Math.min(current.l_min+10,current.cn_list_str.length);
-  candidateMeasureKey='';nextTick(fitCandidates);
+function space() {
+  if (!pinyin.value) return edit(' ');
+  edit(visibleCandidates.value[0] || pinyin.value);
+  engine.reset();
 }
-function choose(word){engine.value.selectCN(word);edit(word);}
-function space(){if(engine.value?.cn_input){edit(engine.value.cut_cn_list[0] || engine.value.cn_input);engine.value.cn_change(language.value);}else edit(' ');}
 function resetDefault(){
   if(resetDisabled.value || props.defaultValue===undefined)return;
-  engine.value?.cn_change(language.value);draft.value=String(props.defaultValue);emit('preview',draft.value);
+  engine.reset();draft.value=String(props.defaultValue);emit('preview',draft.value);
   nextTick(()=>{if(open.value){editor.value.focus({preventScroll:true});editor.value.setSelectionRange(draft.value.length,draft.value.length);updateCaret();}});
 }
 function clear(){edit('clear');}
-function clearPinyin(){engine.value?.cn_change(language.value);editor.value?.focus({preventScroll:true});updateCaret();}
-function changeLanguage(){language.value=language.value==='cn'?'en':'cn';upper.value=false;engine.value?.cn_change(language.value);}
-function changeCase(){language.value='en';upper.value=!upper.value;engine.value?.cn_change(upper.value?'en_cap':'en');}
-async function dictionaryLoaded(status){dictStatus.value=status;dictReady.value=status==='success';language.value=status==='success' && props.type!=='password'?'cn':'en';await nextTick();engine.value?.cn_change(props.type==='password'?'password':language.value);}
+function clearPinyin() {
+  engine.reset();
+  editor.value?.focus({ preventScroll: true });
+  updateCaret();
+}
 function close(){
   restoreInputBorder?.();restoreInputBorder=undefined;
-  open.value=false;++session;cleanup?.();cleanup=undefined;engineInput.value=undefined;
+  open.value=false;++session;cleanup?.();cleanup=undefined;
   panel.value?.hidePopover();outline.value?.hidePopover();outlinePath.value='';outlineFill.value='';
 }
 function cancel(){if(!open.value)return;emit('cancel',{original:original.value,value:draft.value});close();}
 function confirm(event){
   if(error.value || props.disabled || props.readonly)return;
-  if(engine.value?.cn_input){space();return;}
+  if(pinyin.value){space();return;}
   const value=numeric.value && draft.value!=='' ? Number(draft.value) : draft.value;
   close();emit('update:modelValue',value);emit('confirm',{original:original.value,value});
   nativeInput()?.blur();
@@ -321,14 +334,14 @@ function keydown(event){
     return;
   }
   if(event.altKey)return;
-  if(event.key==='Backspace'){event.preventDefault();numericKey(event,'backspace');return;}
-  if(event.key==='Delete'){event.preventDefault();if(engine.value?.cn_input)clearPinyin();else edit('delete');return;}
+  if(event.key==='Backspace'){event.preventDefault();numericKey('backspace');return;}
+  if(event.key==='Delete'){event.preventDefault();if(pinyin.value)clearPinyin();else edit('delete');return;}
   if(event.key.length!==1)return;
   event.preventDefault();
   if(numeric.value){edit(event.key);return;}
   if(event.key===' '){space();return;}
-  if(language.value==='cn' && dictReady.value && /^[a-z]$/i.test(event.key))engine.value?.clickKey(engineEvent(),event.key.toLowerCase());
-  else if(/^\d$/.test(event.key))numericKey(event,event.key);
+  if(language.value==='cn' && dictReady.value && /^[a-z]$/i.test(event.key))engine.append(event.key);
+  else if(/^\d$/.test(event.key))numericKey(event.key);
   else edit(event.key);
 }
 function preventContextMenu(event){if(props.virtualKeyboard){event.preventDefault();event.stopPropagation();}}

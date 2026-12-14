@@ -1,45 +1,53 @@
-# HmiKeyboard：软键盘二次开发示例
+# HmiKeyboard
 
-## 来源与二次开发
+独立 HMI 输入法组件，不绘制源输入框。可与自定义输入、其他 HMI 业务组件组合；HmiInput 已使用它。包含数字面板、完整键盘、拼音候选、物理键盘、校验和草稿确认。
 
-复用 **vue3-virtual-keyboard-cn 1.0.5** 的拼音／候选词算法，通过 KeyboardEngine.mjs 扩展其方法并关闭上游渲染；HmiKeyboard.vue 自己负责面板、焦点、草稿、确认／取消和数字输入。浮层位置使用 **@floating-ui/dom**。它不是只换皮的第三方键盘，也不自动接管所有全局输入框。
-
-## 需要安装的依赖
-
-已有工程先检查版本；缺少时使用目标包管理器安装兼容版本，例如：
-
-```sh
-pnpm add vue@^3.5.6 @floating-ui/dom@^1.8.0 vue3-virtual-keyboard-cn@1.0.5
-pnpm add -D sass
+```vue
+<script setup>
+import {ref} from 'vue';
+import HmiKeyboard from './hmi-keyboard/HmiKeyboard.vue';
+const value=ref(30), source=ref(), keyboard=ref();
+const anchor=()=>source.value;
+</script>
+<template>
+  <input ref="source" :value="value" readonly inputmode="none"
+    aria-label="自定义张力" @click="keyboard.show(source)" />
+  <HmiKeyboard ref="keyboard" v-model="value" :anchor="anchor"
+    number-input label="自定义张力" :min="0" :max="200" :step="1" />
+</template>
 ```
 
-Sass 用于上游 keyboardIndex.vue 的 SCSS 构建。当前示例的 CSS 使用 ?raw 导入，构建链须支持 Vue SFC 与原始文本 CSS 导入，Vite 项目按已有配置复用。
+额外参数 `anchor: HTMLElement | (() => HTMLElement)` 指定用于定位和源外观同步的真实控件。推荐传返回 DOM 的函数，避免首次渲染时 ref 尚未挂载；也可以在 `show(element)` 时指定。数字面板应提供 anchor；文本面板仍需要它来恢复源控件状态。
 
-本目录的 `vue3-virtual-keyboard-cn@1.0.5.patch` 修复上游词库初始化／异常处理，不能只安装依赖而漏掉补丁。将补丁放在目标项目维护的位置，再把下面配置合并到目标 pnpm-workspace.yaml，路径替换为其真实相对路径：
+## 暴露的方法
 
-```yaml
-patchedDependencies:
-  vue3-virtual-keyboard-cn@1.0.5: src/components/hmi-keyboard/vue3-virtual-keyboard-cn@1.0.5.patch
-```
+| 方法 | 用途 |
+| --- | --- |
+| show(anchor?) | 使用指定源控件打开面板；组件挂载后调用 |
+| activate(event?) | 使用 anchor 参数打开；可连接源控件 focus/click |
+| cancel() | 撤销草稿并关闭 |
+| focus() / blur() | 聚焦 / 取消聚焦源控件 |
+| keydown(event) | 将源控件的键盘事件交给输入法处理 |
+| physicalInput(event) | 使用普通输入模式时同步源 input 事件 |
+| isOpen | 只读打开状态，Vue 组件 ref 上自动解包 |
 
-采用其他包管理器时使用它实际支持的等价补丁机制，不能忽略补丁或假定参数相同。
+自定义源控件需自行连接上述事件；面板编辑框已自动支持实体键盘，无需额外监听全局事件。不要把 preview 直接写回 modelValue，否则会触发外部更新保护关闭面板。
 
-## 文件和职责
+输入属性、草稿事件和确认行为见 [HmiInput 共用接口](../hmi-input/README.md)。独立使用键盘仅需 Vue 3.5+ 与 @floating-ui/dom（验证版本 1.8.0）。需要支持 Popover API、Vue SFC、CSS `?raw` 和模块相对 URL。
 
-- HmiKeyboard.vue：唯一 SFC，负责输入会话与面板。
-- KeyboardEngine.mjs：对第三方拼音候选引擎的局部适配。
-- keyboardModel.mjs：草稿编辑与数字语法／范围校验。
-- numberPanelOutline.mjs、keyboard.css：面板形状和样式。
-- patch 文件：上游适配；不包含 node_modules、词库数据或测试文件。
+## 目录与迁移
 
-## 业务使用
+整目录复制，保留以下相对路径。
 
-通常通过 HmiInput 组合使用，无需单独实例化。单独使用时，需要提供真实输入 anchor，并通过组件 ref 的 show／activate 打开会话；先阅读 SFC 中 defineExpose 和 props，按当前项目的焦点生命周期接入。
+- `HmiKeyboard.vue` 和 `keyboard.css` 提供面板、触摸、实体键盘、浮层与焦点处理。
+- `KeyboardEngine.mjs` 管理每次输入的拼音、候选词和翻页。共用数据由 `keyboardDictionary.mjs` 加载，匹配由 `keyboardPinyin.mjs` 完成。
+- `keyboardModel.mjs` 负责草稿与数字范围校验，`numberPanelOutline.mjs` 计算数字面板轮廓。
+- `dicts/` 随组件一起复制，部署时保留构建输出的 JSON 和来源声明。使用本地应用静态服务即可，无需外部词库服务。
 
-关键属性与 HmiInput 一致，另有 anchor（元素或返回元素的函数）。事件包括 update:modelValue、confirm、cancel、preview、focus、blur。数字面板在本地编辑，确认才提交；Enter／Escape 按当前会话确认／取消。
+## 主题、词库与部署
 
-## 中文词库与边界
+面板使用主题变量，数字面板贴近源控件，文本面板居中。支持 Popover 顶层和 Shadow DOM，数字定位依赖 `@floating-ui/dom`。键盘只编辑当前控件的草稿，确认后才更新原值。
 
-本示例不打包基础／词组词库。中文输入时由目标项目提供与引擎格式兼容的静态 JSON，并通过 dictionary、phraseDictionary 指定 URL；默认 URL 是 BASE_URL 下的 dicts/baseDict.json 与 dicts/phrases.json，不代表文件已存在。保留所选词库的来源与许可。数字模式不需要词库；词库缺失或异常按组件逻辑降级，不伪造中文候选可用。
+Vite 按相对模块路径将[基础字典](./dicts/baseDict.json)、[词组字典](./dicts/phrases.json) 和[来源说明](./dicts/NOTICE.md) 输出为独立资源。无需第三方键盘包或 pnpm 补丁。可单独覆盖 `dictionary` 或 `phraseDictionary`，未指定的参数继续使用内置词库。将 `phraseDictionary` 设为空字符串可关闭词组匹配。
 
-焦点、Popover、Shadow DOM 和触屏表现需要目标浏览器核验。键盘只产生界面事件，由目标应用处理数据提交。
+首次打开文本面板时按需加载词库。同一地址的请求和已加载数据可在多个面板间复用，拼音和草稿互相独立。词库请求失败、超过 8 秒或数据格式无效时，面板仍可输入英文，下次打开会重试失败的请求。数字和密码面板不请求词库。

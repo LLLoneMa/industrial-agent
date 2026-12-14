@@ -26,6 +26,7 @@
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue';
 import styles from './repeat-button.css?raw';
+defineOptions({ name: 'HmiRepeatButton' });
 const props = defineProps({
   disabled: { type: Boolean, default: false },
   holdDelay: { type: Number, default: 420 },

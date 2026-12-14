@@ -1,7 +1,7 @@
 :where(.hmi-repeat-button) {
   position: relative;
-  min-width: var(--hmi-control-size,44px);
-  min-height: var(--hmi-control-size,44px);
+  min-width: 44px;
+  min-height: 44px;
   padding: 8px 16px;
   border: 1px solid var(--theme-panel-border, #ccd3dc);
   border-radius: 8px;

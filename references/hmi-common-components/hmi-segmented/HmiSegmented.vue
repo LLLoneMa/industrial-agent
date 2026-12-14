@@ -15,12 +15,13 @@ import {Segmented,StyleProvider,ConfigProvider,theme} from 'antdv-next';
 import {activeTheme} from './theme.js';
 import {normalizeSelectOptions} from './selectLayout.mjs';
 import styles from './segmented.css?raw';
+defineOptions({ name: 'HmiSegmented' });
 const props=defineProps({modelValue:{type:[String,Number,Boolean],default:undefined},value:{type:[String,Number,Boolean],default:undefined},options:{type:Array,default:()=>[]},disabled:Boolean,label:String,activeBgColor:String,block:{type:Boolean,default:true},height:{type:Number,default:44}});
 const emit=defineEmits(['update:modelValue','update:value','change','focus','blur']);
 const selected=computed(()=>props.modelValue!==undefined?props.modelValue:props.value);
 const normalized=computed(()=>normalizeSelectOptions(props.options));
 const host=ref(),styleRoot=shallowRef(),thumb=ref({left:0,top:0,width:0,height:0});
-const componentTheme=computed(()=>({algorithm:['4','bright-blue'].includes(activeTheme.value)?theme.defaultAlgorithm:theme.darkAlgorithm,token:{fontSize:18,controlHeight:props.height}}));
+const componentTheme=computed(()=>({algorithm:['4','bright-blue'].includes(activeTheme.value)?theme.defaultAlgorithm:theme.darkAlgorithm,token:{fontSize:16,controlHeight:props.height}}));
 function change(value){emit('update:modelValue',value);emit('update:value',value);emit('change',value,normalized.value.find(option=>option.value===value)?.source);}
 function measure(){
  const element=host.value?.querySelector('input:checked')?.closest('.ant-segmented-item');

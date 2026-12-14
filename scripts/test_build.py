@@ -150,6 +150,12 @@ class ExportTests(unittest.TestCase):
                              (components / 'hmi-input/HmiInput.vue').read_bytes())
             self.assertTrue((components / 'hmi-input/README.md').is_file())
             self.assertTrue((components / 'hmi-keyboard/README.md').is_file())
+            # Missing lazy assets can leave the numeric panel working but silently disable Chinese.
+            keyboard = components / 'hmi-keyboard'
+            for asset in ('KeyboardEngine.mjs', 'keyboardDictionary.mjs', 'keyboardPinyin.mjs',
+                          'dicts/baseDict.json', 'dicts/phrases.json', 'dicts/NOTICE.md'):
+                self.assertEqual((ROOT / 'references/hmi-common-components/hmi-keyboard' / asset).read_bytes(),
+                                 (keyboard / asset).read_bytes(), asset)
             self.assertFalse(list(components.rglob('*.test.*')))
             self.assertFalse((components / 'package.json').exists())
             self.assertFalse((components / 'node_modules').exists())

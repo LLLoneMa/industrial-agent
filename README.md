@@ -187,13 +187,53 @@ engineering（Workspace）
 
 你只需使用 **industrial-agent** 描述目标。主入口直接处理小修改，复杂任务再按需使用内部角色，不要求你分别选择或启动。技能仅在对应职责与本次任务都需要时读取，不按角色表整组加载。Copilot 的 Agent 选择器只展示主入口；插件管理页仍可能显示 5 个定义，这不表示同时运行 5 个 Agent。
 
+HMI 能力覆盖工艺总览、设备详情、调试维护、参数、报警、趋势、配方作业和生产／质量看板，按项目需要选用。新界面无主题约定时默认浅色；工艺总览以大面积工艺流程为主体，可采用 2D、2.5D 或 3D 可视化，用户要求与既有工程设计体系优先。
+
 ## 设计技能
 
 插件内置 frontend-design、ui-ux-pro-max 和 emil-design-eng，按页面设计、UI／UX 方案和交互细节需要选用，不会每次全部读取。你已在宿主安装适用的同名技能时，助手优先复用；你明确指定的来源优先。插件保留备用副本，不覆盖或升级你的技能，卸载也不会移除用户自行安装的副本。
 
+## HMI 图片参考
+
+先选首页布局，再选配色，两者可以自由组合。点击图片查看原图，或打开[布局与配色总览](references/hmi/overview.png)快速比较。已有项目的视觉规范和用户指定参考优先。
+
+### 通用布局参考
+
+四种首页都把约三分之二的主工作区留给工艺流程。根据操作员最常做的事选布局，再用项目里的设备、路径和测点替换图中的通用节点。
+
+| L1 · 横向通栏 | L2 · 中心辐射 |
+| --- | --- |
+| [![L1 横向流程上方对齐测点，下方显示趋势、统计和事件](references/hmi/L1-inline.png)](references/hmi/L1-inline.png) | [![L2 核心单元居中，周围连接多条支路](references/hmi/L2-radial.png)](references/hmi/L2-radial.png) |
+| **顺着流程看进度。** 工序从输入端依次排到输出端，适合装配、输送和连续加工。 | **围绕核心看支路。** 中央显示核心单元，周边关联各支路，适合公用工程、分配系统和多工位设备。 |
+| **L3 · 右侧详情** | **L4 · 并行对照** |
+| [![L3 左侧保留流程，右侧展示所选对象的读数和趋势](references/hmi/L3-inspector.png)](references/hmi/L3-inspector.png) | [![L4 两组流程按环节上下对齐，底部对比相同指标](references/hmi/L4-parallel.png)](references/hmi/L4-parallel.png) |
+| **看全局，也查单机。** 点选设备后，右侧切换读数、趋势和事件，左侧流程保持原位。 | **比较两组运行差异。** 同一环节上下对齐，适合双线生产、并联机组或多通道监测。 |
+
+### 配色参考
+
+以 **6∶3∶1** 分配画布、信息面板和强调色。下图使用相同的示例界面，便于比较导航、选中对象和读数的层次。[配色说明](references/hmi/README.md#配色板)列出了每种颜色的 HEX 值、用途和状态色搭配。
+
+| P1 · 雾蓝银白 | P2 · 海军蓝与琥珀 | P3 · 石墨冰蓝 |
+| --- | --- | --- |
+| [![P1 浅色画布、白色面板与蓝色选中项](references/hmi/P1-mist.png)](references/hmi/P1-mist.png) | [![P2 深蓝导航与琥珀色选中项](references/hmi/P2-amber.png)](references/hmi/P2-amber.png) | [![P3 石墨色画布与冰蓝色选中项](references/hmi/P3-graphite.png)](references/hmi/P3-graphite.png) |
+| 日常触屏总览。浅色底衬托设备，蓝色突出当前选择。 | 多工位切换。用深色侧栏固定导航，琥珀底配深色字。 | 低照度值守。用深色背景和浅色文字，冰蓝标出当前对象。 |
+
+### 印机项目参考
+
+制作柔版印刷机总览时，先确认印刷单元的排列方式。两张图分别展示横向串联与共用中心滚筒的画面组织方式。详见[印机设备参考](references/hmi/printing/README.md)。
+
+| E1 · 机组式柔印机 | E2 · 卫星式柔印机 |
+| --- | --- |
+| [![机组式印刷线的收放卷、四色单元和套准读数](references/hmi/printing/E1-print.png)](references/hmi/printing/E1-print.png) | [![卫星印刷机的中心压印滚筒、八个色组和黏度趋势](references/hmi/printing/E2-drum.png)](references/hmi/printing/E2-drum.png) |
+| **L1 + P1**　沿走料方向排列印刷单元，张力和套准读数贴近对应设备，下方集中查看趋势与事件。 | **L2 + P2**　围绕中心压印滚筒布置色组，编号和色名对应实际工位，下方按编号比较黏度。 |
+
+也可以直接说“用 L3 + P1 设计供水泵站总览，点选水泵时保留完整管网”。[供水泵站](references/hmi/E3-water.png)和[物流分拣线](references/hmi/E4-sorting.png)展示了另外两种组合。示例读数仅用于排版，实际画面以项目工艺和接口为准。
+
 ## HMI 组件参考
 
-提供 4 项可选的 [组件封装示例](references/hmi-common-components/README.md)：HmiInput（输入确认）、HmiKeyboard（触屏键盘）、HmiSegmented（分段选择）、HmiRepeatButton（长按触发），各附使用及依赖说明。
+提供 4 项可选的 [Vue 3 组件示例](references/hmi-common-components/README.md)，包括带屏幕输入法的 [HmiInput](references/hmi-common-components/hmi-input/README.md)、独立触屏键盘 HmiKeyboard、分段选择 HmiSegmented 和长按触发 HmiRepeatButton。
+
+使用 HmiInput 时，将 `hmi-input/` 与完整的 `hmi-keyboard/` 并排复制。拼音引擎、基础字典和词组词库已内置，无需安装第三方键盘、配置补丁或另放词库。已有 Vue 3.5、antdv-next 和 @floating-ui/dom 的 Vite 项目可直接复用这些依赖。
 
 示例基于 Vue 3，默认安装不包含源码。React 或其他 UI 库工程可参考其交互，并按实际技术栈迁移与验证。
 
