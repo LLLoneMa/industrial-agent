@@ -7,7 +7,7 @@ description: 整理 IT／OT 需求、工艺与端到端验收，包含 HMI 关�
 
 ## 客户业务 reference
 
-新增／更新客户资料、建立新行业参考或调整业务语义时，读取 [客户资料与业务参考](../../references/customer-knowledge.md)。从有效资料和实际工程形成业务范围、参数含义、操作路径、完成条件与实现交接，增量保存到客户工程的适用 reference 和索引。已有详细文档链接复用，客户实例参数不进入公共 Skill。
+新增／更新客户资料、建立新行业参考或调整业务语义时，读取 [客户资料与业务参考](../../references/customer-knowledge.md)。从有效资料和实际工程形成业务范围、参数含义、操作路径、完成条件与实现交接，增量更新客户独立资料区 references/ 中的业务参考及 docs/ 下的索引。已有详细文档链接复用，客户实例参数不进入公共 Skill。
 
 前端实现由 hmi-development／hmi-screen-design 承担；它们读取适用业务 reference 和技术参考，不另定义一套业务语义。新任务按相关资料变化处理，无后台监听。
 

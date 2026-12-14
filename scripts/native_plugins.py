@@ -201,7 +201,7 @@ def codex_bridges(workspace, plugin):
     return outputs
 
 
-def copilot_install_request(source, workspace, editor=None, plan=False, check=False, uninstall=False, update=False):
+def copilot_install_request(source, workspace, editor=None, plan=False, check=False, uninstall=False, update=False, business=None):
     """Offer the host's native installer; never impersonate it with a settings write."""
     if editor and not editor.is_file():
         raise ValueError('活动工作区文件不存在')
@@ -223,6 +223,9 @@ def copilot_install_request(source, workspace, editor=None, plan=False, check=Fa
     if uninstall or update:
         print('待宿主操作：在 Agent Customizations → Plugins 中选择 industrial-agent，由宿主执行' + ('卸载' if uninstall else '更新') + '；不手工修改安装缓存。')
         return 2
+    if business:
+        from project_docs import source_inbox
+        print('客户资料入口：' + str(source_inbox(business, create=True)))
     print('待宿主操作：在 Agent Customizations → Plugins → Workspace → + 输入上述 source，或通过宿主可用命令发起。仓库 URL 也可作为来源。遵循宿主信任确认；未在宿主确认前不能报告安装完成。')
     return 2
 
@@ -231,7 +234,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--host', required=True, choices=HOSTS)
     parser.add_argument('--source', type=Path, required=True)
-    parser.add_argument('--workspace', type=Path, required=True)
+    roots = parser.add_mutually_exclusive_group(required=True)
+    roots.add_argument('--workspace', type=Path)
+    roots.add_argument('--config-root', type=Path, help='专用注册目录，与业务根分开')
+    parser.add_argument('--business-root', type=Path, help='实际 Demo 的根目录，可与注册配置根不同')
     parser.add_argument('--editor-workspace', type=Path)
     parser.add_argument('--plan', action='store_true')
     parser.add_argument('--check', action='store_true')
@@ -248,7 +254,7 @@ def main(argv=None):
             raise ValueError('授权环境变量需要明确运行时 URL')
         if args.workbuddy_api_url and (args.plan or args.update or args.uninstall):
             raise ValueError('运行时安装适配仅支持首次安装／查询；计划不连接宿主，更新卸载用原生管理器')
-        workspace = args.workspace.resolve()
+        workspace = (args.workspace or args.config_root).resolve()
         if args.editor_workspace:
             args.editor_workspace = args.editor_workspace.resolve()
             if args.host != 'copilot':
@@ -258,8 +264,9 @@ def main(argv=None):
         source = args.source.resolve()
         if args.development_register and args.host != 'copilot':
             raise ValueError('--development-register 仅用于 Copilot 开发调试')
+        demo_root = args.business_root or (args.workspace if not args.editor_workspace else None)
         if args.host == 'copilot' and not args.development_register:
-            return copilot_install_request(source, workspace, args.editor_workspace, args.plan, args.check, args.uninstall, args.update)
+            return copilot_install_request(source, workspace, args.editor_workspace, args.plan, args.check, args.uninstall, args.update, demo_root)
         target = workspace / 'industrial-agent'
         if target.is_symlink() or (source == target and not (args.check or args.uninstall)):
             raise ValueError('插件目标不能是符号链接或临时来源本身')
@@ -330,6 +337,9 @@ def main(argv=None):
             print(json.dumps({'host': args.host, 'plugin': str(target), 'registration': [str(path) for path, _, _ in changes],
                               'bridge_agents': [str(path) for path, _ in bridges], 'runtime_verified': False}, ensure_ascii=False))
             return 0
+        if demo_root:
+            from project_docs import source_inbox
+            source_inbox(demo_root)
         incoming = hashes(source)
         if previous and previous['files'] != incoming and not args.update:
             raise ValueError('插件版本变化，请显式 --update；不自动升级')
@@ -384,6 +394,8 @@ def main(argv=None):
                     if rollback.exists():
                         rollback.rename(target)
                 raise
+        if demo_root:
+            print('客户资料入口：' + str(source_inbox(demo_root, create=True)))
         if args.host == 'workbuddy' and args.workbuddy_api_url:
             from host_installation import WorkBuddyRuntime
             version = json.loads((target / '.codebuddy-plugin/plugin.json').read_text()).get('version')

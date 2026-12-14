@@ -132,11 +132,13 @@ def main(argv=None):
     targets.add_argument('--workspace', type=Path, help='已确定的业务根目录；不以终端 cwd 或第一个项目猜测')
     targets.add_argument('--config-root', type=Path, help='无共同业务根时明确选择的工作区专用配置目录；仅限 Copilot 多根接入')
     parser.add_argument('--host', required=True, choices=('copilot', 'codex', 'workbuddy', 'claude-code', 'custom'))
+    parser.add_argument('--business-root', type=Path, help='与安装目录不同的实际 Demo 根目录')
     parser.add_argument('--native-plugin', type=Path, help='原生插件来源；优先使用构建包 install-plugin.py')
     parser.add_argument('--editor-workspace', type=Path, help='宿主提供的活动 .code-workspace；Copilot 自动接入助手目录')
     parser.add_argument('--multi-root', action='store_true', help='宿主确认当前为多根工作区；缺少活动配置时拒绝假报成功')
     args, remaining = parser.parse_known_args(argv)
     try:
+        demo_root = args.business_root or args.workspace
         if args.native_plugin:
             root = project_root(args.config_root or args.workspace)
             if args.multi_root and args.host == 'copilot' and '--development-register' in remaining and not args.editor_workspace:
@@ -148,15 +150,19 @@ def main(argv=None):
                 return copilot_install_request(args.native_plugin.resolve(), root,
                                                args.editor_workspace.resolve() if args.editor_workspace else None,
                                                '--plan' in remaining, '--check' in remaining,
-                                               '--uninstall' in remaining, '--update' in remaining)
+                                               '--uninstall' in remaining, '--update' in remaining,
+                                               args.business_root or (args.workspace if not args.editor_workspace else None))
             executable = (sys.executable if '--uninstall' in remaining and sys.version_info >= (3, 9) else
                           runtime(root, readonly=any(flag in remaining for flag in ('--check', '--plan', '--uninstall')), offline='--offline' in remaining))
             options = [item for item in remaining if item != '--offline']
+            if demo_root:
+                options += ['--business-root', str(demo_root)]
             if args.editor_workspace:
                 options += ['--editor-workspace', str(args.editor_workspace)]
+            root_option = '--config-root' if args.config_root else '--workspace'
             return subprocess.run([executable, '-B', str(ROOT / 'scripts/native_plugins.py'),
                                    '--host', args.host, '--source', str(args.native_plugin),
-                                   '--workspace', str(root)] + options).returncode
+                                   root_option, str(root)] + options).returncode
         attach_parser = argparse.ArgumentParser(add_help=False)
         attach_parser.add_argument('--attach-assistant-folder', type=Path)
         attached, _ = attach_parser.parse_known_args(remaining)
@@ -241,6 +247,8 @@ def main(argv=None):
                                    '--host', args.host, '--workspace', str(root)] + options).returncode
         executable = runtime(storage_root, readonly='--check' in remaining or '--plan' in remaining,
                              offline='--offline' in remaining)
+        if demo_root:
+            remaining += ['--business-root', str(demo_root)]
         result = subprocess.run([executable, '-B', str(ROOT / 'scripts/initialize.py'),
                                  '--host', args.host, '--workspace', str(root)] + remaining)
         if result.returncode == 0 and editor and '--check' not in remaining and '--plan' not in remaining:

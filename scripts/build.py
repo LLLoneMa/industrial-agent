@@ -18,7 +18,7 @@ MARKER_TEXT = 'industrial-ai-assistant export v2\n'
 PLATFORMS = ('copilot', 'claude-code', 'codex', 'workbuddy')
 EXPORTS = ('agent-plugin',) + PLATFORMS
 IGNORE = shutil.ignore_patterns('.DS_Store', '__pycache__', '*.pyc', '.industrial-skill.json')
-RUNTIME_SCRIPTS = ('host_installation.py', 'native_plugins.py', 'editor_workspace.py', 'uninstall.py', 'bootstrap.py', 'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py')
+RUNTIME_SCRIPTS = ('entry_merge.py', 'project_docs.py', 'host_installation.py', 'native_plugins.py', 'editor_workspace.py', 'uninstall.py', 'bootstrap.py', 'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py')
 
 
 def skill_sources():
@@ -212,7 +212,7 @@ def populate(platform, output, include_ui=False):
     else:
         native_hint = '本目录自身为 Agent Plugins 1.0 包，交给支持该格式的宿主安装。skills/ 为通用技能，com.github.copilot/agents 为 Copilot 原生角色；其他客户端不保证读取 Copilot 专属组件。'
     write(output / 'INSTALL.md', '# Industrial Agent\n\n' + native_hint +
-          '\n\n对外只使用 industrial-agent，四个内部专业角色按任务需要使用，不要求用户分别启动。Copilot 选择器仅主入口可见，管理页仍可能统计 5 个定义；其他宿主不保证隐藏内部定义。references/ 为通用方法；真实工程资料及业务 reference 留在客户工程，读取实际 docs/、documentation/ 或已有资料目录及子目录，不复制入插件。'
+          '\n\n对外只使用 industrial-agent，四个内部专业角色按任务需要使用，不要求用户分别启动。Copilot 选择器仅主入口可见，管理页仍可能统计 5 个定义；其他宿主不保证隐藏内部定义。references/ 为通用方法；客户原件存入 Demo 的 documentation/，项目说明和业务 reference 分别存入客户独立资料区的 docs/ 和 references/，读取实际 docs/、documentation/ 或已有资料目录及子目录，不复制入插件。'
           '先读取 plugin/references/plugin-installation.md（通用包为 references/plugin-installation.md）。Codex／WorkBuddy 本地准备返回 2 表示待宿主步骤，不是安装失败或已安装；确认后查询并继续验收。安装文件校验、注册配置、宿主发现、子代理实际调用分别报告；刷新并新建会话，真实调用统一助手验证，不以文字模拟角色代替。'
           '\n\n兼容项目配置：只有用户指定或宿主确认不支持原生插件时，才使用外层 install.py --workspace /业务根目录。Copilot 多根兼容额外传 --multi-root --editor-workspace /活动.code-workspace，生成内部含 .github 的配置根，不逐项目安装；这不是原生插件注册。'
           '兼容配置用 install.py --workspace /原根 --uninstall 或 scripts/uninstall.py 卸载，不整目录删除宿主配置。'

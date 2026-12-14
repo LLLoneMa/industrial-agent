@@ -47,6 +47,7 @@ OD／available_objects 是核心数据契约。纯 HMI 消费保持只读；已�
 | 正式交付或复杂证据需要专项核对 | verification-before-completion，按任务选择检查，结果须匹配当前变更 |
 | 工艺与 HMI 主任务、模块复用或扩展边界确认 | industrial-requirements，协同工艺与方案工程师 |
 | HMI 完整开发 | hmi-development |
+| 凹版设备画面需要复用金属卷架、印刷双辊、走料带或八色整线模型 | gravure-metallic-parts |
 | Vue 3 页面设计／交互，或需要框架 API 与响应式指导 | hmi-screen-design 仅页面规则需要时；vue 仅框架指导需要时 |
 | React 页面与组件 | hmi-screen-design，沿用实际工程与现有可用技能 |
 | 现有状态、构建、样式与测试工具 | pinia、vite、unocss、vitest，仅工程采用且本次涉及对应状态、构建、样式工具或测试问题时选择 |
