@@ -12,7 +12,7 @@ description: 按真实工艺开发 Vue 3 / React HMI 功能或完整应用，复
 | 本次需要 | 读取内容 |
 | --- | --- |
 | 选择组件库／识别已有技术栈 | 先看目标工程；必要时读 [组件库规则](../../references/hmi.md#ui-组件库选择)。Vue 3 默认 antdv-next，React 默认 Ant Design，用户选择及已有工程优先。 |
-| 新画面、业务组件、触屏布局或交互 | 用 hmi-screen-design。涉及界面实现时，先读[全局样式：字号、颜色、间距](../../references/hmi.md#全局样式字号颜色间距)，确定文字层级、主题与布局间距。 |
+| 新画面、业务组件、触屏布局或交互 | 用 hmi-screen-design。涉及界面实现时，先读[全局样式：字号、颜色、间距](../../references/hmi.md#全局样式字号颜色间距)，确定文字层级、主题与布局间距。按 [UX 设计原则](../../references/hmi.md#ux-设计原则)保持克制，非必要不新增交互。 |
 | 工艺或用户参考 | 目标工程及 workspace 相关 docs/，按 [资料读取](../../references/workflow.md#用户工程资料读取) 查找所需文件，新增资料无需重装。 |
 | 变量绑定、参数或命令 | [变量文件](../../references/hmi.md#hmi-变量访问文件与缺失处理)、[命令与反馈](../../references/hmi.md#命令与反馈)；按需用 hmi-domain-modeling／hmi-device-integration。 |
 | 网关、报警、用户、配方接入 | [服务参考](../../references/services.md) 及对应 README、已有接口；优先复用，业务任务必要的源码调整按范围处理。 |
