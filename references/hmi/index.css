@@ -38,7 +38,7 @@
   --hmi-motion-duration: 160ms;
   --hmi-motion-easing: ease-out;
 
-  /* P1 雾蓝银白。画布、面板和强调色按 6∶3∶1 分配。 */
+  /* 配色1 · 雾蓝银白。画布、面板和强调色按 6∶3∶1 分配。 */
   --theme-canvas: #EFF3F7;
   --theme-panel: #FFFFFF;
   --theme-primary: #285EAB;
@@ -68,7 +68,7 @@
   --hmi-segment-hover-text: var(--theme-text);
 }
 
-/* 需要其他配色时，在 html 上设置 data-hmi-palette="p2" 或 "p3"。 */
+/* 在 html 上设置 data-hmi-palette="p2" 选用配色2，设置为 "p3" 选用配色3。 */
 :root[data-hmi-palette="p2"] {
   --theme-canvas: #F1F4F8;
   --theme-panel: #FFFFFF;

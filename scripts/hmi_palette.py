@@ -64,9 +64,9 @@ def samples():
         )
     primary = '　'.join(f"{label} {swatch('references/hmi/', themes[0][key])}"
                        for key, label in [('canvas', '画布'), ('panel', '面板'), ('primary', '主操作')])
-    yield replace_palette(REFERENCES.parent / 'README.md', '**默认配色 P1 雾蓝银白**　' + primary)
+    yield replace_palette(REFERENCES.parent / 'README.md', '**配色1 · 雾蓝银白（默认）**　' + primary)
     for doc, prefix in ((REFERENCES / 'hmi.md', 'hmi/'), (HMI / 'README.md', '')):
-        rows = ['| 用途 | CSS 变量 | P1 雾蓝银白 | P2 海军蓝与琥珀 | P3 石墨冰蓝 |',
+        rows = ['| 用途 | CSS 变量 | 配色1 · 雾蓝银白 | 配色2 · 海军蓝与琥珀 | 配色3 · 石墨冰蓝 |',
                 '| --- | --- | --- | --- | --- |']
         for name, label in COLORS.items():
             cells = [label, f'`--theme-{name}`']

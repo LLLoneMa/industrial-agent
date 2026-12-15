@@ -195,7 +195,7 @@ HMI 能力覆盖工艺总览、设备详情、调试维护、参数、报警、�
 
 ## HMI 图片参考
 
-先选首页布局，再选配色，两者可以自由组合。点击图片查看原图，或打开[布局与配色总览](references/hmi/overview.png)快速比较。已有项目的视觉规范和用户指定参考优先。
+可以直接说“用布局1和配色1做首页”“参考案例1做柔印机总览”或“参考大屏1做园区监测”。布局和配色可以自由组合。点击图片查看原图，或打开[布局与配色总览](references/hmi/overview.png)快速比较。已有项目的视觉规范和用户指定参考优先。
 
 ### 全局样式：字号、颜色、间距
 
@@ -203,7 +203,7 @@ HMI 沿用项目初始化选定的样式语言，在同一个全局入口（如 
 
 <!-- hmi-palette:start -->
 
-**默认配色 P1 雾蓝银白**　画布 ![](references/hmi/swatches/EFF3F7.svg) `#EFF3F7`　面板 ![](references/hmi/swatches/FFFFFF.svg) `#FFFFFF`　主操作 ![](references/hmi/swatches/285EAB.svg) `#285EAB`
+**配色1 · 雾蓝银白（默认）**　画布 ![](references/hmi/swatches/EFF3F7.svg) `#EFF3F7`　面板 ![](references/hmi/swatches/FFFFFF.svg) `#FFFFFF`　主操作 ![](references/hmi/swatches/285EAB.svg) `#285EAB`
 
 <!-- hmi-palette:end -->
 
@@ -213,33 +213,39 @@ HMI 沿用项目初始化选定的样式语言，在同一个全局入口（如 
 
 四种首页都把约三分之二的主工作区留给工艺流程。根据操作员最常做的事选布局，再用项目里的设备、路径和测点替换图中的通用节点。
 
-| L1 · 横向通栏 | L2 · 中心辐射 |
+| 布局1 · 横向通栏 | 布局2 · 中心辐射 |
 | --- | --- |
-| [![L1 横向流程上方对齐测点，下方显示趋势、统计和事件](references/hmi/L1-inline.png)](references/hmi/L1-inline.png) | [![L2 核心单元居中，周围连接多条支路](references/hmi/L2-radial.png)](references/hmi/L2-radial.png) |
+| [![布局1 横向流程上方对齐测点，下方显示趋势、统计和事件](references/hmi/L1-inline.png)](references/hmi/L1-inline.png) | [![布局2 核心单元居中，周围连接多条支路](references/hmi/L2-radial.png)](references/hmi/L2-radial.png) |
 | **顺着流程看进度。** 工序从输入端依次排到输出端，适合装配、输送和连续加工。 | **围绕核心看支路。** 中央显示核心单元，周边关联各支路，适合公用工程、分配系统和多工位设备。 |
-| **L3 · 右侧详情** | **L4 · 并行对照** |
-| [![L3 左侧保留流程，右侧展示所选对象的读数和趋势](references/hmi/L3-inspector.png)](references/hmi/L3-inspector.png) | [![L4 两组流程按环节上下对齐，底部对比相同指标](references/hmi/L4-parallel.png)](references/hmi/L4-parallel.png) |
+| **布局3 · 右侧详情** | **布局4 · 并行对照** |
+| [![布局3 左侧保留流程，右侧展示所选对象的读数和趋势](references/hmi/L3-inspector.png)](references/hmi/L3-inspector.png) | [![布局4 两组流程按环节上下对齐，底部对比相同指标](references/hmi/L4-parallel.png)](references/hmi/L4-parallel.png) |
 | **看全局，也查单机。** 点选设备后，右侧切换读数、趋势和事件，左侧流程保持原位。 | **比较两组运行差异。** 同一环节上下对齐，适合双线生产、并联机组或多通道监测。 |
 
 ### 配色参考
 
 以 **6∶3∶1** 分配画布、信息面板和强调色。下图使用相同的示例界面，便于比较导航、选中对象和读数的层次。[配色说明](references/hmi/README.md#配色板)列出了每种颜色的 HEX 值、用途和状态色搭配。
 
-| P1 · 雾蓝银白 | P2 · 海军蓝与琥珀 | P3 · 石墨冰蓝 |
+| 配色1 · 雾蓝银白 | 配色2 · 海军蓝与琥珀 | 配色3 · 石墨冰蓝 |
 | --- | --- | --- |
-| [![P1 浅色画布、白色面板与蓝色选中项](references/hmi/P1-mist.png)](references/hmi/P1-mist.png) | [![P2 深蓝导航与琥珀色选中项](references/hmi/P2-amber.png)](references/hmi/P2-amber.png) | [![P3 石墨色画布与冰蓝色选中项](references/hmi/P3-graphite.png)](references/hmi/P3-graphite.png) |
+| [![配色1 浅色画布、白色面板与蓝色选中项](references/hmi/P1-mist.png)](references/hmi/P1-mist.png) | [![配色2 深蓝导航与琥珀色选中项](references/hmi/P2-amber.png)](references/hmi/P2-amber.png) | [![配色3 石墨色画布与冰蓝色选中项](references/hmi/P3-graphite.png)](references/hmi/P3-graphite.png) |
 | 日常触屏总览。浅色底衬托设备，蓝色突出当前选择。 | 多工位切换。用深色侧栏固定导航，琥珀底配深色字。 | 低照度值守。用深色背景和浅色文字，冰蓝标出当前对象。 |
+
+### 大屏参考
+
+[大屏1 · 园区能碳监测](references/hmi/large-screen/README.md)采用配色3（石墨冰蓝），中央用 60% 的屏宽展示园区。左栏看供电与储能，右栏查告警与趋势，底栏核对设备状态。点击下图查看原图，或打开[布局与配色图](references/hmi/large-screen/S1-guide.png)查看尺寸、字号和色值。
+
+[![大屏1 园区能碳监测，中央标出负荷超限的 3 号厂房，右侧显示对应的 L3 馈线](references/hmi/large-screen/S1-campus.png)](references/hmi/large-screen/S1-campus.png)
 
 ### 印机项目参考
 
 制作柔版印刷机总览时，先确认印刷单元的排列方式。两张图分别展示横向串联与共用中心滚筒的画面组织方式。详见[印机设备参考](references/hmi/printing/README.md)。
 
-| E1 · 机组式柔印机 | E2 · 卫星式柔印机 |
+| 案例1 · 机组式柔印机 | 案例2 · 卫星式柔印机 |
 | --- | --- |
 | [![机组式印刷线的收放卷、四色单元和套准读数](references/hmi/printing/E1-print.png)](references/hmi/printing/E1-print.png) | [![卫星印刷机的中心压印滚筒、八个色组和黏度趋势](references/hmi/printing/E2-drum.png)](references/hmi/printing/E2-drum.png) |
-| **L1 + P1**　沿走料方向排列印刷单元，张力和套准读数贴近对应设备，下方集中查看趋势与事件。 | **L2 + P2**　围绕中心压印滚筒布置色组，编号和色名对应实际工位，下方按编号比较黏度。 |
+| **布局1 + 配色1**　沿走料方向排列印刷单元，张力和套准读数贴近对应设备，下方集中查看趋势与事件。 | **布局2 + 配色2**　围绕中心压印滚筒布置色组，编号和色名对应实际工位，下方按编号比较黏度。 |
 
-也可以直接说“用 L3 + P1 设计供水泵站总览，点选水泵时保留完整管网”。[供水泵站](references/hmi/E3-water.png)和[物流分拣线](references/hmi/E4-sorting.png)展示了另外两种组合。示例读数仅用于排版，实际画面以项目工艺和接口为准。
+[案例3 · 供水泵站](references/hmi/E3-water.png)和[案例4 · 物流分拣线](references/hmi/E4-sorting.png)展示了另外两种组合。示例读数仅用于排版，实际画面以项目工艺和接口为准。
 
 ## HMI 组件参考
 
