@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="440" height="360" viewBox="0 0 440 360" role="img" aria-labelledby="title description">
+  <title id="title">业务工程与用户原件</title>
+  <desc id="description">Demo 包含 hmi 和 realtime 两个项目。docs 下有工艺说明、IO 点位表、电气图纸和界面参考，界面参考包含首页和报警页截图。</desc>
+  <defs>
+    <g id="folder">
+      <path fill="#265BA8" d="M0 3Q0 1 2 1H8L11 4H20Q22 4 22 6V16Q22 18 20 18H2Q0 18 0 16Z"/>
+      <rect y="6" width="22" height="12" rx="2" fill="#5489D4"/>
+    </g>
+    <g id="file" stroke="#728297" stroke-width="1.5" fill="none" stroke-linejoin="round">
+      <path d="M4 1H13L18 6V19H4ZM13 1V6H18M7 10H15M7 14H13"/>
+    </g>
+  </defs>
+  <rect width="440" height="360" rx="9" fill="#F7F9FC"/>
+  <rect x="10" y="10" width="420" height="37" rx="6" fill="#E5EEFB"/>
+  <path d="M30 47V136H48 M30 70H48 M30 103H48 M65 150V268H83 M65 169H83 M65 202H83 M65 235H83 M100 282V334H118 M100 301H118" fill="none" stroke="#ADBED6" stroke-width="1.6"/>
+  <use xlink:href="#folder" x="19" y="18"/>
+  <use xlink:href="#folder" x="54" y="60"/>
+  <use xlink:href="#folder" x="54" y="93"/>
+  <use xlink:href="#folder" x="54" y="126"/>
+  <use xlink:href="#file" x="89" y="159"/>
+  <use xlink:href="#file" x="89" y="192"/>
+  <use xlink:href="#file" x="89" y="225"/>
+  <use xlink:href="#folder" x="89" y="258"/>
+  <use xlink:href="#file" x="124" y="291"/>
+  <use xlink:href="#file" x="124" y="324"/>
+  <g font-family="ui-monospace, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="17" fill="#23354B">
+    <text x="52" y="35" font-size="20" font-weight="700" fill="#174C94">Demo/</text>
+    <text x="86" y="76">hmi/</text>
+    <text x="86" y="109">realtime/</text>
+    <text x="86" y="142" font-weight="700" fill="#174C94">docs/</text>
+    <text x="121" y="175">工艺说明.docx</text>
+    <text x="121" y="208">IO点位.xlsx</text>
+    <text x="121" y="241">电气图纸.pdf</text>
+    <text x="121" y="274">界面参考/</text>
+    <text x="156" y="307">首页.png</text>
+    <text x="156" y="340">报警页.png</text>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="15" text-anchor="end" fill="#50657F">
+    <text x="414" y="75">操作界面</text>
+    <text x="414" y="108">实时控制</text>
+    <text x="414" y="141" fill="#174C94" font-weight="600">资料原件</text>
+  </g>
+</svg>

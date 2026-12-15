@@ -2,7 +2,7 @@
 
 面向自动化工程师的 AI 开发助手，根据真实工艺完成 HMI、RT 应用开发，以及相关服务集成与综合测试。支持在 WorkBuddy、GitHub Copilot、Codex 和 Claude Code 中使用。
 
-[安装](#安装与卸载) · [接入](#首次接入基础-demo) · [资料](#准备项目资料) · [示例](#开始使用) · [参考图](#大屏与-hmi-参考图) · [组件](#hmi-组件参考)
+[安装](#安装与卸载) · [接入](#首次接入基础-demo) · [资料](#准备项目资料) · [示例](#开始使用) · [设计](#设计技能) · [参考图](#大屏与-hmi-参考图) · [组件](#hmi-组件参考)
 
 - **HMI**　按实际工艺设计画面、业务组件和触屏交互，完成变量绑定。
 - **RT**　用 C／ST 开发控制逻辑、状态机、时序、联锁和故障恢复，沿用项目工具链。
@@ -79,40 +79,43 @@ https://github.com/LLLoneMa/industrial-agent
 
 ## 准备项目资料
 
-**把原始资料放在 Demo 的 `documentation/` 中。** 安装时会复用或创建这个目录。可随时补充图纸、点位 Excel、工艺说明、操作手册、HMI 截图和风格参考，无需重装插件。已有资料也可以直接指定路径。
+### 资料放置原则
 
-助手把工程说明和业务参考放在独立资料区。该目录默认与 Demo 同级，名为 `<Demo目录名>-agent-data/`。
+**已有资料保留在原处，无需搬到助手安装目录。** 可按任务直接指定工艺说明、图纸、点位表、操作手册和界面参考的位置。安装时会为已确定的业务工程复用或创建 `documentation/`，已有 `docs/` 等目录中的资料也可以继续使用。
+
+下面区分业务工程的资料原件与助手自带的通用资料。左图以一个 `Demo/` 为例；这种区分同样适用于单根和多根 workspace。助手的实际安装位置由客户端决定，只需安装一套。
+
+| 用户提供的业务工程 | 助手自带的通用资料 |
+| :--- | :--- |
+| [![Demo 下的 hmi、realtime 和 docs 目录，docs 存放工艺说明、点位表、图纸和界面参考](docs/assets/business-project.svg)](docs/assets/business-project.svg) | [![industrial-agent 的助手角色、开发技能和通用参考，包括 HMI、RT、测试规范与界面图集](docs/assets/industrial-agent.svg)](docs/assets/industrial-agent.svg) |
+| 本例用 `Demo/docs/` 存放原件。HMI 和 RT 的专属资料可放在各自项目下。 | 助手会按需查阅 [HMI 设计规范](references/hmi.md)、[RT 开发指南](references/rt.md)、[测试方法](references/testing.md)和[大屏与 HMI 图集](references/hmi/gallery.md)。 |
+
+助手生成的工程说明和业务参考保存在客户独立资料区，默认位于已确定业务根的同级目录 `<业务根目录名>-agent-data/`。多根 workspace 需先明确各项目归属的业务工程，再确定资料区，不按 workspace 显示名称或首个文件夹推定。
 
 | 位置 | 保存内容 |
 | --- | --- |
-| Demo 内的 `documentation/` | 你提供的资料原件 |
+| 业务工程或明确指定的共用资料目录 | 你提供的资料原件，保留原有结构 |
 | 独立资料区的 `docs/` | 工程总览和各项目说明 |
-| 独立资料区的 `references/` | 从资料中提取的业务规则，供开发时按需查阅 |
+| 独立资料区的 `references/` | 从资料中提取的业务规则及来源，供开发时按需查阅 |
 
 ### 单根 workspace
 
-如果资料已放在工程的 `docs/` 中，可以保留原有结构。共用资料放在根目录，专属资料放在各自工程下。
+打开一个业务根目录，其中包含 HMI、RT 等子项目。共用资料可放在业务根的 `docs/` 或 `documentation/`，专属资料放在对应子项目中。以下示例与上方左图对应：
 
 ```text
-engineering/                    ← 当前打开的业务根
-├── docs/                       ← 共用工艺与参考资料
-│   ├── 工艺说明.docx
-│   ├── IO点位.xlsx
-│   ├── 电气图纸.pdf
-│   └── 界面参考/
-│       ├── 首页.png
-│       └── 报警页.png
+Demo/                          ← workspace 的业务根
+├── docs/                      ← 共用工艺、点位表和界面参考
 ├── hmi/
-│   └── docs/                   ← HMI 专属资料，可选
+│   └── docs/                  ← HMI 专属资料，可选
 └── realtime/
-    └── docs/                   ← RT 专属资料，可选
+    └── docs/                  ← RT 专属资料，可选
 ```
 
-> 请读取 `docs/` 中的工艺说明和界面参考，为 `hmi` 开发操作画面。对应的控制工程是 `realtime`。
+> 请读取 `Demo/docs/` 中的工艺说明和界面参考，为 `Demo/hmi` 开发操作画面。对应的控制工程是 `Demo/realtime`，其专属控制资料在 `Demo/realtime/docs/`。
 
 ### 多根 workspace
 
-HMI、RT 和共用资料可以位于不同磁盘路径。将相关目录加入同一 workspace，确保宿主允许访问。
+HMI、RT 可以位于不同磁盘路径，各自的专属资料保留在各自工程中。共用资料可作为独立文件夹加入同一 workspace，无需集中搬迁。确保宿主允许访问这些目录。
 
 ```text
 engineering（Workspace）
@@ -128,11 +131,11 @@ engineering（Workspace）
         └── 点位表.xlsx
 ```
 
-> 请为 `hmi-project` 开发操作画面。对应的 RT 是 `rt-project`，共用资料在 `project-materials/docs/`。
+> 请为 `hmi-project` 开发操作画面。对应的 RT 是 `rt-project`，共用工艺和点位资料在 `/shared/project-materials/docs/`；界面参考在 `/projects/hmi-project/docs/`，控制流程在 `/control/rt-project/docs/`。
 
-多根 workspace 需要指明共用资料的位置，无需把业务父目录加入 workspace。使用远程 VS Code 或 code-server 时，路径指向远程服务器或容器。
+任务中明确目标 HMI、对应 RT 和共用资料的实际路径，避免混用不同工程的资料。多根 workspace 仍只安装一套助手，无需为每个根重复安装，也无需把业务父目录加入 workspace。使用远程 VS Code 或 code-server 时，路径指向远程服务器或容器。
 
-**助手在下一次相关任务开始时检查资料变化**，按需读取目录及子目录，没有后台监听。遇到工程归属不清时先核实，无法解析时说明缺失的工具或建议的导出格式。
+**助手在下一次相关任务开始时检查资料变化**，按需读取目录及子目录。遇到工程归属不清时先核实，无法解析时说明缺失的工具或建议的导出格式。
 
 工程总览链接到项目说明和业务参考。工艺与方案工程师维护设备及参数含义，前端按任务查阅。升级和卸载均保留资料原件与独立资料区。
 
@@ -147,7 +150,7 @@ engineering（Workspace）
 ### 触屏 HMI
 
 ```text
-请根据 docs 中的污水处理工艺说明，为 hmi 绘制并实现一套 1280×800 的触屏 HMI 界面。
+请根据 docs 中的污水处理工艺说明，为 hmi 绘制并实现一套 1920×1080 的触屏 HMI 界面。
 参考 docs/界面参考 中的图片，包含工艺总览、设备操作和运行参数页面。
 先核实实际工艺与现有工程，沿用现有技术栈，完成界面开发及验证。
 ```
@@ -224,13 +227,41 @@ Copilot 的 Agent 选择器只展示主入口。插件管理页可能列出 5 �
 
 ## 设计技能
 
-HMI 支持工艺总览、设备详情、调试维护、参数、报警、趋势、配方作业和生产／质量看板。已有设计体系和用户要求优先。新界面无主题约定时默认浅色，工艺总览为流程可视化预留大块区域，可采用 2D、2.5D 或 3D 画法。
-
-**[UX 设计原则](references/hmi.md#ux-设计原则)强调克制，非必要不新增交互。** HMI 和大屏优先展示工艺与状态。选中工位、输入校验等反馈尽量就地呈现，保留必要确认和报警提示。
+HMI 支持工艺总览、设备详情、调试维护、参数、报警、趋势、配方作业和生产／质量看板。
 
 插件内置 `frontend-design`、`ui-ux-pro-max` 和 `emil-design-eng`，按页面设计、UI／UX 方案和交互细节选用。
 
 技能来源优先采用你指定的版本，其次复用宿主已安装的适用版本，最后使用插件内置副本。插件不会覆盖、升级或卸载你自行安装的技能。
+
+### UI 设计原则
+
+工艺总览把主要显示区域留给工艺流程，用 2D、2.5D 或 3D 画面呈现物料走向、设备状态和异常位置。排版前先确认实际操作视口，再确定字号、颜色和间距。
+
+#### 全局样式：字号、颜色、间距
+
+**优先遵循用户要求和项目已有的设计规范，未约定的部分采用以下默认值。** HMI 沿用项目初始化时选定的样式语言，在 `index.scss`、`index.less` 或 `index.css` 等全局入口统一管理[样式变量](references/hmi/index.css)。页面和组件共用字号、颜色、间距、触控尺寸、图标、圆角、边框、焦点和动效。
+
+| 文字用途 | 默认字号 |
+| --- | ---: |
+| 辅助文字 | 14px |
+| 正文 | 16px |
+| 输入与主要操作 | 18px |
+| 标题 | 24px |
+| 关键读数 | 28px |
+
+<!-- hmi-palette:start -->
+
+**配色1 · 雾蓝银白（默认）**　画布 ![](references/hmi/swatches/EFF3F7.svg) `#EFF3F7`　面板 ![](references/hmi/swatches/FFFFFF.svg) `#FFFFFF`　主操作 ![](references/hmi/swatches/285EAB.svg) `#285EAB`
+
+<!-- hmi-palette:end -->
+
+新界面默认使用浅色主题，画布、面板和强调色的面积比例可参考 **6∶3∶1**。面板默认留 16px 内边距，相邻面板间隔 12px，独立按钮间隔至少 8px。
+
+[全局样式说明](references/hmi.md#全局样式字号颜色间距)列出三套主题的色块、HEX 值和 CSS 变量。[离线预览](references/hmi/preview.html)可切换主题、比较字号与间距并复制色值。
+
+### UX 设计原则
+
+**交互保持克制，非必要不新增。** HMI 和大屏优先展示工艺与状态。[交互反馈](references/hmi.md#ux-设计原则)尽量就地呈现，例如选中工位时突出对应编号，输入越界时在字段旁提示允许范围。保留必要的操作确认和报警提示。
 
 &nbsp;
 
@@ -248,28 +279,6 @@ HMI 支持工艺总览、设备详情、调试维护、参数、报警、趋势�
 
 &nbsp;
 
-## 全局样式：字号、颜色、间距
-
-HMI 沿用项目初始化选定的样式语言，在 `index.scss`、`index.less` 或 `index.css` 等全局入口统一管理[样式变量](references/hmi/index.css)。页面和组件共用字号、颜色、间距、触控尺寸、图标、圆角、边框、焦点和动效。
-
-| 文字用途 | 默认字号 |
-| --- | ---: |
-| 辅助文字 | 14px |
-| 正文 | 16px |
-| 输入与主要操作 | 18px |
-| 标题 | 24px |
-| 关键读数 | 28px |
-
-<!-- hmi-palette:start -->
-
-**配色1 · 雾蓝银白（默认）**　画布 ![](references/hmi/swatches/EFF3F7.svg) `#EFF3F7`　面板 ![](references/hmi/swatches/FFFFFF.svg) `#FFFFFF`　主操作 ![](references/hmi/swatches/285EAB.svg) `#285EAB`
-
-<!-- hmi-palette:end -->
-
-面板默认留 16px 内边距，相邻面板间隔 12px，独立按钮间隔至少 8px。[全局样式说明](references/hmi.md#全局样式字号颜色间距)列出三套主题的色块、HEX 值和 CSS 变量。[离线预览](references/hmi/preview.html)可切换主题、比较字号与间距并复制色值。
-
-&nbsp;
-
 ## HMI 组件参考
 
 优先沿用项目已有的组件库，或按用户指定的方案开发。Vue 3 新项目默认使用 antdv-next，React 默认使用 Ant Design（antd）。
@@ -283,3 +292,7 @@ HMI 沿用项目初始化选定的样式语言，在 `index.scss`、`index.less`
 ---
 
 [安装与排错](docs/setup.md) · [项目维护](docs/contributing.md) · [外部资源与许可](THIRD-PARTY-NOTICES.md) · [回到顶部](#industrial-agent)
+
+## TODO
+
+- [ ] 完善工程资料管理：支持只读检索与出处追溯、已有及自定义资料目录复用和跨会话登记，核对访问权限、保留原件，并完成各宿主打包与验证。
