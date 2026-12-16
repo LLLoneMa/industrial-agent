@@ -42,6 +42,7 @@
   --theme-canvas: #EFF3F7;
   --theme-panel: #FFFFFF;
   --theme-primary: #285EAB;
+  --theme-series: #00786C;
   --theme-on-primary: #FFFFFF;
   --theme-text: #1C344D;
   --theme-text-secondary: #52677D;
@@ -68,11 +69,12 @@
   --hmi-segment-hover-text: var(--theme-text);
 }
 
-/* 在 html 上设置 data-hmi-palette="p2" 选用配色2，设置为 "p3" 选用配色3。 */
+/* 在 html 上设置 data-hmi-palette="p2" 至 "p9" 选用配色2至9；默认配色1。 */
 :root[data-hmi-palette="p2"] {
   --theme-canvas: #F1F4F8;
   --theme-panel: #FFFFFF;
   --theme-primary: #F6B344;
+  --theme-series: #285EAB;
   --theme-on-primary: #192A40;
   --theme-text: #192A40;
   --theme-text-secondary: #4F6178;
@@ -89,6 +91,7 @@
   --theme-canvas: #101B29;
   --theme-panel: #1D2D40;
   --theme-primary: #77C8FF;
+  --theme-series: #45D9CE;
   --theme-on-primary: #101B29;
   --theme-text: #F0F6FC;
   --theme-text-secondary: #B4C6D9;
@@ -98,6 +101,120 @@
   --theme-warning: #FFD078;
   --theme-fault: #FF9199;
   --theme-offline: #B4C6D9;
+}
+
+/* 配色4 · 紫夜玫瑰，提取自大屏14。 */
+:root[data-hmi-palette="p4"] {
+  color-scheme: dark;
+  --theme-canvas: #191826;
+  --theme-panel: #29263A;
+  --theme-primary: #C8B6FF;
+  --theme-series: #F3B2C8;
+  --theme-text: #F8F4FF;
+  --theme-text-secondary: #C9C3DE;
+  --theme-running: #68DDB5;
+  --theme-warning: #FFD57E;
+  --theme-fault: #FF938C;
+  --theme-on-primary: #191826;
+  --theme-nav: #191826;
+  --theme-on-nav: #F8F4FF;
+  --theme-focus: #C8B6FF;
+  --theme-offline: #C9C3DE;
+}
+
+/* 配色5 · 松绿香槟，提取自大屏5。 */
+:root[data-hmi-palette="p5"] {
+  color-scheme: dark;
+  --theme-canvas: #061C1B;
+  --theme-panel: #103531;
+  --theme-primary: #64E3B9;
+  --theme-series: #EDCB80;
+  --theme-text: #F1FBF5;
+  --theme-text-secondary: #ACD0C7;
+  --theme-running: #74E5A1;
+  --theme-warning: #FFD077;
+  --theme-fault: #FF938E;
+  --theme-on-primary: #061C1B;
+  --theme-nav: #061C1B;
+  --theme-on-nav: #F1FBF5;
+  --theme-focus: #64E3B9;
+  --theme-offline: #ACD0C7;
+}
+
+/* 配色6 · 麦田暖白，提取自大屏9。 */
+:root[data-hmi-palette="p6"] {
+  color-scheme: light;
+  --theme-canvas: #F2EFE5;
+  --theme-panel: #FFFDF7;
+  --theme-primary: #256846;
+  --theme-series: #AC4E16;
+  --theme-text: #26392D;
+  --theme-text-secondary: #586558;
+  --theme-running: #207049;
+  --theme-warning: #965211;
+  --theme-fault: #B93737;
+  --theme-on-primary: #FFFDF7;
+  --theme-nav: #26392D;
+  --theme-on-nav: #FFFDF7;
+  --theme-focus: #256846;
+  --theme-offline: #586558;
+}
+
+/* 配色7 · 冰灰靛青，提取自大屏13。 */
+:root[data-hmi-palette="p7"] {
+  color-scheme: light;
+  --theme-canvas: #ECF0FA;
+  --theme-panel: #FFFFFF;
+  --theme-primary: #344DB0;
+  --theme-series: #9C5205;
+  --theme-text: #1A284C;
+  --theme-text-secondary: #4E5F7E;
+  --theme-running: #0B7054;
+  --theme-warning: #915510;
+  --theme-fault: #B62B47;
+  --theme-on-primary: #FFFFFF;
+  --theme-nav: #1A284C;
+  --theme-on-nav: #FFFFFF;
+  --theme-focus: #344DB0;
+  --theme-offline: #4E5F7E;
+}
+
+/* 配色8 · 瓷灰孔雀蓝，提取自大屏15。 */
+:root[data-hmi-palette="p8"] {
+  color-scheme: light;
+  --theme-canvas: #E7F1F2;
+  --theme-panel: #FFFFFF;
+  --theme-primary: #006864;
+  --theme-series: #354FAD;
+  --theme-text: #1A353F;
+  --theme-text-secondary: #44606A;
+  --theme-running: #146D40;
+  --theme-warning: #8C5204;
+  --theme-fault: #B72F40;
+  --theme-on-primary: #FFFFFF;
+  --theme-nav: #1A353F;
+  --theme-on-nav: #FFFFFF;
+  --theme-focus: #006864;
+  --theme-offline: #44606A;
+}
+
+/* 配色9 · 深灰熔橙，提取自大屏11。 */
+:root[data-hmi-palette="p9"] {
+  color-scheme: dark;
+  --theme-canvas: #13161D;
+  --theme-panel: #252C36;
+  --theme-primary: #FFAA60;
+  --theme-series: #8ED6FA;
+  --theme-text: #F8F6F4;
+  --theme-text-secondary: #C2C9D3;
+  --theme-running: #7CE0AC;
+  --theme-warning: #FFD67F;
+  --theme-fault: #FF939E;
+  --theme-on-primary: #13161D;
+  --theme-nav: #13161D;
+  --theme-on-nav: #F8F6F4;
+  --theme-focus: #FFAA60;
+  --theme-offline: #C2C9D3;
 }
 
 @media (prefers-reduced-motion: reduce) {

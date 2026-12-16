@@ -9,6 +9,7 @@ COLORS = {
     'canvas': '画布底色',
     'panel': '面板底色',
     'primary': '选中与主操作',
+    'series': '图表第二序列',
     'on-primary': '主操作文字',
     'text': '正文与读数',
     'text-secondary': '辅助文字',
@@ -25,9 +26,9 @@ START, END = '<!-- hmi-palette:start -->', '<!-- hmi-palette:end -->'
 
 def palettes():
     css = (HMI / 'index.css').read_text(encoding='utf-8')
-    # Read the three root blocks in the sample, resolving direct aliases after overrides.
+    # Read every palette root block, resolving direct aliases after overrides.
     base = {}
-    for suffix in ('', '[data-hmi-palette="p2"]', '[data-hmi-palette="p3"]'):
+    for suffix in ('', *(f'[data-hmi-palette="p{n}"]' for n in range(2, 10))):
         block = css.split(':root' + suffix + ' {', 1)[1].split('}', 1)[0]
         values = base | dict(re.findall(r'--theme-([\w-]+):\s*([^;]+);', block))
         if not suffix:
@@ -66,8 +67,9 @@ def samples():
                        for key, label in [('canvas', '画布'), ('panel', '面板'), ('primary', '主操作')])
     yield replace_palette(REFERENCES.parent / 'README.md', '**配色1 · 雾蓝银白（默认）**　' + primary)
     for doc, prefix in ((REFERENCES / 'hmi.md', 'hmi/'), (HMI / 'README.md', '')):
-        rows = ['| 用途 | CSS 变量 | 配色1 · 雾蓝银白 | 配色2 · 海军蓝与琥珀 | 配色3 · 石墨冰蓝 |',
-                '| --- | --- | --- | --- | --- |']
+        names = ['雾蓝银白', '海军蓝与琥珀', '石墨冰蓝', '紫夜玫瑰', '松绿香槟', '麦田暖白', '冰灰靛青', '瓷灰孔雀蓝', '深灰熔橙']
+        rows = ['| 用途 | CSS 变量 | ' + ' | '.join(f'配色{n} · {name}' for n, name in enumerate(names, 1)) + ' |',
+                '| ' + ' | '.join(['---'] * (len(names) + 2)) + ' |']
         for name, label in COLORS.items():
             cells = [label, f'`--theme-{name}`']
             cells.extend(swatch(prefix, theme[name]) for theme in themes)

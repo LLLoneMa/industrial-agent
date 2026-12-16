@@ -37,9 +37,13 @@
       gap: var(--hmi-touch-gap);
     }
     .bar .wrap, .section-head, .sample { justify-content: space-between; }
-    .bar .wrap { padding: var(--hmi-space-3) var(--hmi-page-padding); }
+    .bar .wrap { padding: var(--hmi-space-3) var(--hmi-page-padding); flex-wrap: wrap; }
+    .bar h1 { flex: 0 0 auto; white-space: nowrap; }
+    .themes { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; gap: var(--hmi-space-2); }
     .theme {
       cursor: pointer;
+      flex: 0 0 auto;
+      white-space: nowrap;
       position: relative;
       justify-content: center;
       padding-inline: var(--hmi-space-3);
@@ -53,7 +57,7 @@
       box-shadow: inset 0 0 0 var(--hmi-border-width) var(--theme-border);
     }
     .theme:has(:focus-visible) { outline-color: var(--theme-on-nav); }
-    .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+    .dot { flex: 0 0 14px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
     main { grid-template-columns: 1.22fr 1fr; align-items: start; }
     .sample {
       grid-column: 1/-1;
@@ -128,7 +132,7 @@
       .sample { padding: var(--hmi-panel-padding); }
     }
     @media (max-width: 540px) {
-      .theme { flex: auto; flex-direction: column; gap: var(--hmi-space-1); padding: var(--hmi-space-2) 0; text-align: center; }
+      .theme { flex: 0 0 auto; gap: var(--hmi-space-2); padding: var(--hmi-space-2); }
       .row { grid-template-columns: 1fr auto; row-gap: var(--hmi-touch-gap); padding-top: var(--hmi-touch-gap); }
       .row .code:not(.hex) { grid-area: 2/1/3/3; text-align: left; padding: 0; }
       .swatch { width: 60px; }
@@ -149,6 +153,12 @@
         <label class="theme"><input type="radio" name="theme" value="p1" checked><span class="dot"></span><span>配色1</span> 雾蓝银白</label>
         <label class="theme"><input type="radio" name="theme" value="p2"><span class="dot"></span><span>配色2</span> 海军蓝与琥珀</label>
         <label class="theme"><input type="radio" name="theme" value="p3"><span class="dot"></span><span>配色3</span> 石墨冰蓝</label>
+        <label class="theme"><input type="radio" name="theme" value="p4"><span class="dot"></span><span>配色4</span> 紫夜玫瑰</label>
+        <label class="theme"><input type="radio" name="theme" value="p5"><span class="dot"></span><span>配色5</span> 松绿香槟</label>
+        <label class="theme"><input type="radio" name="theme" value="p6"><span class="dot"></span><span>配色6</span> 麦田暖白</label>
+        <label class="theme"><input type="radio" name="theme" value="p7"><span class="dot"></span><span>配色7</span> 冰灰靛青</label>
+        <label class="theme"><input type="radio" name="theme" value="p8"><span class="dot"></span><span>配色8</span> 瓷灰孔雀蓝</label>
+        <label class="theme"><input type="radio" name="theme" value="p9"><span class="dot"></span><span>配色9</span> 深灰熔橙</label>
       </div>
     </div>
   </header>
@@ -190,7 +200,7 @@
     const get = name => getComputedStyle(root).getPropertyValue(name).trim()
     const themes = document.querySelectorAll('[name=theme]')
     const colors = {
-      canvas: '画布底色', panel: '面板底色', primary: '选中与主操作', 'on-primary': '主操作文字',
+      canvas: '画布底色', panel: '面板底色', primary: '选中与主操作', series: '图表第二序列', 'on-primary': '主操作文字',
       text: '正文与读数', 'text-secondary': '辅助文字', nav: '深色导航底', 'on-nav': '导航文字',
       focus: '焦点轮廓', running: '● 运行', warning: '▲ 预警', fault: '◆ 故障', offline: '— 离线'
     }
@@ -233,7 +243,7 @@
     }
     function renderColors() {
       document.getElementById('colors').replaceChildren()
-      const declarations = ['  color-scheme: ' + (root.dataset.hmiPalette === 'p3' ? 'dark' : 'light') + ';']
+      const declarations = ['  color-scheme: ' + (['p3', 'p4', 'p5', 'p9'].includes(root.dataset.hmiPalette) ? 'dark' : 'light') + ';']
       for (const [role, text] of Object.entries(colors)) {
         const name = '--theme-' + role
         const value = get(name)
