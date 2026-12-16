@@ -35,7 +35,7 @@ def project_root(path):
 
 def probe(executable):
     try:
-        result = subprocess.run([str(executable), '-c', PROBE], capture_output=True, text=True, timeout=10)
+        result = subprocess.run([str(executable), '-I', '-B', '-c', PROBE], capture_output=True, text=True, timeout=10)
         data = json.loads(result.stdout) if result.returncode == 0 else None
         return data if data and tuple(data['version']) >= (3, 11) else None
     except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
@@ -53,6 +53,11 @@ def candidates(root):
         except (OSError, ValueError, AttributeError):
             pass
     paths.extend([python_path(root / '.industrial-agent/python'), python_path(root / '.venv')])
+    return host_candidates(paths)
+
+
+def host_candidates(preferred=()):
+    paths = list(preferred)
     if os.environ.get('VIRTUAL_ENV'):
         paths.append(python_path(os.environ['VIRTUAL_ENV']))
     paths.append(sys.executable)
@@ -62,12 +67,13 @@ def candidates(root):
 
 
 def run(command):
-    subprocess.run([str(arg) for arg in command], check=True)
+    subprocess.run([str(arg) for arg in command], check=True, stdout=sys.stdout)
 
 
-def runtime(root, readonly=False, offline=False):
+def runtime(root, readonly=False, offline=False, host_only=False):
     compatible = []
-    for executable in candidates(root):
+    # A template request does not authorize running an executable named by project files.
+    for executable in host_candidates([sys.executable]) if host_only else candidates(root):
         data = probe(executable)
         if data:
             if data['ready']:
@@ -87,15 +93,21 @@ def runtime(root, readonly=False, offline=False):
         except (OSError, subprocess.TimeoutExpired):
             pass
     if readonly:
+        if host_only:
+            raise ValueError('未找到依赖齐全的 Python 3.11+。核实宿主解释器，获准后可加 --prepare-runtime 准备隔离环境')
         raise ValueError('没有已具备依赖的 Python 3.11+ 环境；只读检查／预览不会创建环境，请先准备安装环境')
-    if not compatible and not uv:
-        raise ValueError('未找到 Python 3.11+ 或已有 uv；保留系统环境，请提供可用解释器或 uv')
     environment = root / '.industrial-agent/python'
     marker = environment / '.industrial-runtime'
     if environment.is_symlink() or (root / '.industrial-agent').is_symlink():
         raise ValueError('运行环境目录不能是符号链接')
-    if environment.exists() and (not marker.is_file() or marker.read_text() != 'industrial-agent runtime v1\n'):
+    if environment.exists() and (marker.is_symlink() or not marker.is_file() or marker.read_text() != 'industrial-agent runtime v1\n'):
         raise ValueError('运行环境位置已存在且不由助手管理，保留原目录；请提供其他可用环境')
+    if host_only and environment.exists():
+        data = probe(python_path(environment))
+        if data and data['ready']:
+            return str(python_path(environment))
+    if not compatible and not uv:
+        raise ValueError('未找到 Python 3.11+ 或已有 uv；保留系统环境，请提供可用解释器或 uv')
     print('正在准备助手 Python 隔离环境', flush=True)
     if not environment.exists():
         environment.parent.mkdir(parents=True, exist_ok=True)
