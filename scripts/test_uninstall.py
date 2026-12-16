@@ -26,7 +26,9 @@ class UninstallTests(unittest.TestCase):
             for host in HOST_PATHS:
                 with self.subTest(host=host):
                     root = Path(temporary) / host
-                    for relative in ('docs/references/process/notes.md', 'docs/references/hmi/screen.png',
+                    for relative in ('.industrial-agent/project.json', '.industrial-agent/docs/guide.md',
+                                     '.industrial-agent/references/notes.md', '.industrial-agent/python-runtime.json',
+                                     'docs/references/process/notes.md', 'docs/references/hmi/screen.png',
                                      'hmi/src/main.js', 'realtime/main.c', '.github/workflows/user.yml'):
                         path = root / relative
                         path.parent.mkdir(parents=True, exist_ok=True)

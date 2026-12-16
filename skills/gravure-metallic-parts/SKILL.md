@@ -1,6 +1,6 @@
 ---
 name: gravure-metallic-parts
-description: 复用 webHMITT 凹版印刷机总览的金属光泽原版 GLB。当用户要做和参考图一模一样的收放卷、卷轴、印刷双辊、走料带或八色整线时使用。
+description: 为凹版印刷机 HMI 提供金属材质 GLB 模型。适用于收放卷架、卷轴、印刷双辊、走料带及固定八色整线的三维展示。
 ---
 
 # 复用凹印机金属部件
@@ -9,7 +9,7 @@ description: 复用 webHMITT 凹版印刷机总览的金属光泽原版 GLB。�
 
 | 需要的对象 | 资产 | 装配位置 |
 | --- | --- | --- |
-| 八色整线 | [gravure-line.glb](assets/gravure-line.glb) | 含两端卷架、八组双辊与墨槽、完整走料带、原正交参考相机 |
+| 八色整线 | [gravure-line.glb](assets/gravure-line.glb) | 含两端卷架、八组双辊与墨槽、完整走料带、正交相机 |
 | 放卷架或收卷架 | [dual-shaft-winder.glb](assets/dual-shaft-winder.glb) | 一套双轴、双立柱和底座。两端共用这一造型，均让端面朝 +Z |
 | 单个工作卷、备用卷 | [working-reel.glb](assets/working-reel.glb)、[standby-reel.glb](assets/standby-reel.glb) | 原点在轴心。装回卷架时轴心 Y 分别为 2.36、0.85 |
 | 一个印刷色组 | [print-unit.glb](assets/print-unit.glb) | 上下双辊、立柱、底座和含青色墨液的墨槽 |
@@ -18,9 +18,9 @@ description: 复用 webHMITT 凹版印刷机总览的金属光泽原版 GLB。�
 
 各文件自带材质。整线中 `unwinder`、`rewinder`、`PU1` 至 `PU8` 和 `web` 可单独寻址，辊件名形如 `PU1_upper`。复用独立卷架时，单件里的来源 ID 是 `unwinder`；用作收卷端且要接交互时，按目标实例映射为 `rewinder`。只改墨色时，先克隆对应的 `PU1_ink` 材质，避免修改其他实例。原模型比例采用 Y 向上、Z 为辊轴、X 为走料方向；单个工位的 X 原点在底座中心，八色整线工位间距为 2.28。
 
-## Three.js 中复现截图的观感
+## Three.js 材质与照明
 
-原版使用 Three.js 0.178.0。将 [metallic-view.mjs](assets/metallic-view.mjs) 一起复制到项目源码。它包含原版室内反射、两块柔光板、阴影、曝光和正交取景。保持 canvas 宽高由宿主布局决定。八色整线可用约 4.5∶1 的浅色设备区。
+模型适配 Three.js 0.178.0。将 [metallic-view.mjs](assets/metallic-view.mjs) 一起复制到项目源码。它包含室内环境反射、两块柔光板、阴影、曝光和正交取景。保持 canvas 宽高由宿主布局决定。八色整线可用约 4.5∶1 的浅色设备区。
 
 ```js
 import * as THREE from 'three';
@@ -43,4 +43,4 @@ observer.observe(canvas);
 
 销毁视图时断开 observer，调用 `view.dispose()` 并释放宿主持有的模型和 renderer。已有共享场景要沿用其光照时，可单独调用 `applyGravureMeshSettings(model)` 恢复阴影和透明箭头的绘制顺序。其他查看器的反射环境与色调映射会影响金属亮度。
 
-需要显示运行状态时，从宿主接入状态与运动。辊面方向标节点以 `_marks` 结尾，原点在辊轴上，保留 `userData.direction` 和 `userData.active`。八组料带的箭头为 `flow_1` 至 `flow_16`。默认 GLB 固定为截图时的静态造型。
+需要显示运行状态时，从宿主接入状态与运动。辊面方向标节点以 `_marks` 结尾，原点在辊轴上，保留 `userData.direction` 和 `userData.active`。八组料带的箭头为 `flow_1` 至 `flow_16`。默认 GLB 固定为停机姿态。

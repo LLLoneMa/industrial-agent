@@ -12,9 +12,10 @@ PROBE = '''import json, sys
 ready = False
 try:
  import yaml, jsonschema
+ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
  from importlib.metadata import version
  def parts(name): return tuple(int(p) for p in version(name).split('.')[:2])
- ready = (6, 0) <= parts('PyYAML') < (7, 0) and (4, 23) <= parts('jsonschema') < (5, 0)
+ ready = (6, 0) <= parts('PyYAML') < (7, 0) and (4, 23) <= parts('jsonschema') < (5, 0) and (44, 0) <= parts('cryptography') < (53, 0)
 except (ImportError, ValueError): pass
 print(json.dumps({'version': list(sys.version_info[:3]), 'ready': ready}))
 '''
@@ -35,30 +36,33 @@ def project_root(path):
 
 def probe(executable):
     try:
-        result = subprocess.run([str(executable), '-c', PROBE], capture_output=True, text=True, timeout=10)
+        result = subprocess.run([str(executable), '-B', '-c', PROBE], cwd=ROOT / 'scripts',
+                                capture_output=True, text=True, timeout=10)
         data = json.loads(result.stdout) if result.returncode == 0 else None
         return data if data and tuple(data['version']) >= (3, 11) else None
     except (OSError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError):
         return None
 
 
+def external_tool(path, root):
+    """Reject both lexical project paths and external links into a project."""
+    if not path or not Path(path).is_absolute():
+        return False
+    path = Path(os.path.normpath(path))
+    root = Path(root).resolve()
+    return all(root != item and root not in item.parents for item in (path, path.resolve(), path.parent.resolve()))
+
+
 def candidates(root):
-    paths = []
-    record = root / '.industrial-agent/python-runtime.json'
-    if record.is_file() and not record.is_symlink():
-        try:
-            previous = json.loads(record.read_text()).get('python')
-            if isinstance(previous, str) and Path(previous).is_absolute():
-                paths.append(previous)
-        except (OSError, ValueError, AttributeError):
-            pass
-    paths.extend([python_path(root / '.industrial-agent/python'), python_path(root / '.venv')])
+    # Never execute paths supplied by a checked-out runtime record or .venv.
+    # A specific trusted local venv can still be chosen by launching us with it.
+    paths = [sys.executable]
     if os.environ.get('VIRTUAL_ENV'):
         paths.append(python_path(os.environ['VIRTUAL_ENV']))
-    paths.append(sys.executable)
     paths.extend(shutil.which(name) for name in ('python3', 'python', 'python3.14', 'python3.13', 'python3.12', 'python3.11'))
     # Preserve venv executable paths: resolving a symlink can discard the venv.
-    return list(dict.fromkeys(str(Path(p).absolute()) for p in paths if p and Path(p).is_file()))
+    return list(dict.fromkeys(str(Path(p).absolute()) for p in paths
+                              if p and (p == sys.executable or external_tool(p, root)) and Path(p).is_file()))
 
 
 def run(command):
@@ -74,12 +78,14 @@ def runtime(root, readonly=False, offline=False):
                 return executable
             compatible.append(executable)
     uv = shutil.which('uv')
+    if not external_tool(uv, root):
+        uv = None
     if not compatible and uv:
         try:
-            found = subprocess.run([uv, 'python', 'find', '>=3.11', '--no-python-downloads'],
+            found = subprocess.run([uv, 'python', 'find', '>=3.11', '--no-python-downloads'], cwd=ROOT / 'scripts',
                                    capture_output=True, text=True, timeout=15)
             executable = found.stdout.strip()
-            data = probe(executable) if found.returncode == 0 and executable else None
+            data = probe(executable) if found.returncode == 0 and external_tool(executable, root) else None
             if data:
                 if data['ready']:
                     return executable
@@ -96,6 +102,8 @@ def runtime(root, readonly=False, offline=False):
         raise ValueError('运行环境目录不能是符号链接')
     if environment.exists() and (not marker.is_file() or marker.read_text() != 'industrial-agent runtime v1\n'):
         raise ValueError('运行环境位置已存在且不由助手管理，保留原目录；请提供其他可用环境')
+    if environment.exists():
+        raise ValueError('已有工程环境不能仅凭标记执行。核实来源后请直接用可信解释器启动安装器')
     print('正在准备助手 Python 隔离环境', flush=True)
     if not environment.exists():
         environment.parent.mkdir(parents=True, exist_ok=True)

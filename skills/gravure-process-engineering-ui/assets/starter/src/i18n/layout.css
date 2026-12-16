@@ -1,0 +1,263 @@
+/* The HMI uses a fixed 1920×1080 design canvas, scaled as one surface. */
+.unified-console .console-user > .language-picker {
+  position: absolute;
+  left: -417px;
+  top: -3px;
+}
+
+/* Header controls use open typography; only alarm count keeps a badge. */
+.unified-console[data-background] .language-picker select {
+  display: block;
+  width: 84px;
+  min-width: 84px;
+  height: 52px;
+  min-height: 52px;
+  margin: 0;
+  padding: 0 18px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 650;
+  appearance: none;
+  cursor: pointer;
+}
+.unified-console[data-background] .language-picker select:hover {
+  color: var(--ui-accent);
+}
+.unified-console[data-background] .language-picker label {
+  display: block;
+}
+.unified-console[data-background] .language-picker label::after {
+  content: '';
+  position: absolute;
+  right: 4px;
+  top: 20px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--ui-muted);
+  border-bottom: 1.5px solid var(--ui-muted);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.unified-console[data-background] .language-picker select:focus-visible,
+.unified-console[data-background] .console-alarm:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+.unified-console[data-background] .console-source {
+  left: 1184px;
+  top: 14px;
+  width: 197px;
+  height: 44px;
+  max-width: 197px;
+  padding: 0 0 0 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.unified-console[data-background] .console-source::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ui-accent);
+}
+.unified-console[data-background] .console-source b {
+  color: var(--ui-text);
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.unified-console[data-background] .console-source small {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: 13px;
+  line-height: 1.2;
+}
+.unified-console .console-user {
+  left: 1501px;
+}
+.unified-console .console-user .account-session {
+  width: 176px;
+  max-width: 176px;
+}
+.unified-console[data-background] .console-user .console-help {
+  top: 1px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-muted);
+  font-size: 0;
+}
+.unified-console[data-background] .console-user .console-refresh {
+  left: -104px;
+  gap: 0;
+}
+.unified-console[data-background] .console-user .console-help:not(.console-refresh) {
+  left: -52px;
+}
+.unified-console[data-background] .console-user .console-help:hover,
+.unified-console[data-background] .console-fullscreen-slot button:hover {
+  background: color-mix(in srgb, var(--ui-hover) 58%, transparent);
+  color: var(--ui-text);
+}
+.unified-console[data-background] .console-user .console-help:focus-visible,
+.unified-console[data-background] .console-fullscreen-slot button:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+.unified-console[data-background] .console-fullscreen-slot button {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-muted);
+}
+.unified-console[data-background] .console-alarm,
+.unified-console[data-background] .console-alarm:not(.has-alarm) {
+  left: 1741px;
+  top: 15px;
+  width: 116px;
+  min-width: 0;
+  height: 52px;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  padding: 0;
+  gap: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ui-text);
+  font-weight: 650;
+  cursor: pointer;
+}
+.unified-console[data-background] .console-alarm b {
+  font-size: 16px;
+}
+.unified-console[data-background] .console-alarm > strong {
+  width: 27px;
+  height: 27px;
+  margin-left: 0;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--ui-border);
+  color: var(--ui-surface);
+}
+.unified-console[data-background] .console-alarm.has-alarm {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ui-warning);
+}
+.unified-console[data-background] .console-alarm.has-alarm > strong {
+  background: var(--ui-warning);
+  color: var(--ui-surface);
+}
+.unified-console[data-background] .console-alarm:hover {
+  background: color-mix(in srgb, var(--ui-hover) 58%, transparent);
+}
+.unified-console[data-background] .console-alarm.is-open {
+  outline: none;
+  box-shadow: inset 0 -2px var(--ui-accent);
+}
+.unified-console[data-background] .console-alarm.is-open:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+html[lang='en'] .unified-console .console-user .account-session {
+  width: 176px;
+  max-width: 176px;
+  min-height: 52px;
+  gap: 2px;
+}
+html[lang='en'] .unified-console .console-user .account-session b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[lang='en'] .unified-console .console-user .account-session small {
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: normal;
+  margin-top: 0;
+}
+html[lang='en'] .unified-console .sidebar .dock-navigation {
+  left: 92px;
+  top: 4px;
+  gap: 4px;
+}
+html[lang='en'] .unified-console .sidebar .dock-navigation .nav-item {
+  width: 128px;
+  height: 80px;
+  white-space: normal;
+  font-size: 16px;
+  line-height: 1.2;
+  gap: 4px;
+  padding: 6px 4px;
+}
+html[lang='en'] .unified-console .sidebar .dock-label-nav {
+  left: 18px;
+  max-width: 68px;
+  white-space: normal;
+  font-size: 10px;
+  line-height: 1.3;
+}
+html[lang='en'] .unified-console .sidebar .dock-actions .nav-item {
+  white-space: normal;
+  font-size: 17px;
+  line-height: 1.2;
+  gap: 12px;
+  padding: 0 18px;
+}
+html[lang='en'] .unified-console .sidebar .dock-actions .nav-item > svg {
+  flex-shrink: 0;
+}
+html[lang='en'] .unified-console .console-title {
+  max-width: 365px;
+  min-width: 0;
+}
+html[lang='en'] .unified-console .console-title h1 {
+  font-size: 23px;
+}
+
+/* Embedded mode reserves a separate hit area for the host fullscreen control. */
+.unified-console:has(.console-fullscreen-slot) .console-user {
+  width: 176px;
+}
+html .unified-console:has(.console-fullscreen-slot) .console-user .account-session {
+  width: 176px;
+  max-width: 176px;
+  min-height: 52px;
+}
+html .unified-console:has(.console-fullscreen-slot) .console-user .account-session b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html .unified-console:has(.console-fullscreen-slot) .console-user .account-session small {
+  font-size: 13px;
+  line-height: 1.3;
+  white-space: normal;
+  margin-top: 0;
+}
+.unified-console .console-fullscreen-slot {
+  left: 1685px;
+}

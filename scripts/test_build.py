@@ -34,7 +34,8 @@ class ExportTests(unittest.TestCase):
             output = self.output / platform
             self.assertTrue((output / 'INSTALL.md').is_file())
             validate_tree(output)
-            base = output / {'copilot': '.github', 'codex': '.agents', 'workbuddy': '.codebuddy'}.get(platform, '.')
+            base = output / {'copilot': '.github', 'codex': '.agents', 'workbuddy': '.codebuddy',
+                             'cline': 'plugin'}.get(platform, '.')
             discovered = {p.parent.name for p in (base / 'skills').glob('*/SKILL.md')}
             expected = owned
             self.assertEqual(expected, discovered)
@@ -65,6 +66,22 @@ class ExportTests(unittest.TestCase):
             visible = 'true' if role.name == 'industrial-agent.agent.md' else 'false'
             self.assertIn('user-invocable: ' + visible, role.read_text())
             self.assertIn('disable-model-invocation: false', role.read_text())
+
+    def test_core_archives_contain_no_industry_templates(self):
+        archives = self.output / 'archives'
+        items = json.loads((ROOT / 'references/industries/registry.json').read_text())['industries']
+        self.assertTrue({'gravure', 'wastewater', 'campus', 'transfer'} <= {item['id'] for item in items})
+        self.assertEqual({f.stem for f in (archives / 'industries').glob('*.zip')},
+                         {item['id'] + '-' + item['preferred'] for item in items})
+        self.assertEqual({f.stem for f in (archives / 'industries/modules').glob('*.zip')},
+                         {item['id'] + '-' + item['preferred'] + '-' + module for item in items
+                          for module in item.get('modules', {})})
+        for path in [*archives.glob('*.zip'), *(archives / 'skills/workbuddy').glob('*.zip')]:
+            with zipfile.ZipFile(path) as package:
+                for name in package.namelist():
+                    self.assertNotRegex(name, r'gravure-|registration-monitor-ui/|industrial-3d/|level.html.in|'
+                                              r'industries/(gravure|wastewater).json|industry-examples.md|[.]glb$|'
+                                              r'scripts/sign_catalog[.]py|scripts/package_industries[.]py|^templates/')
 
     def test_zip_packages_are_independently_contained(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -110,6 +127,34 @@ class ExportTests(unittest.TestCase):
             self.assertTrue(Path(ready[0]['path']).is_file())
             self.assertTrue((Path(ready[0]['path']).parent / 'references/motion-checklist.md').exists())
             self.assertFalse(destination.exists())
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js is required to run the HMI generator')
+    def test_relocated_gravure_skill_generates_new_machine_and_preserves_existing_project(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with zipfile.ZipFile(self.output / 'archives/skills/workbuddy/hmi-development.zip') as archive:
+                archive.extractall(root)
+            self.assertFalse((root / 'hmi-development/scripts/create-gravure-hmi.mjs').exists())
+            packs = self.output / 'archives/industries'
+            registry = json.loads((packs / 'registry.json').read_text())
+            version = next(i['preferred'] for i in registry['industries'] if i['id'] == 'gravure')
+            with zipfile.ZipFile(packs / f'gravure-{version}.zip') as archive:
+                archive.extractall(root / 'pack')
+            generator = root / 'pack/skills/hmi-development/scripts/create-gravure-hmi.mjs'
+            target = root / '客户工程'
+            command = ['node', str(generator), str(target)]
+            for invalid in (['--units', '15'], ['--rewind', '0']):
+                self.assertNotEqual(subprocess.run(command + invalid, capture_output=True).returncode, 0)
+                self.assertFalse(target.exists())
+            subprocess.run(command + ['--units', '5', '--unwind', '1'], check=True, capture_output=True)
+            profile = target / 'src/domain/machineDefaults.ts'
+            self.assertIn('"units":5,"unwind":1,"rewind":2', profile.read_text())
+            self.assertTrue((target / 'src/components/gravure/GravureLine.vue').is_file())
+            self.assertTrue((target / 'src/components/PressOverview.vue').is_file())
+            self.assertIn('PressOverview', (target / 'src/main.ts').read_text())
+            before = profile.read_bytes()
+            self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+            self.assertEqual(before, profile.read_bytes())
 
     def test_shared_resources_and_minimal_standalone_closure(self):
         base = self.output / 'agent-plugin'

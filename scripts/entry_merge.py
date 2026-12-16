@@ -63,6 +63,17 @@ def merge_rules(base, local, incoming):
     def split(text):
         return re.findall(r'[^。；\n]+[。；]?|[。；]|\n', text)
 
+    return merge_parts(base, local, incoming, split,
+                       lambda _, ours, theirs: '客户规则：' + ''.join(ours) + '\n新版规则：' + ''.join(theirs))
+
+
+def merge_lines(base, local, incoming):
+    """Merge source lines without printing any customer code in conflict reports."""
+    return merge_parts(base, local, incoming, lambda text: text.splitlines(keepends=True),
+                       lambda start, *_: start + 1)
+
+
+def merge_parts(base, local, incoming, split, describe):
     original = split(base)
     changes = sorted((start, stop, side, replacement)
                      for side, version in enumerate((local, incoming))
@@ -85,6 +96,6 @@ def merge_rules(base, local, incoming):
         merged.extend(original[cursor:start] + (theirs if ours == old else ours))
         baseline.extend(original[cursor:start] + (old if conflict else theirs))
         if conflict:
-            conflicts.append('客户规则：' + ''.join(ours) + '\n新版规则：' + ''.join(theirs))
+            conflicts.append(describe(start, ours, theirs))
         cursor = stop
     return (''.join(merged + original[cursor:]), ''.join(baseline + original[cursor:]), conflicts)

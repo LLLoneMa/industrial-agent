@@ -1,0 +1,10 @@
+[
+  "GravureLine.vue",
+  "MachineMetallic.vue",
+  "MachineStateBadge.vue",
+  "MachineSvg.vue",
+  "SvgMetalRoller.vue",
+  "metallicWeb.ts",
+  "types.ts",
+  "unitPresentation.ts"
+]

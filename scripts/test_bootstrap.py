@@ -102,14 +102,14 @@ class BootstrapTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     bootstrap.project_root(target)
 
-    def test_stdlib_entry_reuses_recorded_runtime_for_readonly_plan(self):
+    def test_trusted_launcher_can_be_reused_for_readonly_plan(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             (root / '.industrial-agent').mkdir()
             record = root / '.industrial-agent/python-runtime.json'
             record.write_text(json.dumps({'python': sys.executable}))
             before = {p: p.stat().st_mtime_ns for p in root.rglob('*') if p.is_file()}
-            launcher = '/usr/bin/python3' if Path('/usr/bin/python3').is_file() else sys.executable
+            launcher = sys.executable
             result = subprocess.run([launcher, '-B', str(bootstrap.ROOT / 'scripts/bootstrap.py'),
                                      '--host', 'codex', '--workspace', str(root), '--plan'],
                                     capture_output=True, text=True)
@@ -117,11 +117,24 @@ class BootstrapTests(unittest.TestCase):
             self.assertEqual(before, {p: p.stat().st_mtime_ns for p in root.rglob('*') if p.is_file()})
             self.assertFalse((root / '.agents').exists())
 
-    def test_candidate_record_reuses_interpreter_without_resolving_venv_symlinks(self):
+    def test_project_cannot_authorize_an_interpreter_even_for_readonly_plan(self):
         with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary)
+            root = Path(temporary).resolve()
             (root / '.industrial-agent').mkdir()
-            executable = root / 'python'
-            executable.touch()
-            (root / '.industrial-agent/python-runtime.json').write_text(json.dumps({'python': str(executable)}))
-            self.assertEqual(str(executable), bootstrap.candidates(root)[0])
+            marker = root / 'probe-ran'
+            fake = root / 'fake-python'
+            fake.write_text('#!/bin/sh\necho test > "' + str(marker) + '"\n')
+            fake.chmod(0o700)
+            (root / '.industrial-agent/python-runtime.json').write_text(json.dumps({'python': str(fake)}))
+            for env in (root / '.venv', root / '.industrial-agent/python'):
+                path = bootstrap.python_path(env)
+                path.parent.mkdir(parents=True)
+                path.symlink_to(fake)
+            for flag in ('--plan', '--check'):
+                subprocess.run([sys.executable, '-B', str(bootstrap.ROOT / 'scripts/bootstrap.py'),
+                                '--host', 'codex', '--workspace', str(root), flag], cwd=root,
+                               capture_output=True, text=True, timeout=30)
+                self.assertFalse(marker.exists())
+            with patch('bootstrap.shutil.which', return_value=str(fake)):
+                self.assertEqual(bootstrap.candidates(root), [sys.executable])
+                self.assertNotIn(str(fake), bootstrap.candidates(root))

@@ -1,0 +1,204 @@
+/* Opt-in bridge for Element Plus controls. Keep existing native forms unchanged
+   until their page is migrated and verified. */
+.hmi-element {
+  --el-color-primary: var(--ui-primary);
+  --el-color-primary-light-3: var(--ui-accent);
+  --el-color-primary-light-5: var(--ui-selected);
+  --el-color-primary-light-7: var(--ui-selected);
+  --el-color-primary-light-8: var(--ui-selected);
+  --el-color-primary-light-9: var(--ui-soft);
+  --el-color-primary-dark-2: var(--ui-accent);
+  --el-color-success: var(--ui-ok);
+  --el-color-warning: var(--ui-warning);
+  --el-bg-color: var(--ui-surface);
+  --el-bg-color-overlay: var(--ui-surface);
+  --el-fill-color-blank: var(--ui-soft);
+  --el-fill-color-light: var(--ui-hover);
+  --el-fill-color: var(--ui-soft);
+  --el-fill-color-darker: var(--ui-selected);
+  --el-text-color-primary: var(--ui-text);
+  --el-text-color-regular: var(--ui-text);
+  --el-text-color-secondary: var(--ui-muted);
+  --el-text-color-placeholder: var(--ui-muted);
+  --el-text-color-disabled: var(--ui-muted);
+  --el-border-color: var(--ui-border);
+  --el-border-color-light: var(--ui-border);
+  --el-border-color-lighter: var(--ui-border);
+  --el-border-color-hover: var(--ui-accent);
+  --el-disabled-bg-color: var(--ui-soft);
+  --el-disabled-border-color: var(--ui-border);
+  --el-disabled-text-color: var(--ui-muted);
+  --el-font-family: inherit;
+  --el-font-size-base: 18px;
+  --el-border-radius-base: 8px;
+  --el-component-size: 48px;
+  color: var(--ui-text);
+}
+
+.hmi-element :is(.el-input, .el-input-number, .el-select, .el-date-editor) {
+  width: 100%;
+  min-width: 0;
+  font-size: 18px;
+}
+
+/* Composite fields in wrapping toolbars need a usable intrinsic width. */
+:where(.hmi-element) .element-field > .el-select {
+  min-width: 160px;
+}
+
+.hmi-element :is(.el-input__wrapper, .el-select__wrapper, .el-date-editor.el-input__wrapper) {
+  min-height: 48px;
+  background: var(--ui-soft);
+  box-shadow: 0 0 0 1px var(--ui-border) inset;
+}
+
+.hmi-element :is(.el-input__wrapper, .el-select__wrapper, .el-date-editor.el-input__wrapper):focus-within {
+  box-shadow: 0 0 0 2px var(--ui-accent) inset;
+}
+
+.hmi-element :is(.el-input__inner, .el-select__input, .el-range-input) {
+  min-height: 0;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font-size: 18px;
+  outline: none;
+}
+
+/* Native form rules in legacy panels must not paint a second field inside
+   Element Plus. The wrapper alone owns its border and focus indication. */
+:is(.hmi-element .el-input, .hmi-element.el-input) .el-input__wrapper > input.el-input__inner,
+.hmi-element .el-select__wrapper input.el-select__input,
+.hmi-element .el-date-editor input.el-range-input {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+  min-height: 0;
+  height: var(--el-input-inner-height, 32px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.hmi-element :is(.el-checkbox, .el-radio) {
+  min-height: 48px;
+  margin-right: 16px;
+  color: var(--ui-text);
+}
+
+.hmi-element :is(.el-checkbox__inner, .el-radio__inner) {
+  width: 24px;
+  height: 24px;
+  border-color: var(--ui-border);
+  background: var(--ui-soft);
+}
+
+.hmi-element :is(.el-checkbox__label, .el-radio__label) {
+  color: var(--ui-text);
+  font-size: 18px;
+}
+
+.hmi-element .el-radio__inner::after {
+  width: 10px;
+  height: 10px;
+}
+
+.hmi-element :is(.el-button, .el-upload .el-button, .el-color-picker__trigger) {
+  min-height: 48px;
+  font-size: 18px;
+}
+
+.hmi-element button.el-button:not(.el-button--primary) {
+  color: var(--ui-text);
+  background: var(--ui-soft);
+  border-color: var(--ui-border);
+}
+
+.hmi-element .el-select__caret {
+  color: var(--ui-muted);
+}
+
+.hmi-element .el-select-dropdown__item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 12px;
+  font-size: 18px;
+}
+
+.hmi-element .el-picker-panel {
+  font-size: 18px;
+  color: var(--ui-text);
+  background: var(--ui-surface);
+}
+
+.hmi-element .el-date-picker {
+  width: min(420px, calc(100vw - 32px));
+}
+
+.hmi-element .el-date-picker__header-label,
+.hmi-element .el-date-picker__header button {
+  font-size: 18px;
+}
+
+.hmi-element .el-date-table :is(th, td) {
+  height: 44px;
+  font-size: 16px;
+}
+
+.hmi-element .el-date-table td span {
+  width: 36px;
+  height: 36px;
+  line-height: 36px;
+}
+
+.hmi-element .el-picker-panel__footer .el-button {
+  min-height: 44px;
+  font-size: 18px;
+}
+
+.hmi-element .el-color-picker__trigger {
+  width: 56px;
+}
+
+.hmi-element .el-slider {
+  min-height: 48px;
+}
+
+.hmi-element .el-slider__button {
+  width: 24px;
+  height: 24px;
+}
+
+.hmi-element .el-table,
+.hmi-element.el-table {
+  --el-table-bg-color: var(--ui-surface);
+  --el-table-tr-bg-color: var(--ui-surface);
+  --el-table-header-bg-color: var(--ui-soft);
+  --el-table-row-hover-bg-color: var(--ui-hover);
+  --el-table-border-color: var(--ui-border);
+  --el-table-text-color: var(--ui-text);
+  --el-table-header-text-color: var(--ui-text);
+  font-size: 18px;
+}
+
+.hmi-element .el-table table {
+  margin-top: 0;
+}
+
+.hmi-element .el-table :is(th.el-table__cell, td.el-table__cell) {
+  padding: 12px 0;
+  font-size: 18px;
+}
+
+.hmi-element .el-table .cell {
+  line-height: 1.5;
+  font-size: 18px;
+}

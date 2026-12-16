@@ -1,0 +1,28 @@
+#ifdef RT_APPLICATION_USE_SIM
+#include "sim/gravure_profile.h"
+ia_sim_t ia_sim;
+
+/* The SDK simulation runs at 1 ms. Advance the demo once per 100 cycles.
+ * One positive INT32 holds a 14-bit sequence, 3-bit action and 14-bit value.
+ * Publish the outcome after executing the queued action, never on transport write. */
+static void press_step(void) {
+    static unsigned ticks;
+    if (++ticks < 100U) return;
+    ticks = 0;
+    const int32_t cmd = ia_sim.command;
+    const int32_t next = (ia_sim.ack >> 17) % 16383 + 1;
+    const bool pending = cmd > 0 && (cmd >> 17) == next;
+    if (pending) {
+        ia_sim.accepted = gravure_request((cmd >> 14) & 7, cmd & 16383);
+    }
+    gravure_cycle();
+    ia_sim.units = PRESS_UNITS;
+    ia_sim.speed = gravure_speed();
+    ia_sim.fault = gravure_fault();
+    ia_sim.recipe = gravure_recipe();
+    ia_sim.rev = gravure_revision();
+/* outputs */
+    if (pending) ia_sim.ack = cmd;
+    ia_sim.heartbeat = (ia_sim.heartbeat + 1) % 10000000;
+}
+#endif

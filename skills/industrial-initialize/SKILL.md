@@ -17,6 +17,8 @@ description: 工业助手首次安装与工程接入、完整项目说明、按�
 
 Copilot 默认通过宿主的 Chat: Install Plugin from Source／Agent Customizations → Plugins → Workspace → + 安装仓库或本地插件根；不要写 chat.pluginLocations 冒充原生安装。自然语言任务有宿主操作能力时调用该入口，没有则给出具体来源和一步手动操作，报告待宿主安装。URL 对应仓库必须已经具有可发现的清单和组件，宿主不执行 README 或自动构建 output；远程本地路径属于服务端。安装位置由宿主管理，不复制到每个项目或添加 folders。
 
+Cline 单独使用交付包的 install.py 和 INSTALL.md，在工作区通过技能入口接入。不要调用 bootstrap.py 注册 Cline，外部技能只按需使用 initialize.py --ensure --host cline。后续原生插件及其他兼容配置步骤不适用于 Cline。
+
 其他完整宿主包使用 install-plugin.py --workspace /明确安装根；源码先在已检测 Python 环境构建 output/各宿主。该入口调用 bootstrap 的 --native-plugin，再通过 native_plugins.py 注册包内 plugin/。Copilot 的 install-plugin.py 默认只返回安装来源及宿主操作，状态码 2 为待宿主安装，--check 只核对来源，不证明宿主状态；不准备 Python 或写配置。只有用户明确开发调试时使用 --development-register，才启用实验性的本地开发注册；检查、更新、卸载均须重复该开关。无法访问活动工作区或确认客户端能力时报告缺口，不假装已完成。
 
 industrial-agent 是唯一对外入口，四个专业角色仅供内部按需使用。Copilot 选择器中主入口可见、四角色隐藏且可委派；其他宿主保留原生子代理定义，不声称管理页面一定隐藏。Copilot 使用 plugin.json 和 com.github.copilot/agents；Claude 使用 .claude-plugin/plugin.json；WorkBuddy 包同时提供 .codebuddy-plugin 与 .workbuddy-plugin 兼容清单，但桌面与 Code CLI 须分别验证；Codex 插件分发技能，另以项目 .codex/agents TOML 桥接子代理，不能声称通用插件规范自动注册角色。
@@ -33,7 +35,7 @@ industrial-agent 是唯一对外入口，四个专业角色仅供内部按需使
 
 宿主安装／发现核对后，首次为业务工程接入或开始开发时读取 [完整工程接入](../../references/engineering-onboarding.md)，识别全部实际项目及其关系，核对或创建工程总览和各项目说明。插件安装不是完成工程理解；只安装插件、只读和问答保持用户指定范围。已有接入记录时复用并核实变化，不每次重新生成。
 
-客户业务资料的新增与整理按 [客户业务参考](../../references/customer-knowledge.md) 在下一次相关任务开始时处理；客户原件在 Demo 的 documentation/，生成的说明与业务参考分别在客户独立资料区的 docs/ 和 references/。客户主动要求升级才进入已有更新流程，本地 Skill 修改按差异保留，插件升级不覆盖工程说明、业务资料和历史记录。
+客户业务资料的新增与整理按 [客户业务参考](../../references/customer-knowledge.md) 在首次生成前及后续相关任务开始时处理；客户原件在 Demo 的 documentation/，生成的说明与业务参考分别在业务根的 `.industrial-agent/docs/` 和 `.industrial-agent/references/`。客户主动要求升级才进入已有更新流程，本地 Skill 修改按差异保留，插件升级不覆盖工程说明、业务资料和历史记录。
 
 ## 任务中的按需技能检查
 

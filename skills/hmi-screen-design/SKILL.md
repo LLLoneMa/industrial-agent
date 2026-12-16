@@ -16,6 +16,9 @@ description: Vue 3 / React HMI 页面、触屏交互与视觉设计，适用于�
 新建整页／视觉重设计可选 frontend-design；需要配色、字体、布局、信息层级方案可选 ui-ux-pro-max；细化按钮反馈、弹层、焦点与动效可选 emil-design-eng。这些分别是独立触发条件，不是每次 HMI 工作都执行的步骤；仅主入口承担 IT／相关设计职责且本次任务需要该能力时读取。三项已内置，但使用前按 [来源选择规则](../../references/workflow.md#按需技能) 优先尊重用户指定及宿主已有适用副本；只读取本次需要的一项，确需互补时再补。局部字号／间距无需加载第三方设计技能，不为用技能扩大页面范围、改技术栈或启动新的审批。上游营销／通用网页建议按实际工业 HMI 需求取舍；不混用不同版本脚本与数据。
 
 - 用户指定界面参考时，读取指定截图／资料；新工艺页面再查目标项目和 workspace 相关资料目录及子目录。各种格式均可参考，工具无法解析时说明。局部任务不默认重新枚举全部资料，截图不作为真实设备与变量定义。
+- 下列行业专项技能如宿主缺失，按[行业资源流程](../../references/industry-planning.md)用 fetch --request 匹配本次任务，只获取所需模块及依赖，从校验后的目录使用。
+- 复现凹版生产准备页面时，查阅 `gravure-production-preparation-ui` 的首屏布局和配方交互说明。复现工艺调试页面时，使用 `gravure-process-engineering-ui` 的相位表、逐组操作和结果反馈示例。
+- 复现凹版印刷机套准监测／套准检测页面时，读 `registration-monitor-ui` 的首屏布局和交互说明。色组偏差卡、历史曲线、偏差统计以及检测与锁标页面均有可运行示例。
 - 不清楚组件库约定时读 [UI 组件库选择](../../references/hmi.md#ui-组件库选择)：Vue 3 默认 antdv-next，React 默认 Ant Design，已有工程及用户选择优先，不强制迁移。
 - 调整触屏尺寸或排版时读 [尺寸、排版与容量](../../references/hmi.md#尺寸排版与容量)；导航、色彩和层级读 [导航与视觉](../../references/hmi.md#导航与视觉)；键盘、输入和长按读 [触摸控件与输入法](../../references/hmi.md#触摸控件与输入法)。先定位章节，仅读所需部分。
 - 真实绑定时读 [变量约定](../../references/hmi.md#hmi-变量访问文件与缺失处理)，控制交互再读 [命令与反馈](../../references/hmi.md#命令与反馈)。纯界面消费保持 OD 只读；缺项按变量约定核实真实生成工具和任务范围，必要同步转 industrial-cross-app，不手造字段。
@@ -29,7 +32,7 @@ description: Vue 3 / React HMI 页面、触屏交互与视觉设计，适用于�
 
 ## 生成独立 3D 示例
 
-客户要求可运行示例时，使用本技能的[工程生成器](examples/industrial-3d/scripts/create-project.mjs)。从本技能目录运行 `node examples/industrial-3d/scripts/create-project.mjs <预设> <新项目路径>`，预设为凹版整线 `gravure`、转运作业 `transfer` 或园区 `campus`。选取新目录，在生成的项目中按锁文件运行 `npm ci`，用 `npm run dev` 预览，`npm run build` 验证构建。日常 HMI 开发仅在需要对应造型或交互时读取相关资源。
+客户要求可运行示例时，按[行业资源流程](../../references/industry-planning.md)只获取请求的预设。凹版整线独立示范使用 fetch --industry gravure --module overview。进入返回目录内的 skills/hmi-screen-design/，运行 `node examples/industrial-3d/scripts/create-project.mjs <预设> <新项目路径>`，预设为凹版整线 `gravure`、转运作业 `transfer` 或园区 `campus`。选取新目录，在生成的项目中按锁文件运行 `npm ci`，用 `npm run dev` 预览，`npm run build` 验证构建。日常 HMI 开发仅在需要对应造型或交互时读取相关资源。在客户凹印整机中使用 gravure 预设时，由宿主在加载模板前提供 `window.gravureMachineStructure`（units、unwind、rewind），与套准入口共用同一个已加载配置。
 
 页面涉及报警定位时读取 [从报警定位设备](../../references/hmi.md#从报警定位设备)，用两台设备的同名字段核对选中对象，验证全程只读。
 

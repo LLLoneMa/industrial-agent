@@ -10,17 +10,29 @@ HMI 单独验收视觉、触屏交互、功能、数据状态及工程质量，�
 
 ## 首次业务工程接入
 
-安装接入实际 Demo 时，Agent 会复用或创建业务根的 documentation/。配置目录与 Demo 分开时，安装脚本传 `--business-root <Demo根>`。客户独立资料区默认是 Demo 同级的 `<Demo目录名>-agent-data/`，可按交付位置为资料工具传 `--data-root`。兼容安装的主入口升级会自动合并独立规则；有冲突时显示双方原文，客户可以采纳新版或明确保留已列出的本地规则。
+安装接入实际 Demo 时，Agent 会复用或创建业务根的 documentation/。配置目录与 Demo 分开时，安装脚本传 `--business-root <Demo根>`。仅安装不建档。首次业务接入或开发时在业务根的 `.industrial-agent/` 建档，保留已有运行环境和安装记录。旧外部资料不删除、不自动搬迁。兼容安装的主入口升级会自动合并独立规则；有冲突时显示双方原文，客户可以采纳新版或明确保留已列出的本地规则。
 
 客户首次使用时安装，随后由 industrial-initialize 按 [完整工程接入](../references/engineering-onboarding.md) 阅读全部实际项目、整理关系和数据流，保存工程总览与各项目说明；已有文档核对补充，缺少时创建。固定项目数量、名称和某个 Demo 版本不是接入前提。纯问答、只读或明确只安装插件保持原范围。
 
 接入时只发现工具能力，不启动业务／设备。工具文件、宿主发现、工程说明与运行验证分别报告。客户主动升级才更新插件，保留业务文档和本地修改。
 
-后续任务按 [客户资料整理](../references/customer-knowledge.md) 检查相关新增资料并写入客户独立资料区的 references/，无后台监听；开发完成后自动更新受影响说明。OD、编译和按需仿真按 [真实工具流程](../references/project-tasks.md) 执行，无法自动调用时由客户完成一步后检查续接。第一版不自动执行现场部署和设备重启。
+首次生成前及后续任务按 [客户资料整理](../references/customer-knowledge.md) 检查相关新增资料并写入业务根的 `.industrial-agent/references/`，无后台监听；开发完成后自动更新受影响说明。OD、编译和按需仿真按 [真实工具流程](../references/project-tasks.md) 执行，无法自动调用时由客户完成一步后检查续接。第一版不自动执行现场部署和设备重启。
+
+## 升级、卸载与重新接入
+
+插件按原安装渠道管理。更新核心不会自动更新行业模板，卸载时保留业务源码、客户原件及 `.industrial-agent/`。重装后在原业务根执行工程预检，核对组件版本和待验收记录，缺少缓存时按已登记版本补齐。原生安装须在宿主内核实。配置检查只能确认本地文件。
+
+升级业务功能前先查[组件基线与恢复步骤](../references/industry-planning.md#选择性升级与恢复)。默认不共享 upgrades/，其中可能包含客户源码副本。受管插件更新中断时先核实原安装及注册记录，若目录切换和自动恢复均失败，原副本保留在安装根的 .industrial-previous-* 中。先核对记录和文件摘要，不直接覆盖当前同名目录。
+
+## 行业来源
+
+客户机只安装一个核心包。维护者在核心中配置公开 HTTPS 地址和验签公钥后，用户无需为下载行业包提供 GitHub 账号、口令或令牌。安装核心时不请求行业包。当前源码未绑定正式来源。离线环境可为 IDE 的 Agent 进程提供 `INDUSTRIAL_AGENT_PACKS`，值为发布目录中 industries/ 的绝对路径。可使用只读共享目录或仅含所需 ZIP 的离线介质。保留 modules/ 子目录。新增行业时将维护者提供的 catalog.signed.json 一同放入发布目录。缓存默认在用户目录 .cache/industrial-agent，必要时通过 INDUSTRIAL_AGENT_CACHE 指向独立绝对目录，禁止放在业务根或插件中。
+
+仅在任务需要模板时按[行业资源规则](../references/industry-planning.md)匹配、校验及使用。凹印的五项专项技能在行业包内，按需读取，不参加宿主通用技能数量核对。旧版已有的专项技能和客户修改继续保留，不强制清理。原有内置凹印项目首次改用核心包时，以原版本运行行业同步并核对目标差异，确认匹配后再继续开发。
 
 ## 外部技能来源与重复副本
 
-默认随包有 15 项技能，其中 12 项自有与 3 项第三方设计技能。skills.json 保存全部外部来源和固定提交，其中 bundled: true 表示已内置；其余仅任务需要且确实缺失时安装。用户指定来源／版本优先，其次宿主已有适用版本，再用插件备用；不要求用户降级到插件固定版本。
+默认随包有 14 项技能，其中 11 项自有与 3 项第三方设计技能。skills.json 保存全部外部来源和固定提交，其中 bundled: true 表示已内置；其余仅任务需要且确实缺失时安装。用户指定来源／版本优先，其次宿主已有适用版本，再用插件备用；不要求用户降级到插件固定版本。
 
 同名副本可能同时出现在宿主选择器，本插件不修改宿主库存或强制去重。运行时只选择一个真实 SKILL.md 路径并从该目录使用资源。宿主已提供准确路径时可直接读取；脚本核对用 --ensure --skill NAME --skill-path NAME=/路径/SKILL.md，或 --search-dir /已知技能根。指定来源失败不静默回退；非指定候选不完整时记录原因并检查下一份，不改动原目录；都不可用时报告，仅缺失才补齐。
 
@@ -62,7 +74,7 @@ Codex／WorkBuddy 的本地接入脚本准备成功返回 **2（待宿主操作�
 
 1. Agent 从自身宿主身份和活动工程／workspace 识别 host 与一个明确安装根；不凭终端 cwd、IDE 名称、第一个项目或目录名称猜测。多根没有共同业务根时，选择稳定的专用配置目录，有歧义只询问一次。远程／容器中使用同一环境的路径。
 2. 检查客户端版本、插件能力及管理员限制；默认使用下述原生包与原生注册。不能通过本地写文件证明宿主插件运行时可用；无法获知版本或操作宿主时明确运行时待验收。
-3. 从仓库构建或可信的当前版本完整包取得 `output/<host>/plugin/`。未推送的本地修改不会进入 GitHub URL 安装。Copilot 使用宿主原生“从来源安装”入口，直接安装仓库或本地插件根，不需要 Python；其他宿主完整包的 `install-plugin.py` 先检测 Python，再执行注册器。首次源码构建同样按 [Python 环境规则](../skills/industrial-initialize/references/python-runtime.md) 复用 Python 3.11+ 与依赖，现有 Python 3.8+ 可启动前置检测。必要时使用已有 uv 的隔离环境，不修改系统 Python 或安装系统软件。
+3. 从仓库构建或可信的当前版本完整包取得 `output/<host>/plugin/`。未推送的本地修改不会进入 GitHub URL 安装。Copilot 使用宿主原生“从来源安装”入口，安装仅含核心文件的发布仓库或本地插件根，不需要 Python；其他宿主完整包的 `install-plugin.py` 先检测 Python，再执行注册器。首次源码构建同样按 [Python 环境规则](../skills/industrial-initialize/references/python-runtime.md) 复用 Python 3.11+ 与依赖，现有 Python 3.8+ 可启动前置检测。必要时使用已有 uv 的隔离环境，不修改系统 Python 或安装系统软件。
 4. Copilot 原生安装的磁盘位置由宿主管理，不假定业务根下存在插件副本；其他本地注册默认存放在 `<明确安装根>/industrial-agent/`。不得逐项目重复安装，也不把资料复制入插件。已存在同名非受管目录或本地修改时保留并报告，不覆盖旧项目配置安装；迁移旧安装按记录清理，禁止整目录删除 .github 等。
 5. 常规检查安静执行，环境准备／安装显示进度。最终分别报告资源校验、原生注册配置、宿主发现与实际子代理调用结果，不能将前两项等同后两项。
 
@@ -81,7 +93,7 @@ python3 install-plugin.py --workspace "/同一根目录" --check
 
 ## Copilot：宿主原生“从来源安装”
 
-在当前 VS Code／code-server 中选择 Agent Customizations → Plugins → Workspace → +，输入 GitHub 仓库／Git URL，或包含插件清单的本地插件根。对应命令为 Chat: Install Plugin from Source。宿主负责取得资源、读取清单、安装并注册支持的组件；不执行 README，不运行构建脚本，不推断 output 子目录。仓库根已维护 plugin.json、skills/、references/ 和 com.github.copilot/agents；源码直接作为插件来源时无需先构建。构建包则选择其中 plugin/，不要选择外层兼容配置目录。
+在当前 VS Code／code-server 中选择 Agent Customizations → Plugins → Workspace → +，输入只含核心文件的发布仓库地址，或包含插件清单的本地插件根。对应命令为 Chat: Install Plugin from Source。宿主负责取得资源、读取清单、安装并注册支持的组件；不执行 README，不运行构建脚本，不推断 output 子目录。开发仓库同时包含各行业模板，不作为客户默认安装源。构建包则选择其中 plugin/，不要选择外层兼容配置目录。
 
 自然语言发起后，Agent 能调用宿主命令／界面时直接使用原生安装；不能调用时给出具体来源及 Workspace + 操作并标记待确认，用户完成后继续查询组件与调用验收，不重复安装。遵守宿主的来源信任、确认及策略，不静默切换到复制 .github、写插件搜索设置或修改宿主缓存。未看到宿主安装结果时报告“待宿主安装”，不报告已完成。
 
@@ -103,7 +115,7 @@ python3 install-plugin.py --workspace "/开发测试工程" --editor-workspace "
 
 | 宿主／客户端 | 包内原生识别位置 | 本地注册与启用 |
 | --- | --- | --- |
-| GitHub Copilot（支持插件的 VS Code／code-server） | `plugin.json`（Agent Plugins 1.0）、`skills/`、`com.github.copilot/agents/*.agent.md` | Agent Customizations → Plugins → Workspace → +，由宿主原生安装仓库或本地 plugin/；不默认写 chat.pluginLocations |
+| GitHub Copilot（支持插件的 VS Code／code-server） | `plugin.json`（Agent Plugins 1.0）、`skills/`、`com.github.copilot/agents/*.agent.md` | Agent Customizations → Plugins → Workspace → +，由宿主原生安装核心发布仓库或本地 plugin/；不默认写 chat.pluginLocations |
 | Codex | 根 plugin.json、skills/；不假设插件规范加载 agents | `.agents/plugins/marketplace.json` 注册本地来源，`.codex/config.toml` 为该项目启用；另复制五个 `.codex/agents/*.toml` 作为原生子代理桥接，桥接指向真实插件资源 |
 | Claude Code | `.claude-plugin/plugin.json`、agents/、skills/ | 项目本地市场 `.claude-plugin/marketplace.json`，`.claude/settings.local.json` 的 extraKnownMarketplaces 与 enabledPlugins；宿主信任和实际安装缓存由 Claude 管理 |
 | WorkBuddy Code（CLI／支持相同配置的版本） | `.codebuddy-plugin/plugin.json`，兼容 `.workbuddy-plugin/plugin.json`；agents/、skills/ | 项目本地市场 `.codebuddy-plugin/marketplace.json`，`.codebuddy/settings.local.json` 的 extraKnownMarketplaces 与 enabledPlugins |
@@ -116,7 +128,7 @@ Codex 插件注册与子代理桥接是两个组件，均需检查。桥接绝�
 
 Copilot 主入口使用 user-invocable: true，四个内部角色使用 user-invocable: false，全部保持 disable-model-invocation: false，隐藏选择器入口而保留委派能力。Plugins／管理页面仍可列出五份定义；其他宿主保留其原生子代理配置及内部职责说明，不添加未经支持的隐藏字段，也不保证管理界面隐藏。用户始终只需通过 industrial-agent 发起任务。工艺与方案工程师保留稳定技术标识 industrial-process-requirements-lead 及原文件路径，避免升级后重复安装角色。
 
-通用包仅导出 15 个随包技能，不再把四个角色额外发布为用户角色技能。更新到 0.13.0 后新建会话核对；原生安装使用宿主管理器更新，本地受管包使用显式 --update，保留本地修改与业务 docs。旧兼容安装遗留的角色技能仅按原安装记录清理，不整目录删除。
+通用包仅导出 14 个随包技能，不再把四个角色额外发布为用户角色技能。更新到 0.14.0 后新建会话核对；原生安装使用宿主管理器更新，本地受管包使用显式 --update，保留本地修改与业务 docs。旧兼容安装遗留的角色技能仅按原安装记录清理，不整目录删除。
 
 ## 文件安全、更新与检查
 
@@ -143,7 +155,7 @@ Copilot 默认原生安装通过宿主管理器检查；开发注册多根检查
 
 ## 业务资料在运行时读取
 
-客户原件放在 Demo 的 documentation/，已有资料也可通过指定路径读取。生成的项目说明和业务参考分别写入客户独立资料区的 docs/ 和 references/。按 [共同流程](../references/workflow.md) 先确定多套 HMI／RT 目标和资料归属，递归发现后只读取相关文件。工具无法解析则记录缺失能力，不假装已理解二进制内容。新增或更新资料无需重装、初始化、构建或复制进技能。共享规则位于插件 references/，源码库 docs/ 是本助手说明。
+客户原件放在 Demo 的 documentation/，已有资料也可通过指定路径读取。生成的项目说明和业务参考分别写入业务根的 `.industrial-agent/docs/` 和 `.industrial-agent/references/`。按 [共同流程](../references/workflow.md) 先确定多套 HMI／RT 目标和资料归属，递归发现后只读取相关文件。工具无法解析则记录缺失能力，不假装已理解二进制内容。新增或更新资料无需重装、初始化、构建或复制进技能。共享规则位于插件 references/，源码库 docs/ 是本助手说明。
 
 ## 卸载与资料保留
 
