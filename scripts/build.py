@@ -18,7 +18,7 @@ MARKER_TEXT = 'industrial-ai-assistant export v2\n'
 PLATFORMS = ('copilot', 'claude-code', 'codex', 'workbuddy')
 EXPORTS = ('agent-plugin',) + PLATFORMS
 IGNORE = shutil.ignore_patterns('.DS_Store', '__pycache__', '*.pyc', '.industrial-skill.json')
-RUNTIME_SCRIPTS = ('entry_merge.py', 'project_docs.py', 'host_installation.py', 'native_plugins.py', 'editor_workspace.py', 'uninstall.py', 'bootstrap.py', 'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py')
+RUNTIME_SCRIPTS = ('optional_extension.py', 'entry_merge.py', 'project_docs.py', 'host_installation.py', 'native_plugins.py', 'editor_workspace.py', 'uninstall.py', 'bootstrap.py', 'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py')
 
 
 def skill_sources():
