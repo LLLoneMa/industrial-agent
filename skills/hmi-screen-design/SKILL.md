@@ -36,6 +36,7 @@ description: Vue 3 / React HMI 页面、监测大屏、全局样式变量、字�
 - 需要配套设计或已指定另一端画面时，查[项目对照表](../../references/hmi/pairs.md)的同一行。案例和大屏独立编号，例如大屏12配案例25。单端任务只打开所需原图。双端核对对象编号、位置、时间、单位和统计范围，按各自操作距离设计字号与布局。画面标题和说明使用实际工艺或任务名称。
 - 大屏布局和大屏配色可以分开指定。“大屏10 + 大屏配色12”沿用大屏10的分区，按大屏配色12提取[主题变量](../../references/hmi/large-screen/palettes.css)。“配色1–3”仍指通用 HMI 配色。只借布局时保留项目主题，按实际视口和观看距离核对字号。
 - 设计柔版印刷机、柔印机或卫星印刷机总览时，按 [印机设备参考](../../references/hmi/printing/README.md) 核对实际机型。先按总图布置整线，再看印刷段。机组式色组沿线串联看案例1，卫星式色组围绕同一根中心压印滚筒看案例2。两者都可横向展开，按穿料图确认料路与旋向。
+- 任务需要的行业专项技能如宿主缺失，按[行业资源流程](../../references/industry-planning.md)用 fetch --request 匹配本次任务，只获取所需模块及依赖，从校验后的目录使用。
 - 不清楚组件库约定时读 [UI 组件库选择](../../references/hmi.md#ui-组件库选择)：Vue 3 默认 antdv-next，React 默认 Ant Design，已有工程及用户选择优先，不强制迁移。
 - 新建页面、选择页面类型或设计工艺总览时，按需读 [页面类型与工艺总览](../../references/hmi.md#页面类型与工艺总览)。工艺总览为流程可视化预留大面积主区域（主工作区约 60%—70% 可作参考），按工艺和工程条件选用 2D、2.5D 或 3D，呈现工序、设备关系、物料／介质走向、工步与状态。无用户主题要求或既有设计体系时，默认浅色；工业、科技感、大屏不自动意味着暗色。典型页面按任务选用，不默认整套生成；局部修改沿用原页面。
 - 新建画面或调整布局、触控和排版时读 [尺寸、排版与容量](../../references/hmi.md#尺寸排版与容量)。导航、色彩和层级读 [导航与视觉](../../references/hmi.md#导航与视觉)。键盘、输入和长按读 [触摸控件与输入法](../../references/hmi.md#触摸控件与输入法)。先定位章节，仅读所需部分。
@@ -50,7 +51,7 @@ description: Vue 3 / React HMI 页面、监测大屏、全局样式变量、字�
 
 ## 生成独立 3D 示例
 
-客户要求可运行示例时，使用本技能的[工程生成器](examples/industrial-3d/scripts/create-project.mjs)。从本技能目录运行 `node examples/industrial-3d/scripts/create-project.mjs <预设> <新项目路径>`，预设为凹版整线 `gravure`、转运作业 `transfer` 或园区 `campus`。选取新目录，在生成的项目中按锁文件运行 `npm ci`，用 `npm run dev` 预览，`npm run build` 验证构建。日常 HMI 开发仅在需要对应造型或交互时读取相关资源。
+客户要求可运行示例时，按[行业资源流程](../../references/industry-planning.md)只获取请求的预设。进入返回目录内的 skills/hmi-screen-design/，运行 `node examples/industrial-3d/scripts/create-project.mjs <预设> <新项目路径>`，预设为凹版整线 `gravure`、转运作业 `transfer` 或园区 `campus`。选取新目录，在生成的项目中按锁文件运行 `npm ci`，用 `npm run dev` 预览，`npm run build` 验证构建。日常 HMI 开发仅在需要对应造型或交互时读取相关资源。
 
 页面涉及报警定位时读取 [从报警定位设备](../../references/hmi.md#从报警定位设备)，用两台设备的同名字段核对选中对象，验证全程只读。
 

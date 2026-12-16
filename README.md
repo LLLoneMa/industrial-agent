@@ -8,6 +8,7 @@
 - **RT**　用 C／ST 开发控制逻辑、状态机、时序、联锁和故障恢复，沿用项目工具链。
 - **配套服务**　优先复用网关、报警、用户和配方接口。需要跨项目修改时，先核对影响范围。
 - **测试**　核对方案、界面、交互和控制逻辑，执行工程检查与相关模块的联合验证。
+- **工程理解与资料**　首次生成前核实工程和资料，将业务规则保存在业务根的 `.industrial-agent/references/`；开发完成后更新受影响的工程说明。
 
 自动流程涵盖开发和隔离仿真，不执行真实设备部署、设备重启或现场验证。
 
@@ -15,18 +16,19 @@
 
 ## 安装与卸载
 
-### 安装：IDE 中的 GitHub Copilot
+### 安装核心插件
 
-在支持 Agent Plugins 的 VS Code 或 code-server 中，打开 **Agent Customizations → Plugins → Workspace → `+`**。
+从维护者提供的发布目录取得当前宿主的 industrial-agent 核心 ZIP，核对对应的 SHA256SUMS 后解压。安装时只需要这一个包。开发仓库包含各行业源码，直接克隆会下载全部模板。客户应选择核心包或单独的核心发布仓库。
 
-粘贴以下仓库地址。
+### 在线 VS Code 使用 Cline
 
-```text
-https://github.com/LLLoneMa/industrial-agent
-```
+使用 [Cline 工作区技能接入说明](docs/cline.md) 和独立的 `industrial-agent-cline.zip`。Cline 会话通过 Skills 加载统一入口。该路径与下方 Copilot 插件注册分开验证。
 
-1. 按提示确认安装，检查 **industrial-agent** 已启用。插件包含一个主入口、四个内部角色和 15 个 Skill。
-2. 新建会话，在 Agent 选择器中选择 **industrial-agent（主入口）**，直接描述任务。
+### 安装到 GitHub Copilot
+
+在支持 Agent Plugins 的 VS Code／code-server 中，打开 **Agent Customizations → Plugins → Workspace → +**，选择解压后的 `plugin/` 目录。在线 IDE 使用服务端可访问的目录。
+
+按提示确认安装，检查 **industrial-agent** 已启用（一个主入口、四个内部角色及 14 个通用 Skill），新建会话后，在 Agent 选择器中选择 **industrial-agent（主入口）**，直接描述任务；四个内部角色无需手动选择。
 
 个人安装可以选择 **User → `+`**。即使 workspace 有多个根目录，也只需安装一套。
 
@@ -37,7 +39,7 @@ https://github.com/LLLoneMa/industrial-agent
 可以把这段话复制到对应客户端的 Agent 聊天中。
 
 ```text
-请按照 https://github.com/LLLoneMa/industrial-agent 的安装说明安装 industrial-agent。
+请用我提供的当前宿主核心包安装 industrial-agent，先核对发布摘要，安装时不下载行业模板。
 ```
 
 也可以从客户端的插件入口安装。
@@ -58,20 +60,29 @@ https://github.com/LLLoneMa/industrial-agent
 
 &nbsp;
 
+## 行业模板如何取得
+
+客户直接描述需要的行业应用或示范，例如“做一个园区三维示范”。Agent 根据需求和工程资料识别目标，只取相应的行业包。没有指定版本时优先复用工程已采用的版本，新工程使用受信清单的首选版本。相同版本和摘要命中缓存后可离线使用。安装、问答、改文案等不使用模板的任务不会触发下载。
+
+完整项目按行业获取，当前清单登记污水处理、转运和园区三个包。其他行业根据工程资料进行通用开发；专项资源由相应行业包登记提供。行业不明确时，Agent 会先核实。公开来源启用后，任何人都能下载已发布模板，无需登录或提供令牌。客户从 Plugins 安装一次核心，兼容模板通过独立的签名索引更新。本源码尚未指定正式地址和验签公钥，可使用离线目录。工程资料和客户修改保留在本地。模板更新不会自动覆盖已有项目。详见[资源获取规则](references/industry-planning.md)和[维护步骤](docs/contributing.md#外置行业资源维护)。
+
 ## 首次接入基础 Demo
 
-首次使用时，打开实际业务工程，在 IDE 内置 AI 中发送以下内容。
+
+在 IDE Plugins 安装一套助手并打开基础 Demo 后，可以直接提出业务开发需求。首次业务开发会自动接入工程。如果只想先梳理工程，可以使用下面的请求。
 
 ```text
 请调用 industrial-agent，为当前业务工程完成首次接入。
 先了解每个实际项目，再梳理它们的接口、数据流和影响关系。
-在本客户独立资料区 docs/ 整理工程总览与各项目说明，链接现有资料，完成后运行工程预检。
+在业务根的 .industrial-agent/docs/ 整理工程总览与各项目说明，链接现有资料，完成后运行工程预检。
 核实 OD、编译和仿真工具的实际入口，本次只接入方法，不运行设备。
 ```
 
 首次接入时，助手梳理全部实际项目、接口和数据流，生成工程总览与各项目说明，并记录 OD 导出、编译和仿真工具的入口。需要宿主确认或工具无法自动调用时，助手会说明具体操作，完成后再核对结果。
 
 插件安装、工程接入和 Demo 运行验证是三个独立步骤。**已有接入记录时，可以直接提开发任务。** 助手会自动更新受影响的工程说明。
+
+只想更新一项功能时，明确指定目标和需要保留的内容。Agent 按[差异比较与恢复原则](references/industry-planning.md#选择性升级与恢复)核对范围；客户修改与新版冲突时，先保留现状并指出需要核实的部分。
 
 **升级由你发起。** 指定新版来源并要求升级。助手保留工程资料和本地修改，遇到改过的 Skill 会先比较差异。详见 [工程接入规则](references/engineering-onboarding.md)。
 
@@ -90,13 +101,13 @@ https://github.com/LLLoneMa/industrial-agent
 | [![Demo 下的 hmi、realtime 和 docs 目录，docs 存放工艺说明、点位表、图纸和界面参考](docs/assets/business-project.svg)](docs/assets/business-project.svg) | [![industrial-agent 的助手角色、开发技能和通用参考，包括 HMI、RT、测试规范与界面图集](docs/assets/industrial-agent.svg)](docs/assets/industrial-agent.svg) |
 | 本例用 `Demo/docs/` 存放原件。HMI 和 RT 的专属资料可放在各自项目下。 | 助手会按需查阅 [HMI 设计规范](references/hmi.md)、[RT 开发指南](references/rt.md)、[测试方法](references/testing.md)和[大屏与 HMI 图集](references/hmi/gallery.md)。 |
 
-助手生成的工程说明和业务参考保存在客户独立资料区，默认位于已确定业务根的同级目录 `<业务根目录名>-agent-data/`。多根 workspace 需先明确各项目归属的业务工程，再确定资料区，不按 workspace 显示名称或首个文件夹推定。
+首次接入或开发时，助手在已确认业务根的 `.industrial-agent/` 维护 `project.json`、`docs/` 和 `references/`，仅安装不建档。知识库默认由 Git 忽略，团队可选择共享经过审核的知识文件。移动或复制后需核对资料适用性。多根 workspace 先明确各项目归属和可访问路径，不按显示名称或首个文件夹推定。
 
 | 位置 | 保存内容 |
 | --- | --- |
 | 业务工程或明确指定的共用资料目录 | 你提供的资料原件，保留原有结构 |
-| 独立资料区的 `docs/` | 工程总览和各项目说明 |
-| 独立资料区的 `references/` | 从资料中提取的业务规则及来源，供开发时按需查阅 |
+| `.industrial-agent/docs/` | 工程总览和各项目说明 |
+| `.industrial-agent/references/` | 从资料中提取的业务规则及来源，供开发时按需查阅 |
 
 ### 单根 workspace
 
@@ -135,9 +146,9 @@ engineering（Workspace）
 
 任务中明确目标 HMI、对应 RT 和共用资料的实际路径，避免混用不同工程的资料。多根 workspace 仍只安装一套助手，无需为每个根重复安装，也无需把业务父目录加入 workspace。使用远程 VS Code 或 code-server 时，路径指向远程服务器或容器。
 
-**助手在下一次相关任务开始时检查资料变化**，按需读取目录及子目录。遇到工程归属不清时先核实，无法解析时说明缺失的工具或建议的导出格式。
+**助手在首次生成前和后续相关任务开始时检查资料变化**，按需读取目录及子目录。遇到工程归属不清时先核实，无法解析时说明缺失的工具或建议的导出格式。
 
-工程总览链接到项目说明和业务参考。工艺与方案工程师维护设备及参数含义，前端按任务查阅。升级和卸载均保留资料原件与独立资料区。
+工程总览链接到项目说明和业务参考。工艺与方案工程师维护设备及参数含义，前端按任务查阅。升级和卸载均保留资料原件与工程知识库。
 
 &nbsp;
 

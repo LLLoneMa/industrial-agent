@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>污水处理 · 液位回放</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef3f6;color:#153345;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:auto;padding:clamp(16px,4vw,48px)}
+header,nav,section,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,section,footer{justify-content:space-between}
+h1{font-size:26px;margin:0} h2{font-size:18px;margin:0}
+header span{color:#815214;background:#fff1d4;padding:6px 14px;border-radius:5px}
+p,small,footer{color:#466377}small,footer{font-size:14px}
+nav{background:#16364b;color:white;border-radius:8px;padding:16px;margin:24px 0}
+button,select{font:inherit;border:0;border-radius:5px;padding:0 18px;min-height:46px;background:#edf7fb;color:#153345;cursor:pointer}
+button:active{transform:translateY(1px)}
+#play{background:#8be1dd;min-width:8em}
+label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#frame{margin-left:auto}
+#tanks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+article{padding:20px;background:white;border:1px solid #cee0e7;border-top:4px solid var(--brand,#197d8e);border-radius:8px}
+strong{font-size:28px}
+figure{height:144px;position:relative;border:solid #7897a9;border-width:0 3px 3px;margin:24px 0 18px;border-radius:0 0 16px 16px;overflow:hidden;background:#f2f7fa}
+figure div{position:absolute;bottom:0;width:100%;background:linear-gradient(#4dcad2,#197ba5);border-top:2px solid #1e839c}
+figure:after{content:"";position:absolute;inset:0 auto 0 0;width:18px;background:repeating-linear-gradient(#476578 0 2px,transparent 2px 25%)}
+svg{display:block;width:100%;height:70px;margin:8px 0;background:repeating-linear-gradient(#e3eef3 0 1px,transparent 1px 33%)}
+footer{margin-top:24px}
+</style>
+<main>
+  <header><h1>污水处理 · 液位回放</h1><span>本地模拟 · 未连接设备</span></header>
+  <p id="summary"></p>
+  <nav aria-label="回放控制">
+    <label>模拟场景<select id="scenario"></select></label>
+    <button id="play">播放模拟</button><button id="step">下一帧</button><button id="reset">重置</button>
+    <span id="frame"></span>
+  </nav>
+  <div id="tanks"></div>
+  <footer><span id="version"></span><span>每秒一帧 · 曲线显示一个模拟周期</span></footer>
+</main>
+<template id="tank">
+  <article>
+    <section><h2></h2><strong></strong></section>
+    <figure><div></div></figure>
+    <small>模拟液位趋势 (%)</small>
+    <svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">
+      <polyline fill="none" stroke="#197d8e" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      <line y1="0" y2="100" stroke="#da8121" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </article>
+</template>
+<script src="simulation.js"></script>
+<script>
+const byId = id => document.getElementById(id);
+const scenario = byId('scenario');
+const play = byId('play');
+byId('summary').textContent = simulation.summary;
+byId('version').textContent = simulation.version ? '外置示范 v' + simulation.version : '无外置包 · 初步模拟';
+if (simulation.model.primaryColor) document.body.style.setProperty('--brand', simulation.model.primaryColor);
+for (const name of Object.keys(simulation.scenarios)) scenario.add(new Option(name, name));
+const cards = simulation.objects.map(name => {
+  const card = byId('tank').content.firstElementChild.cloneNode(true);
+  card.querySelector('h2').textContent = name;
+  byId('tanks').append(card);
+  return card;
+});
+let frame = 0, timer = null;
+function draw() {
+  const values = simulation.scenarios[scenario.value];
+  frame %= values.length;
+  byId('frame').textContent = '第 ' + (frame + 1) + ' / ' + values.length + ' 帧';
+  const x = i => 300 * i / (values.length - 1);
+  cards.forEach((card, index) => {
+    const series = values.map((_, i) => values[(i + index) % values.length]);
+    const current = series[frame] + '%';
+    card.querySelector('strong').textContent = current;
+    card.querySelector('figure div').style.height = current;
+    card.querySelector('polyline').setAttribute('points', series.map((v, i) => x(i) + ',' + (100 - v)).join(' '));
+    for (const attr of ['x1','x2']) card.querySelector('line').setAttribute(attr, x(frame));
+  });
+}
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  play.textContent = '播放模拟';
+}
+function next() { frame++; draw(); }
+play.onclick = () => {
+  if (timer !== null) return pause();
+  timer = setInterval(next, 1000);
+  play.textContent = '暂停模拟';
+};
+byId('step').onclick = () => { pause(); next(); };
+byId('reset').onclick = scenario.onchange = () => { pause(); frame = 0; draw(); };
+draw();
+</script>
+</html>

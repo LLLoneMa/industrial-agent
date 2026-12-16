@@ -1,12 +1,13 @@
 # 维护
 
+安装步骤见[接入说明](setup.md)。修改资料处理或示范生成逻辑时，请核对[行业选择与一致性检查](../references/industry-planning.md)。
+
 角色文档只声明职责、能力和技能调用时机；角色索引只保存描述。不按角色建立技能组。技能平铺在 skills/<name>/SKILL.md，入口只写触发条件、执行步骤及必要链接；通用规则放 references，技能独有资料留在该技能内。每个技能应明确参考资料的读取时机、适用范围和相对链接，不能只列“相关资料”；按任务读取，避免预加载全部参考。
 
 新增技能前先判断能否扩展现有技能，避免一个步骤一个技能。外部技能在 skills.json 声明固定仓库、版本与路径，许可和来源写入 THIRD-PARTY-NOTICES.md，不复制整个上游仓库。可选大资料不进入默认安装。交付格式统一使用 references/delivery.md，不为每项任务创建模板目录或文档。
 
 ```sh
 python3 -B scripts/validate.py
-python3 -B -m unittest discover -s scripts -p 'test_*.py'
 python3 -B scripts/build.py --platform all --archives --output /tmp/industrial-assistant-review
 ```
 
@@ -20,15 +21,13 @@ Superpowers 的复用映射维护在 references/engineering-method.md，原版�
 
 HMI 全局样式的默认值维护在 [变量样板](../references/hmi/index.css)。改色后运行 `python3 -B scripts/hmi_palette.py`，同步首页色样、两份 Markdown 色表和本地 SVG 色块。保留 `hmi-palette` 标记，避免在标记范围内手改。用浏览器打开[样式预览](../references/hmi/preview.html)核对主题切换和复制结果。发布预览时保留同目录的样板文件。
 
-组件开发测试保留在本机 `local-tests/hmi/`，该目录由 `.gitignore` 排除，不提交到远程，也不进入宿主安装包。使用 Node >=20.19，在该目录安装开发依赖后运行 `pnpm test`；测试读取参考目录的实际源码。原始测试备份保留于本机 `.cache/ui-archive/`。本地测试与依赖不属于可迁移的助手资源，新克隆不会自动包含它们。
-
-文档维护时，安装规则以 docs/setup.md 为依据，跨项目读取与 OD 授权边界以 references/workflow.md 为依据，HMI 选型／变量缺失／组件参考以 references/hmi.md 为依据。README 面向使用者做简述，技能保留触发条件、执行动作和共同规则链接，不复制整段专项规则。源码 AGENTS.md 与导出入口统一使用 scripts/host_instructions.py 的 instruction_block 生成；更新入口后同步两者并校验。组件参考不附本地测试的约定仅限 references/hmi-common-components，仓库的 scripts/test_*.py 仍提交并在 CI 执行。
+文档维护时，安装规则以 docs/setup.md 为依据，跨项目读取与 OD 授权边界以 references/workflow.md 为依据，HMI 选型／变量缺失／组件参考以 references/hmi.md 为依据。README 面向使用者做简述，技能保留触发条件、执行动作和共同规则链接，不复制整段专项规则。源码 AGENTS.md 与导出入口统一使用 scripts/host_instructions.py 的 instruction_block 生成；更新入口后同步两者并校验。客户仓库仅维护产品源码与构建校验；开发测试、合成样本和内部验收记录在维护者本地保存，不进入 GitHub 文件树或下载包。
 
 ## 工程流程与资料维护
 
-首次完整接入与开发后说明维护的唯一规则源为 references/engineering-onboarding.md；客户资料到业务 reference 的职责在 references/customer-knowledge.md；工具发现、OD 生成／消费者同步、RT 构建和仿真生命周期在 references/project-tasks.md。使用现有 12 个自有 Skills 和统一 Agent 路由，3 个内置第三方设计 Skills 按需使用，不为每个步骤新增技能。
+首次完整接入与开发后说明维护的唯一规则源为 references/engineering-onboarding.md；客户资料到业务 reference 的职责在 references/customer-knowledge.md；工具发现、OD 生成／消费者同步、RT 构建和仿真生命周期在 references/project-tasks.md。使用现有 11 个通用自有 Skills 和统一 Agent 路由，3 个内置第三方设计 Skills 按需使用，不为每个步骤新增技能。
 
-industrial-requirements 维护业务语义，HMI 技能维护前端实现。可选行业示例、触屏／Vue／身份与 3D 方法按需引用。工程指南、客户点表与实际运行记录不作为公共发布资源，也不把原方法包安装器并列安装一遍。凹版金属部件模型随 gravure-metallic-parts 维护。凹版、转运和园区三个可运行模板及其锁文件随 hmi-screen-design 分发。
+industrial-requirements 维护业务语义，HMI 技能维护前端实现。可选行业示例、触屏／Vue／身份与 3D 方法按需引用。工程指南、客户点表与实际运行记录不作为公共发布资源，也不把原方法包安装器并列安装一遍。随包行业模板的归属见[技能目录](../skills/README.md)，生成流程与验收方法由对应技能维护。
 
 修改这些规则时同步入口与生成器，并验证各宿主完整包及独立技能的参考闭包。打包和单元测试只能证明分发结构、安装与保护行为，不能声称目标 IDE 的 OD 按钮或 Demo 运行已经验证。
 
@@ -50,7 +49,7 @@ output/
 
 使用已导出的安装目录或完整 ZIP 时，在 README 的通用安装提示词中将来源改为该本地目录或下载 URL，要求 Agent 阅读包内安装说明并完成接入，无需自己执行安装脚本。
 
-构建目录 output/ 不提交源码，CI 每次 push／PR 自动校验、测试和生成下载包，供 Actions Artifacts 下载；不会在 git commit 时隐式构建或联网。维护者构建与发布步骤见 [维护规范](contributing.md)。
+构建目录 output/ 不提交源码，CI 每次 push／PR 自动校验和生成下载包，供 Actions Artifacts 下载；不会在 git commit 时隐式构建或联网。维护者构建与发布步骤见 [维护规范](contributing.md)。
 
 推送与 plugin.json 版本一致的 `v版本号` 标签，CI 会将相同命名的 ZIP 发布为 GitHub Release 附件。以下地址仅在对应正式 Release 已发布时可用：
 
@@ -72,7 +71,7 @@ https://github.com/LLLoneMa/industrial-agent/releases/latest/download/industrial
 agents/        统一工业助手入口和四角色职责
 skills/        平铺自有技能
 references/    工业流程、专项规则与可选组件参考
-scripts/       安装、校验、导出与测试
+scripts/       安装、校验与导出
 docs/          接入和维护说明
 ```
 
@@ -97,11 +96,11 @@ README 仅面向使用者，说明产品能力、安装、资料准备和任务�
 | 将启动按钮改为长按且改变发送方式 | 识别命令语义影响，核对现有绑定和命令契约，必要时跨端验证；不能按视觉小修改豁免。 |
 | 根据新工艺开发整套 HMI／RT | 工艺需求、工程关联、设计与依赖、实际实现及相关验证，必要 OD 生成同步按任务范围和真实工具执行。 |
 
-对外入口仅 industrial-agent。维护 Copilot 角色时，主入口 user-invocable 为 true，内部四角色为 false，全部保留 disable-model-invocation: false；来源包装、原生包和兼容入口必须一致。其他宿主保留原生子代理格式，不照搬 Copilot 字段。角色不是额外用户技能，通用包只导出 15 个随包技能。内部技术标识保持兼容，展示名使用工艺与方案工程师。
+对外入口仅 industrial-agent。维护 Copilot 角色时，主入口 user-invocable 为 true，内部四角色为 false，全部保留 disable-model-invocation: false；来源包装、原生包和兼容入口必须一致。其他宿主保留原生子代理格式，不照搬 Copilot 字段。角色不是额外用户技能，通用包只导出 14 个通用技能。内部技术标识保持兼容，展示名使用工艺与方案工程师。
 
 ## 第三方技能清单与审核
 
-skills.json 是全部外部技能的固定来源清单。bundled: true 的三项设计技能完整保存在 skills/，包含许可、数据、脚本和 provenance.json；自有／外部名称仅允许这些已声明的内置项重叠，构建核对其来源摘要。不要在复制技能时运行其脚本或添加全局 hooks，也不要改写上游正文掩盖版本来源。新增外部依赖必须登记完整来源；独立用户版本不受插件固定版本约束。
+skills.json 是全部外部技能的固定来源清单。bundled: true 的三项设计技能的运行资源保存在 skills/，包含许可、数据、运行脚本和 provenance.json；省略的上游开发测试及原始摘要记录在 export_adjustments.omitted_development_files；自有／外部名称仅允许这些已声明的内置项重叠，构建核对其来源摘要。不要在复制技能时运行其脚本或添加全局 hooks，也不要改写上游正文掩盖版本来源。新增外部依赖必须登记完整来源；独立用户版本不受插件固定版本约束。
 
 | 来源分类 | 技能 |
 | --- | --- |
@@ -112,3 +111,48 @@ skills.json 是全部外部技能的固定来源清单。bundled: true 的三项
 上游 using-superpowers／brainstorming／writing-plans 等名称仅标识已有参考方法的借鉴来源，不是额外安装依赖。来源选择统一适用于上述全部外部技能，代码返回单一来源、路径及冲突信息；用户指定路径不自动换版本。测试应验证优先级、内置离线可用、同名不覆盖、不重复下载、资源完整与卸载保留用户副本。
 
 维护技能触发条件时区分职责与任务：角色所属、技术栈命中和已内置都不是单独启用理由；先看名称／简介，只有本次具体用途触发才读正文／补齐来源。不得通过预读所有角色、逐份比较所有技能正文或把完整会话复制给子代理来实现选路。
+
+## 外置行业资源维护
+
+**一份产品源码，分别交付核心和各行业包。** GitHub 仓库保留完整产品源码，客户安装时只取对应宿主的核心 ZIP。若客户习惯粘贴 Git 地址，提供只含该版本核心文件的独立发布仓库。不能用开发仓库地址承诺按需下载。
+
+| 变更 | 修改位置 | 需重新交付 |
+| --- | --- | --- |
+| 工程接入、角色、通用技能、校验与获取逻辑 | agents/、通用 skills/、references/、scripts/ | 受影响的核心包 |
+| 污水处理液位回放 | [模拟数据](../references/industries/wastewater.json)和 [页面](../references/industries/level.html.in) | 污水处理 ZIP 和签名索引 |
+| 转运、园区三维示例 | hmi-screen-design/examples/industrial-3d 下的 presets、spatial 和生成器 | 相应 ZIP 和签名索引。共享文件变更时复核所有引用包 |
+
+### 更新一个模板
+
+1. 在原目录维护唯一源码。按[打包输入](../scripts/package_industries.py)检查依赖。兼容的静态新行业在 templates/行业标识/ 中提供 index.html、README.md 和静态资源。登记别名、format 为 zip、dependencies 为 {"template":1}、sources 为 {"offline":true}，验证解压后的隔离示范。需要新增生成器、资料解析能力或模块契约时再更新核心及测试。没有专用适配器的行业仍能按资料做通用开发。
+2. 在[行业索引](../references/industries/registry.json)的 releases 下新增版本，保留旧版本及摘要，更新 preferred。新条目的 sha256 可先留空。凹印和污水处理同步更新各自清单的 version。不要复用已交付版本号。插件兼容范围包含 min，不包含 before。
+3. 在新的空输出位置运行下列前两条命令。核对 ZIP 文件列表、来源、许可、业务变更、版本及摘要。只将审核过的条目合入源码索引，保留本地维护的 distribution。凹印的 modules 清单包含各模块摘要及依赖，不能省略。review 仅生成候选文件，不会自动修改受信索引。用最终索引运行校验和交付检查。
+
+```sh
+python3 -B scripts/package_industries.py --review --output "$REVIEW"
+git diff --no-index references/industries/registry.json "$REVIEW/registry.json"
+python3 -B scripts/validate.py
+```
+
+比较有差异时 git diff 返回 1。完整构建用 `python3 -B scripts/build.py --platform all --archives`。核心在 archives/，各独立包和单独的 SHA256SUMS 在 archives/industries/。打包会重算摘要，源码与索引不一致即失败。CI 另存 output/agent-plugin/ 为 plugin-core，供维护者交付单独的 Plugins 安装源。行业文件单独存为 industry-packs 构建产物，现有核心发布任务不上传行业包。旧版文件需在分发端保留，构建目录只输出每项当前首选版本。兼容的污水处理 1.0.0 单文件格式仍可按原摘要导入。
+
+4. 先在隔离来源检验首次获取、断网命中、错误包拒绝和客户定制保留。在维护者环境签名，完成验证和发布授权后，先提供新行业文件，最后更新签名索引。已有工程仍固定原版本。
+
+### 公开下载与独立索引
+
+1. 首次交付前，在核心的 registry.json 顶层 distribution 配置 online 和 publicKey，可选 intranet。online 为公开的 HTTPS 根地址，例如由维护方在 GitHub 上托管的静态目录，提供无登录、无重定向的文件直链。publicKey 是 Ed25519 原始公钥的 64 位小写十六进制表示。仓库当前未配置正式地址或密钥。客户不需要访问开发仓库，也不需要签名私钥或 GitHub 令牌。
+2. 在维护方可信环境为已审核的构建签名。由密钥存储向签名进程注入 INDUSTRIAL_AGENT_SIGNING_KEY，值为 32 字节 Ed25519 私钥种子的 64 位小写十六进制表示，不写入命令行、仓库或日志。使用比已发布修订号更大的正整数，不复用修订号。签名工具复核公钥、候选索引和每个首选版的文件摘要，拒绝覆盖已有签名文件。
+
+```sh
+python3 -B scripts/sign_catalog.py --folder "$OUT/archives/industries" --revision "$REVISION"
+```
+
+3. 只向公开目录提供审核过的 ZIP、modules/ 子目录和 catalog.signed.json，保留旧版文件。索引只含公共元数据，不分发私钥或客户资料。下载过程不依赖私有仓库权限。维护者必须有公开分发内容的权利。签名用于确认来源及完整性，任何人均可读取已发布资产。签名和本地构建均不自动发布。
+4. 配有该地址和公钥的核心在需要发现模板时刷新索引。兼容的新行业与版本无需重新安装核心。更新地址、公钥或运行能力需交付新核心。索引冲突、别名冲突、重写旧包、签名错误均停止本次获取，旧工程和旧缓存保留。独立版本的校验与业务适配分别验收。
+
+### 配置分发来源
+
+- 离线或共享目录按原文件名放置需要的包，例如 gravure-1.0.5.zip。在 Agent 环境将 INDUSTRIAL_AGENT_PACKS 设为该目录的绝对路径。可只给客户准备其需要的行业包。独立模块保留 modules/ 子目录，使用新增索引时附带签名文件。
+- 企业内网或公网通过核心内的 distribution 登记根地址。索引中的 sources 仅声明允许离线导入，不能改变核心指定的地址。地址不带凭据、查询串或片段，不跟随重定向。仅 127.0.0.1 可用于 HTTP 隔离测试。未配置正式服务器时使用离线渠道。
+- 客户只描述需求。Agent 按[行业资源流程](../references/industry-planning.md)调用 sync 或 fetch。先核对指定版本、工程版本、首选版本，再查匹配缓存。自动获取按离线目录、内网、在线的顺序选第一个已配置的来源。失败即报告，不跨渠道回退。问答和普通局部改动不取包。
+- 凹印及三维包包含生成脚本，必须从已审核的受信清单验证 SHA-256、版本、依赖和文件内容后使用。下载和解包不运行脚本。不得把客户工程、原始资料、凭据、构建依赖或重复基础 Demo 打入行业包。不要从下载内容自动采信新摘要。

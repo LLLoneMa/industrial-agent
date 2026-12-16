@@ -147,6 +147,11 @@ def initialize(destination, selected=None, plan=False, offline=False, update=Fal
 def discovery_roots(destination, host=None, workspace=None, search_dirs=()):
     """Explicit host-known roots, project/user skills, then our install/source fallback."""
     roots = list(search_dirs)
+    if host == 'cline':
+        roots.append(Path.home() / '.cline/skills')
+        if workspace:
+            roots.extend(Path(workspace) / folder for folder in
+                         ('.cline/skills', '.clinerules/skills', '.claude/skills'))
     if workspace and host in HOST_PATHS:
         current = Path(workspace).resolve()
         # Only walk the supplied project; stop at the Git boundary.
@@ -389,7 +394,7 @@ def main(argv=None):
         return 1
     global JSON_EVENTS
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--host', choices=(*HOST_PATHS, 'custom'), required=True)
+    parser.add_argument('--host', choices=(*HOST_PATHS, 'cline', 'custom'), required=True)
     parser.add_argument('--workspace', type=Path, help='默认目标：整个业务根目录，仅安装一套助手')
     parser.add_argument('--native-workspace-root', action='store_true', help='仅将专用配置根加入 workspace，内部使用原生 .github 布局')
     parser.add_argument('--attach-assistant-folder', type=Path, help='将 .github 助手目录加入当前 workspace 并配置搜索位置，不加入整个业务根目录')
@@ -414,6 +419,12 @@ def main(argv=None):
     parser.add_argument('--report', type=Path, help='Optional machine-readable result file')
     argv = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(argv)
+    if args.host == 'cline':
+        if not args.ensure or not args.workspace or args.dest or not args.workspace.is_dir():
+            parser.error('Cline 仅使用 --ensure --skill NAME --workspace 已打开的工作区，安装入口请使用交付包 install.py')
+        args.dest = args.workspace / '.cline/skills'
+        if args.workspace.is_symlink() or args.dest.parent.is_symlink() or args.dest.is_symlink():
+            parser.error('Cline 工作区和技能目录不能为链接')
     JSON_EVENTS = args.events_json
     if args.accept_local_rules and (not args.update or not args.workspace or args.skill or args.plan):
         parser.error('--accept-local-rules 仅用于显式升级整个工程入口')
@@ -463,7 +474,7 @@ def main(argv=None):
         return int(failed)
     if args.workspace:
         args.workspace = args.workspace.resolve()
-        if any(part in {'.agents', '.codex', '.github', '.claude', '.codebuddy', 'node_modules'}
+        if any(part in {'.agents', '.codex', '.github', '.claude', '.cline', '.codebuddy', 'node_modules'}
                for part in args.workspace.parts):
             parser.error('--workspace 必须是业务项目根目录，不能指向宿主配置或依赖目录')
         emit('workspace', path=str(args.workspace), message='目标业务项目根目录；请核对该路径与宿主打开的工作区一致')

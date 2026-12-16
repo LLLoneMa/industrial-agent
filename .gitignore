@@ -10,3 +10,13 @@ node_modules/
 
 # 本机组件开发测试，不进入版本库或发布产物
 /local-tests/
+
+# 本地开发回归与验收资料不进入客户源码
+/scripts/test_*
+/scripts/fixtures/
+/scripts/verify_delivery.py
+/scripts/verify_lifecycle.py
+/scripts/verify_gravure_ui.cjs
+/scripts/verify_upgrade_ui.cjs
+/skills/*/tests/
+/skills/*/scripts/tests/

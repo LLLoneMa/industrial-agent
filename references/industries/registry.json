@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "industries": [
+    {
+      "id": "wastewater",
+      "aliases": [
+        "污水处理",
+        "污水处理厂",
+        "wastewater treatment",
+        "污水厂",
+        "废水处理"
+      ],
+      "preferred": "1.1.0",
+      "releases": {
+        "1.0.0": {
+          "sha256": "c1544d76ff152b6a5edcfaab2536319713b330a767024d1c98822ae08c208716",
+          "plugin": {
+            "min": "0.14.0",
+            "before": "1.0.0"
+          },
+          "dependencies": {
+            "level-playback": 1
+          },
+          "sources": {
+            "offline": true
+          }
+        },
+        "1.1.0": {
+          "format": "zip",
+          "sha256": "c543d2c5cb3c9bac67a4f63daed4d1fc36d957e60226a0d219e25344d9e94e8f",
+          "plugin": {
+            "min": "0.14.0",
+            "before": "1.0.0"
+          },
+          "dependencies": {
+            "level-playback": 1
+          },
+          "sources": {
+            "offline": true
+          }
+        }
+      }
+    },
+    {
+      "id": "transfer",
+      "aliases": [
+        "转运作业",
+        "转运",
+        "输送线",
+        "环形输送线"
+      ],
+      "preferred": "1.0.0",
+      "releases": {
+        "1.0.0": {
+          "format": "zip",
+          "sha256": "e6bbf840db4edff18ed5db286e715937c76ab8f622c2371a989799efe07c708a",
+          "plugin": {
+            "min": "0.14.0",
+            "before": "1.0.0"
+          },
+          "dependencies": {
+            "spatial": 1
+          },
+          "sources": {
+            "offline": true
+          }
+        }
+      }
+    },
+    {
+      "id": "campus",
+      "aliases": [
+        "园区",
+        "园区三维"
+      ],
+      "preferred": "1.0.0",
+      "releases": {
+        "1.0.0": {
+          "format": "zip",
+          "sha256": "51ab92507eb5dc3c7c7e84b2adfe13a6d7e8507a04586ab9619351f895b1ef23",
+          "plugin": {
+            "min": "0.14.0",
+            "before": "1.0.0"
+          },
+          "dependencies": {
+            "spatial": 1
+          },
+          "sources": {
+            "offline": true
+          }
+        }
+      }
+    }
+  ]
+}

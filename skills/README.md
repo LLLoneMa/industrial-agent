@@ -1,9 +1,9 @@
 # 技能目录
 
-15 项随包技能采用同级目录，其中有 12 项项目技能和 3 项第三方设计技能。随包提供不代表每次读取，角色不复制技能。
+源码保留 15 项技能，核心包含 11 项通用项目技能和 3 项第三方设计技能。既有 gravure-metallic-parts 资产保留在源码中，行业专项资产不进入核心下载包。
 
 - [gravure-metallic-parts](gravure-metallic-parts/SKILL.md)（凹版印刷机金属部件与八色整线模型）
-- [hmi-development](hmi-development/SKILL.md)
+- [hmi-development](hmi-development/SKILL.md)（HMI 功能与应用开发）
 - [hmi-device-integration](hmi-device-integration/SKILL.md)
 - [hmi-domain-modeling](hmi-domain-modeling/SKILL.md)
 - [hmi-screen-design](hmi-screen-design/SKILL.md)

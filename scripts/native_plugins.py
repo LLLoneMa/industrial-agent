@@ -9,14 +9,23 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
+import plugin_recovery as recovery
 
 HOSTS = ('copilot', 'codex', 'claude-code', 'workbuddy')
 MARKER = '.industrial-native-plugin.json'
 
 
 def write(path, text):
+    recovery.ordinary(path)
+    if path.exists() and not path.stat().st_mode & 0o222:
+        raise PermissionError('配置不可写，未修改：' + str(path))
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding='utf-8')
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        staged = Path(tmp) / 'file'
+        staged.write_bytes(text.encode('utf-8'))
+        staged.chmod(path.stat().st_mode & 0o777 if path.exists() and path.name != MARKER else 0o600)
+        staged.replace(path)
 
 
 def hashes(root):
@@ -27,13 +36,13 @@ def hashes(root):
 
 
 def populate_native(host, destination, include_ui=False):
-    from build import ROOT, copy_runtime, load_roles, skill_sources
+    from build import ROOT, IGNORE, core_ignore, copy_runtime, load_roles, skill_sources
     from host_instructions import agent_fields
     from conformance import frontmatter, load_manifest, validate_tree
     ROOT = ROOT.resolve()
     copy_runtime(destination, include_ui)
     for name, source in skill_sources().items():
-        shutil.copytree(source, destination / 'skills' / name)
+        shutil.copytree(source, destination / 'skills' / name, ignore=core_ignore)
         entry = destination / 'skills' / name / 'SKILL.md'
         entry.write_text(entry.read_text().replace('../../agents/', '../../role-sources/'))
     manifest = load_manifest(ROOT / 'plugin.json')
@@ -69,7 +78,7 @@ def populate_native(host, destination, include_ui=False):
         for marker in ('.codebuddy-plugin', '.workbuddy-plugin'):
             write(destination / marker / 'plugin.json', json.dumps(identity, ensure_ascii=False, indent=2) + '\n')
     # Runtime source used only for optional project compatibility installation.
-    shutil.copytree(ROOT / 'agents', destination / 'role-sources')
+    shutil.copytree(ROOT / 'agents', destination / 'role-sources', ignore=IGNORE)
     validate_native(host, destination)
 
 
@@ -108,7 +117,7 @@ def merged_json(path, additions):
     from editor_workspace import Document
     if path.is_symlink():
         raise ValueError('保留符号链接配置：' + str(path))
-    original = path.read_text(encoding='utf-8-sig') if path.exists() else '{}\n'
+    original = path.read_bytes().decode('utf-8-sig') if path.exists() else '{}\n'
     text = original
     for keys, value in additions:
         data = Document(text).data
@@ -164,9 +173,9 @@ def prepare_registration(host, workspace, plugin, editor=None):
         merge(marketplace, [(('name',), market), (('plugins',), [item])])
         import tomllib
         config = workspace / '.codex/config.toml'
-        if config.is_symlink():
+        if config.is_symlink() or not config.resolve().is_relative_to(workspace):
             raise ValueError('保留符号链接 Codex 配置')
-        old = config.read_text() if config.exists() else ''
+        old = config.read_bytes().decode('utf-8-sig') if config.exists() else ''
         data = tomllib.loads(old)
         key = 'industrial-agent@' + market
         existing = data.get('plugins', {}).get(key)
@@ -184,6 +193,14 @@ def prepare_registration(host, workspace, plugin, editor=None):
         settings = workspace / ('.claude' if host == 'claude-code' else '.codebuddy') / 'settings.local.json'
         merge(settings, [(('extraKnownMarketplaces', market, 'source'), {'source': 'directory', 'path': str(workspace)}),
                          (('enabledPlugins', 'industrial-agent@' + market), True)])
+    # Preserve the original UTF-8 BOM and line endings while the plugin is installed.
+    for index, (path, old, new) in enumerate(changes):
+        if old != new and path.exists():
+            if '\r\n' in old:
+                new = new.replace('\r\n', '\n').replace('\n', '\r\n')
+            if path.read_bytes().startswith(b'\xef\xbb\xbf'):
+                new = '\ufeff' + new
+            changes[index] = (path, old, new)
     return changes
 
 
@@ -226,7 +243,7 @@ def copilot_install_request(source, workspace, editor=None, plan=False, check=Fa
     if business:
         from project_docs import source_inbox
         print('客户资料入口：' + str(source_inbox(business, create=True)))
-    print('待宿主操作：在 Agent Customizations → Plugins → Workspace → + 输入上述 source，或通过宿主可用命令发起。仓库 URL 也可作为来源。遵循宿主信任确认；未在宿主确认前不能报告安装完成。')
+    print('待宿主操作：在 Agent Customizations → Plugins → Workspace → + 输入上述 source，或通过宿主可用命令发起。仅含核心的发布仓库 URL 也可作为来源。遵循宿主信任确认；未在宿主确认前不能报告安装完成。')
     return 2
 
 
@@ -246,7 +263,12 @@ def main(argv=None):
     parser.add_argument('--workbuddy-api-url', help='宿主明确提供且确认属于当前桌面会话的 HTTP API 地址；不扫描端口')
     parser.add_argument('--workbuddy-token-env', help='已有授权环境变量名；不传令牌值、不读取私有凭据文件')
     parser.add_argument('--development-register', action='store_true', help='仅 Copilot 开发调试：显式写 chat.pluginLocations；不是宿主原生安装')
+    parser.add_argument('--recovery-status', action='store_true', help='仅输出中断安装状态及路径，不输出配置正文')
+    parser.add_argument('--recover', action='store_true', help='恢复当前配置根的中断安装/更新/卸载，保留客户后续修改')
     args = parser.parse_args(argv)
+    lock = None
+    transaction_started = False
+    allowed = set()
     try:
         if (args.workbuddy_api_url or args.workbuddy_token_env) and args.host != 'workbuddy':
             raise ValueError('WorkBuddy 运行时参数不能用于其他宿主')
@@ -261,6 +283,26 @@ def main(argv=None):
                 raise ValueError('--editor-workspace 仅用于 Copilot 当前工作区')
         if not workspace.is_dir() or workspace == Path(workspace.anchor) or workspace.name in ('.github', '.claude', '.codex', '.codebuddy'):
             raise ValueError('需要明确的业务／工作区配置根')
+        allowed = {workspace / name for name in ('.vscode/settings.json', '.agents/plugins/marketplace.json',
+                   '.codex/config.toml', '.claude-plugin/marketplace.json', '.claude/settings.local.json',
+                   '.codebuddy-plugin/marketplace.json', '.codebuddy/settings.local.json')}
+        if args.editor_workspace:
+            allowed.add(args.editor_workspace)
+        if args.recovery_status or args.recover:
+            if any((args.plan, args.check, args.update, args.uninstall, args.workbuddy_api_url)) or (args.recovery_status and args.recover):
+                raise ValueError('恢复/状态查询应单独执行')
+            if args.recovery_status:
+                print(json.dumps(recovery.status(workspace, allowed), ensure_ascii=False, indent=2))
+                return 0
+            lock = recovery.locked(workspace); lock.__enter__()
+            report = recovery.restore(workspace, args.host, allowed, hashes, MARKER)
+            print(json.dumps(report, ensure_ascii=False, indent=2))
+            return int(report['status'] == 'conflict')
+        if not (args.plan or args.check) and (args.host != 'copilot' or args.development_register):
+            if not args.uninstall:
+                validate_native(args.host, args.source.resolve())
+            lock = recovery.locked(workspace); lock.__enter__()
+        recovery.assert_ready(workspace)
         source = args.source.resolve()
         if args.development_register and args.host != 'copilot':
             raise ValueError('--development-register 仅用于 Copilot 开发调试')
@@ -288,28 +330,41 @@ def main(argv=None):
                     raise ValueError('注册配置已变化，保留插件并说明人工处理：' + str(path))
             for relative, digest in previous.get('bridges', {}).items():
                 path = workspace / relative
-                if not path.resolve().is_relative_to(workspace / '.codex/agents'):
+                if (path.parent != workspace / '.codex/agents' or path.resolve() != path
+                        or path.suffix != '.toml'):
                     raise ValueError('桥接路径越界')
                 if path.is_symlink() or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                     raise ValueError('子代理桥接已变化，保留插件：' + str(path))
             if args.plan:
                 print('卸载预览：仅移除未修改的原生插件、注册配置和受管桥接；保留业务 docs 与源码')
                 return 0
-            for item in previous.get('registrations', []):
-                path = Path(item['path'])
-                if item['existed']:
-                    write(path, item['original'])
-                else:
+            changes_to_restore = {Path(item['path']): item['original'].encode() if item['existed'] else None
+                                  for item in previous.get('registrations', [])}
+            changes_to_restore.update({workspace / name: None for name in previous.get('bridges', {})})
+            changes_to_restore[marker] = None
+            rollback = workspace / ('.industrial-previous-' + uuid.uuid4().hex)
+            recovery.begin(workspace, args.host, rollback, None, previous, changes_to_restore, MARKER)
+            transaction_started = True
+            target.rename(rollback)
+            recovery.sync_dir(workspace)
+            for path, content in changes_to_restore.items():
+                if path == marker:
+                    continue
+                recovery.check_current(workspace, path)
+                if content is None:
                     path.unlink()
-            for relative in previous.get('bridges', {}):
-                (workspace / relative).unlink()
-            shutil.rmtree(target)
+                else:
+                    write(path, content.decode())
+            recovery.finish(workspace, 'committed')
+            transaction_started = False
+            shutil.rmtree(rollback)
             print('原生插件已卸载；业务 docs、源码及运行环境保留，宿主新会话核对退出。')
             return 0
         if args.check:
             source = target
         # Validate package resources and identity before registration.
-        validate_native(args.host, source)
+        if args.plan or args.check:
+            validate_native(args.host, source)
         changes = prepare_registration(args.host, workspace, target, args.editor_workspace)
         bridges = codex_bridges(workspace, target if args.check else source) if args.host == 'codex' else []
         # Bridge rendering must always reference the final plugin root.
@@ -317,7 +372,7 @@ def main(argv=None):
             bridges = [(path, text.replace(str(source), str(target))) for path, text in bridges]
         owned_bridges = previous.get('bridges', {}) if previous else {}
         for path, text in bridges:
-            if path.is_symlink() or not path.resolve().is_relative_to(workspace) or (path.exists() and path.read_text() != text and hashlib.sha256(path.read_bytes()).hexdigest() != owned_bridges.get(str(path.relative_to(workspace)))):
+            if path.resolve() != path or path.is_symlink() or (path.exists() and path.read_text() != text and hashlib.sha256(path.read_bytes()).hexdigest() != owned_bridges.get(str(path.relative_to(workspace)))):
                 raise ValueError('原生角色桥接存在用户修改：' + str(path))
         if args.check:
             if not previous or previous.get('files') != hashes(target):
@@ -343,57 +398,75 @@ def main(argv=None):
         incoming = hashes(source)
         if previous and previous['files'] != incoming and not args.update:
             raise ValueError('插件版本变化，请显式 --update；不自动升级')
+        # A matching bridge may predate this installation. Never claim it on a later update.
+        bridges = [(path, text) for path, text in bridges
+                   if not path.exists() or str(path.relative_to(workspace)) in owned_bridges]
         # Preflight every destination and keep rollback data until all writes finish.
-        registrations = previous.get('registrations', []) if previous else []
+        registrations = list(previous.get('registrations', [])) if previous else []
         snapshots = {}
         for path, old, new in changes:
             if path.with_name(path.name + '.industrial-plugin.bak').is_symlink():
                 raise ValueError('配置备份为符号链接')
+            legacy = path.with_name(path.name + '.industrial-plugin.bak')
+            if legacy.exists():
+                mode = legacy.stat().st_mode & 0o777
+                warning = '，宽于仅当前用户访问' if mode & 0o077 else ''
+                print(f'保留旧配置备份：{legacy}，权限 {mode:04o}{warning}；旧副本未删除或采用，请按保密要求核实访问权限。', file=sys.stderr)
+            if old != new and path.exists() and not path.stat().st_mode & 0o222:
+                raise PermissionError('配置不可写，未修改：' + str(path))
             snapshots[path] = path.read_bytes() if path.exists() else None
             current = snapshots[path].decode('utf-8-sig') if snapshots[path] is not None else '{}\n' if path.suffix == '.json' else ''
             if current != old:
                 raise ValueError('配置被其他操作修改：' + str(path))
             if not any(item['path'] == str(path) for item in registrations) and old != new:
-                registrations.append({'path': str(path), 'existed': path.exists(), 'original': old, 'sha256': hashlib.sha256(new.encode()).hexdigest()})
+                original = snapshots[path].decode('utf-8') if snapshots[path] is not None else old
+                registrations.append({'path': str(path), 'existed': path.exists(), 'original': original, 'sha256': hashlib.sha256(new.encode()).hexdigest()})
         for path, text in bridges:
             snapshots[path] = path.read_bytes() if path.exists() else None
+        receipt_text = json.dumps({'host': args.host, 'mode': 'development-registration' if args.development_register else 'native-registration-config', 'files': incoming, 'host_installed': 'not_verified', 'invocation_verified': False, 'registrations': registrations, 'bridges': {str(path.relative_to(workspace)): hashlib.sha256(text.encode()).hexdigest() for path, text in bridges}}, indent=2) + '\n'
+        outputs = {path: new.encode() for path, old, new in changes if old != new}
+        outputs.update({path: text.encode() for path, text in bridges})
+        outputs[marker] = receipt_text.encode()
         print('正在准备 industrial-agent 原生插件', flush=True)
         with tempfile.TemporaryDirectory(dir=workspace) as temporary:
-            rollback = Path(temporary) / 'previous'
+            # A second failure during recovery must not let temporary cleanup discard the old install.
+            rollback = workspace / ('.industrial-previous-' + Path(temporary).name)
+            if rollback.exists() or rollback.is_symlink():
+                raise ValueError('恢复路径已被占用，保留原安装')
+            recovery.begin(workspace, args.host, rollback, incoming, previous, outputs, MARKER)
+            transaction_started = True
             replaced = not previous or previous['files'] != incoming
             if replaced:
                 staged = Path(temporary) / 'plugin'
                 shutil.copytree(source, staged, ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
                 (staged / MARKER).unlink(missing_ok=True)
+                if hashes(staged) != incoming or (previous and hashes(target) != previous['files']):
+                    raise ValueError('复制期间插件内容已变化，保留原安装')
                 if target.exists():
                     target.rename(rollback)
-                staged.rename(target)
-            written = {}
-            try:
-                for path, old, new in changes:
-                    if old != new:
-                        if path.exists():
-                            backup = path.with_name(path.name + '.industrial-plugin.bak')
-                            if not backup.exists():
-                                backup.write_bytes(path.read_bytes())
-                        write(path, new)
-                        written[path] = new.encode()
-                for path, text in bridges:
-                    write(path, text)
-                    written[path] = text.encode()
-                write(marker, json.dumps({'host': args.host, 'mode': 'development-registration' if args.development_register else 'native-registration-config', 'files': incoming, 'host_installed': 'not_verified', 'invocation_verified': False, 'registrations': registrations, 'bridges': {str(path.relative_to(workspace)): hashlib.sha256(text.encode()).hexdigest() for path, text in bridges}}, indent=2) + '\n')
-            except OSError:
-                for path, content in written.items():
-                    if path.is_file() and path.read_bytes() == content:
-                        if snapshots[path] is None:
-                            path.unlink()
-                        else:
-                            path.write_bytes(snapshots[path])
-                if replaced:
-                    shutil.rmtree(target)
+                try:
+                    staged.rename(target)
+                except OSError:
                     if rollback.exists():
                         rollback.rename(target)
-                raise
+                    raise
+            for path, old, new in changes:
+                if old != new:
+                    # The owner-only receipt already holds the exact rollback bytes.
+                    # Never duplicate them next to potentially tracked settings.
+                    recovery.check_current(workspace, path)
+                    write(path, new)
+            for path, text in bridges:
+                recovery.check_current(workspace, path)
+                write(path, text)
+            write(marker, receipt_text)
+            if replaced and previous and rollback.exists():
+                if hashes(rollback) != previous['files'] or json.loads((rollback / MARKER).read_text()) != previous:
+                    raise ValueError('原安装在更新期间出现新改动，已保留：' + str(rollback))
+            recovery.finish(workspace, 'committed')
+            transaction_started = False
+            if replaced and previous and rollback.exists():
+                shutil.rmtree(rollback)
         if demo_root:
             print('客户资料入口：' + str(source_inbox(demo_root, create=True)))
         if args.host == 'workbuddy' and args.workbuddy_api_url:
@@ -409,8 +482,17 @@ def main(argv=None):
         print(('Copilot 开发注册完成（不是宿主原生安装）；' if args.development_register else '插件接入配置完成；') + '待宿主完成原生安装、组件发现及子代理调用；业务 docs 未修改。')
         return 2 if args.host in ('codex', 'workbuddy') else 0
     except (OSError, ValueError, KeyError) as error:
+        if transaction_started:
+            try:
+                report = recovery.restore(workspace, args.host, allowed, hashes, MARKER)
+                print(json.dumps(report, ensure_ascii=False), file=sys.stderr)
+            except (OSError, ValueError, KeyError) as restore_error:
+                print('安装恢复尚未完成，保留记录与旧安装：' + str(restore_error), file=sys.stderr)
         print('原生插件接入失败：' + str(error), file=sys.stderr)
         return 1
+    finally:
+        if lock is not None:
+            lock.__exit__(None, None, None)
 
 
 if __name__ == '__main__':
