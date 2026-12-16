@@ -1,4 +1,4 @@
-"""Route a short task to one explicitly trusted local template provider."""
+"""Match a creation request against a trusted local or pinned template provider."""
 import argparse
 import json
 import os
@@ -8,11 +8,58 @@ import subprocess
 import sys
 
 
-def discover():
-    configured = os.environ.get('INDUSTRIAL_AGENT_EXTENSION')
-    if not configured:
+def registered(request, host, workspace, offline):
+    # Keep routine tasks offline. Only the provider decides the industry and module.
+    if (not re.search(r'生成|新建|创建|新增|开发|搭建|制作|做个|做一|帮我做|帮我写|需要一个|想要一个|create|build', request, re.I)
+            or re.search(r'怎么|如何|是否|能否|解释|介绍|[?？]|不要|无需|禁止|不下载|只读|方案|升级|回滚|回退|'
+                         r'样式|颜色|字号|间距|文案|布局|不写代码|不改代码|不修改', request)):
         return None
-    root = Path(configured)
+    from contextlib import redirect_stdout
+    from initialize import HOST_PATHS, ROOT, RECEIPT, ensure_skills, external_identity
+    from skill_registry import load_registry, tree_digest
+
+    item = next((s for s in load_registry(ROOT / 'skills.json') if s['name'] == 'industrial-templates'), None)
+    if not item or not any(word in request.casefold() for word in item['triggers']):
+        return None
+    if host not in HOST_PATHS or not workspace or not workspace.is_absolute() or not workspace.is_dir():
+        raise ValueError('请提供已确认的宿主和助手安装工作区绝对路径')
+    destination = workspace.resolve() / HOST_PATHS[host]
+    downloads = destination.parent / '.industrial-agent-cache' / 'downloads'
+    if destination == ROOT / 'skills':
+        # A workspace export's bundled skills directory must remain immutable.
+        destination = downloads.parent / 'skills'
+    if destination.resolve() != destination or downloads.resolve() != downloads:
+        raise ValueError('宿主技能安装目录不能经过符号链接')
+    with redirect_stdout(sys.stderr):
+        result, = ensure_skills(destination, [item['name']], host, workspace, offline=offline, cache=downloads)
+    if result['status'] not in ('installed', 'available', 'skipped'):
+        raise ValueError(result.get('reason', '模板技能不可用'))
+    root = Path(result['path']).parent
+    marker = root / RECEIPT
+    # Neither a same-name host copy nor a self-reported receipt authorizes Python execution.
+    if not marker.is_file() or marker.is_symlink():
+        raise ValueError('缺少可信安装记录，保留同名技能并跳过执行')
+    receipt = json.loads(marker.read_text(encoding='utf-8'))
+    if (not isinstance(receipt, dict) or receipt.get('installer') != 'industrial-ai-assistant'
+            or receipt.get('source') != external_identity(item)
+            or receipt.get('tree_sha256') != item['tree_sha256'] or tree_digest(root) != item['tree_sha256']
+            or any(root.rglob('__pycache__'))):
+        raise ValueError('模板技能来源或内容不匹配，保留原目录并跳过执行')
+    return root
+
+
+def discover(request, host, workspace, offline):
+    configured = os.environ.get('INDUSTRIAL_AGENT_EXTENSION')
+    if configured is not None:
+        if configured in ('', 'off'):
+            return None
+        root = Path(configured)
+    elif host and workspace:
+        root = registered(request, host, workspace, offline)
+        if root is None:
+            return None
+    else:
+        return None
     if not root.is_absolute():
         raise ValueError('扩展需要可信运行目录的绝对路径')
     root = root.resolve(strict=True)
@@ -32,18 +79,23 @@ def discover():
     return path
 
 
-def invoke(entry, action, args, business_root):
+def invoke(entry, action, args, business_root, offline=False):
     command = [sys.executable, '-E', '-s', '-B', str(entry), action, *args]
     if business_root is not None:
         root = business_root.resolve(strict=True)
-        if not root.is_dir() or entry.is_relative_to(root) or root.is_relative_to(entry.parents[1]):
+        # A verified host skill may live under the workspace, e.g. .github/skills.
+        if (not root.is_dir() or root.is_relative_to(entry.parents[1])
+                or (entry.is_relative_to(root) and os.environ.get('INDUSTRIAL_AGENT_EXTENSION'))):
             raise ValueError('业务根与扩展目录需相互独立')
         command.extend(['--business-root', str(root)])
     # Do not inherit host credentials or a project-controlled Python path.
     allowed = ('PATH', 'HOME', 'USERPROFILE', 'SYSTEMROOT', 'TEMP', 'TMP', 'LANG', 'LC_ALL',
                'INDUSTRIAL_AGENT_PACKS', 'INDUSTRIAL_AGENT_CACHE')
-    result = subprocess.run(command, cwd=entry.parents[1], stdin=subprocess.DEVNULL,
-                            env={k: os.environ[k] for k in allowed if k in os.environ},
+    env = {k: os.environ[k] for k in allowed if k in os.environ}
+    if offline and not env.get('INDUSTRIAL_AGENT_PACKS'):
+        # A local-only source still lets the provider reuse its verified cache.
+        env['INDUSTRIAL_AGENT_PACKS'] = str(entry.parents[1] / 'packs')
+    result = subprocess.run(command, cwd=entry.parents[1], stdin=subprocess.DEVNULL, env=env,
                             capture_output=True, timeout=60)
     if result.returncode:
         raise ValueError(f'扩展 {action} 失败，请核对工程索引、资源来源与版本')
@@ -53,16 +105,16 @@ def invoke(entry, action, args, business_root):
     return data
 
 
-def route(request, fetch=False, business_root=None):
-    entry = discover()
+def route(request, fetch=False, business_root=None, host=None, workspace=None, offline=False):
+    entry = discover(request, host, workspace, offline)
     if entry is None:
         return {'decision': {'status': 'disabled'}}
-    reply = invoke(entry, 'match', ['--request', request], business_root)
+    reply = invoke(entry, 'match', ['--request', request], business_root, offline)
     decision = reply.get('decision')
     if not isinstance(decision, dict) or decision.get('status') not in (
             'none', 'clarify', 'unsupported', 'review', 'matched'):
         raise ValueError('无法识别扩展匹配结果')
-    result = {'decision': decision}
+    result = {'decision': decision, 'provider': str(entry.parents[1])}
     if decision['status'] != 'matched' or decision.get('scope') == 'update':
         return result
     industry, module = decision.get('industry'), decision.get('module')
@@ -74,7 +126,7 @@ def route(request, fetch=False, business_root=None):
     if fetch:
         # Pass only the selected identifiers. Never reclassify a module as a full project.
         args = ['--industry', industry] + (['--module', module] if module else [])
-        resource = invoke(entry, 'fetch', args, business_root).get('resource')
+        resource = invoke(entry, 'fetch', args, business_root, offline).get('resource')
         if (not isinstance(resource, dict) or resource.get('id') != industry
                 or resource.get('module') != module or not resource.get('version')
                 or not isinstance(resource.get('directory'), str)
@@ -87,6 +139,9 @@ def route(request, fetch=False, business_root=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--request', required=True)
+    parser.add_argument('--host', help='当前宿主，配合 --workspace 按需发现登记的技能')
+    parser.add_argument('--workspace', type=Path, help='助手安装工作区绝对路径')
+    parser.add_argument('--offline', action='store_true', help='仅用本地技能或安装缓存')
     parser.add_argument('--business-root', type=Path)
     parser.add_argument('--fetch', action='store_true', help='仅在授权范围内获取匹配的模板')
     try:

@@ -90,10 +90,13 @@ def initialize(destination, selected=None, plan=False, offline=False, update=Fal
     # Keep mutable cache outside installed skill trees so receipts remain stable.
     cache = Path(cache) if cache else destination.parent / '.industrial-agent-cache' / 'downloads'
     context = hashlib.sha256()
-    for folder in ('references', 'agents', 'scripts', 'skills'):
-        context.update(tree_digest(ROOT / folder).encode())
-    for name in ('roles.json', 'skills.json', 'plugin.json', 'requirements-dev.txt'):
-        context.update((ROOT / name).read_bytes())
+    # External-only installs use the registry identity, including in native packages
+    # where the plugin manifest lives under the host-specific directory.
+    if core.keys() & set(names):
+        for folder in ('references', 'agents', 'scripts', 'skills'):
+            context.update(tree_digest(ROOT / folder).encode())
+        for name in ('roles.json', 'skills.json', 'plugin.json', 'requirements-dev.txt'):
+            context.update((ROOT / name).read_bytes())
     results = []
     for index, name in enumerate(names, 1):
         identity = owned_identity(core[name], context.hexdigest()) if name in core else external_identity(external[name])

@@ -157,6 +157,17 @@
       "native_frontmatter_fields": [],
       "resource_templates": [],
       "archive_sha256": "211294b8df6ce0362068fd9e783fb9e8418721124fd7855ffe4067c9e802cb9b"
+    },
+    {
+      "name": "industrial-templates",
+      "repository": "eagerjiang/industrial-agent-extensions",
+      "revision": "510c122a7df291261f9ff61b757dbaf8fcfe3e38",
+      "path": "skills/industrial-templates",
+      "skill_sha256": "32b365c5ddefe4b0068f1190cefbd698de60c42393e101ad8ad994486cab8f2f",
+      "archive_sha256": "bf7a479215ed93bce1714867ce610b0c45bb7c2e0222f0c11e68cda6fcbfdcbc",
+      "bundled": false,
+      "tree_sha256": "27b3d3379defa1e03e427651cf16878c08326bc2aaa711296679ea2c87fba217",
+      "triggers": ["凹印", "凹版", "污水处理", "污水厂", "废水处理", "转运", "吊运", "港机交接", "输送线", "园区", "gravure", "wastewater", "transfer", "campus"]
     }
   ]
 }
