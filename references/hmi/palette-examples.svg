@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560" role="img" aria-labelledby="title desc">
+<title id="title">十组 HMI 配色微型界面对照</title>
+<desc id="desc">每组使用相同的画布、面板、读数、主操作按钮与双序列线，示例读数不是生产数据。</desc>
+<rect width="1000" height="560" fill="#F6F7F9"/>
+<g font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif">
+<g transform="translate(16 12)">
+<rect width="476" height="98" rx="8" fill="#EFF3F7" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#1C344D">配色1 · 雾蓝银白</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#FFFFFF"/>
+<text x="26" y="54" font-size="12" fill="#52677D">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#1C344D">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#285EAB" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#00786C" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#285EAB"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">主操作</text>
+</g>
+<g transform="translate(508 12)">
+<rect width="476" height="98" rx="8" fill="#F1F4F8" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#192A40">配色2 · 海军蓝与琥珀</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#FFFFFF"/>
+<text x="26" y="54" font-size="12" fill="#4F6178">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#192A40">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#F6B344" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#285EAB" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#F6B344"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#192A40">主操作</text>
+</g>
+<g transform="translate(16 122)">
+<rect width="476" height="98" rx="8" fill="#101B29" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#F0F6FC">配色3 · 石墨冰蓝</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#1D2D40"/>
+<text x="26" y="54" font-size="12" fill="#B4C6D9">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#F0F6FC">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#77C8FF" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#45D9CE" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#77C8FF"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#101B29">主操作</text>
+</g>
+<g transform="translate(508 122)">
+<rect width="476" height="98" rx="8" fill="#191826" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#F8F4FF">配色4 · 紫夜玫瑰</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#29263A"/>
+<text x="26" y="54" font-size="12" fill="#C9C3DE">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#F8F4FF">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#C8B6FF" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#F3B2C8" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#C8B6FF"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#191826">主操作</text>
+</g>
+<g transform="translate(16 232)">
+<rect width="476" height="98" rx="8" fill="#061C1B" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#F1FBF5">配色5 · 松绿香槟</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#103531"/>
+<text x="26" y="54" font-size="12" fill="#ACD0C7">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#F1FBF5">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#64E3B9" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#EDCB80" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#64E3B9"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#061C1B">主操作</text>
+</g>
+<g transform="translate(508 232)">
+<rect width="476" height="98" rx="8" fill="#F2EFE5" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#26392D">配色6 · 麦田暖白</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#FFFDF7"/>
+<text x="26" y="54" font-size="12" fill="#586558">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#26392D">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#256846" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#AC4E16" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#256846"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFDF7">主操作</text>
+</g>
+<g transform="translate(16 342)">
+<rect width="476" height="98" rx="8" fill="#ECF0FA" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#1A284C">配色7 · 冰灰靛青</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#FFFFFF"/>
+<text x="26" y="54" font-size="12" fill="#4E5F7E">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#1A284C">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#344DB0" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#9C5205" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#344DB0"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">主操作</text>
+</g>
+<g transform="translate(508 342)">
+<rect width="476" height="98" rx="8" fill="#E7F1F2" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#1A353F">配色8 · 瓷灰孔雀蓝</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#FFFFFF"/>
+<text x="26" y="54" font-size="12" fill="#44606A">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#1A353F">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#006864" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#354FAD" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#006864"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#FFFFFF">主操作</text>
+</g>
+<g transform="translate(16 452)">
+<rect width="476" height="98" rx="8" fill="#13161D" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#F8F6F4">配色9 · 深灰熔橙</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#252C36"/>
+<text x="26" y="54" font-size="12" fill="#C2C9D3">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#F8F6F4">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#FFAA60" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#8ED6FA" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#FFAA60"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#13161D">主操作</text>
+</g>
+<g transform="translate(508 452)">
+<rect width="476" height="98" rx="8" fill="#081D26" stroke="#8494A7" stroke-opacity=".35"/>
+<text x="14" y="24" font-size="16" font-weight="600" fill="#EEF9FB">配色10 · 深青荧绿</text>
+<rect x="14" y="34" width="448" height="52" rx="5" fill="#112F3C"/>
+<text x="26" y="54" font-size="12" fill="#B4CED4">线速度 · 示例</text>
+<text x="26" y="75" font-size="20" font-weight="600" fill="#EEF9FB">128.6 <tspan font-size="12">m/min</tspan></text>
+<path d="M190 68 L212 58 L236 61 L262 49 L290 53 L314 44" fill="none" stroke="#76E8DC" stroke-width="2.5"/>
+<path d="M190 75 L212 69 L236 72 L262 62 L290 65 L314 58" fill="none" stroke="#C5EF86" stroke-width="2"/>
+<rect x="354" y="45" width="94" height="30" rx="5" fill="#76E8DC"/>
+<text x="401" y="65" text-anchor="middle" font-size="13" font-weight="600" fill="#081D26">主操作</text>
+</g>
+</g></svg>

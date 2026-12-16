@@ -48,7 +48,7 @@
 
 ### 从图集提取的新增模板
 
-配色4–9复用现有参考图及其配色标注中的 HEX 值，不对抗锯齿像素逐点取色。保留原有配色1–3；大屏编号与通用配色编号分别使用。点击来源查看完整效果，在预览中切换主题并复制变量。状态色保持运行、预警、故障语义，并同时使用文字或图标。
+配色4–10复用现有参考图及其配色标注中的 HEX 值，不对抗锯齿像素逐点取色。保留原有配色1–3；大屏编号与通用配色编号分别使用。点击来源查看完整效果，在预览中切换主题并复制变量。状态色保持运行、预警、故障语义，并同时使用文字或图标。
 
 | 通用模板 | 来源参考 | 适用场景 | 画布 / 面板 / 主强调 / 第二序列 |
 | --- | --- | --- | --- |
@@ -59,28 +59,246 @@
 | 配色8 · 瓷灰孔雀蓝 | [大屏15](large-screen/S15-sorting.webp) | 测试分选；浅色设备监测 | `#E7F1F2` / `#FFFFFF` / `#006864` / `#354FAD` |
 | 配色9 · 深灰熔橙 | [大屏11](large-screen/S11-machine-energy.webp) | 注塑能耗；深色设备看板 | `#13161D` / `#252C36` / `#FFAA60` / `#8ED6FA` |
 
-在根元素设置 `data-hmi-palette="p4"` 至 `"p9"` 应用新增模板，配色4为紫色，配色5为深绿、配色6为暖白绿色、配色8为浅色青绿。图表第二序列使用 `--theme-series`；组件其余用途沿用下方变量。
+配色10 · 深青荧绿提取自[大屏12 · 晶圆清洗转运](large-screen/S12-wafer-transfer.webp)，适合深色清洗、流体与环境监测。
+
+在根元素设置 `data-hmi-palette="p4"` 至 `"p10"` 应用新增模板，配色4为紫色，配色5为深绿、配色6为暖白绿色、配色8为浅色青绿。图表第二序列使用 `--theme-series`；组件其余用途沿用下方变量。
 
 [打开样式预览](preview.html)可直接切换主题、查看色块和复制色值。下面每一行对应同一个 CSS 变量，切换主题后用途保持不变。
 
 <!-- hmi-palette:start -->
 
-| 用途 | CSS 变量 | 配色1 · 雾蓝银白 | 配色2 · 海军蓝与琥珀 | 配色3 · 石墨冰蓝 | 配色4 · 紫夜玫瑰 | 配色5 · 松绿香槟 | 配色6 · 麦田暖白 | 配色7 · 冰灰靛青 | 配色8 · 瓷灰孔雀蓝 | 配色9 · 深灰熔橙 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 画布底色 | `--theme-canvas` | ![](swatches/EFF3F7.svg) `#EFF3F7` | ![](swatches/F1F4F8.svg) `#F1F4F8` | ![](swatches/101B29.svg) `#101B29` | ![](swatches/191826.svg) `#191826` | ![](swatches/061C1B.svg) `#061C1B` | ![](swatches/F2EFE5.svg) `#F2EFE5` | ![](swatches/ECF0FA.svg) `#ECF0FA` | ![](swatches/E7F1F2.svg) `#E7F1F2` | ![](swatches/13161D.svg) `#13161D` |
-| 面板底色 | `--theme-panel` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/1D2D40.svg) `#1D2D40` | ![](swatches/29263A.svg) `#29263A` | ![](swatches/103531.svg) `#103531` | ![](swatches/FFFDF7.svg) `#FFFDF7` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/252C36.svg) `#252C36` |
-| 选中与主操作 | `--theme-primary` | ![](swatches/285EAB.svg) `#285EAB` | ![](swatches/F6B344.svg) `#F6B344` | ![](swatches/77C8FF.svg) `#77C8FF` | ![](swatches/C8B6FF.svg) `#C8B6FF` | ![](swatches/64E3B9.svg) `#64E3B9` | ![](swatches/256846.svg) `#256846` | ![](swatches/344DB0.svg) `#344DB0` | ![](swatches/006864.svg) `#006864` | ![](swatches/FFAA60.svg) `#FFAA60` |
-| 图表第二序列 | `--theme-series` | ![](swatches/00786C.svg) `#00786C` | ![](swatches/285EAB.svg) `#285EAB` | ![](swatches/45D9CE.svg) `#45D9CE` | ![](swatches/F3B2C8.svg) `#F3B2C8` | ![](swatches/EDCB80.svg) `#EDCB80` | ![](swatches/AC4E16.svg) `#AC4E16` | ![](swatches/9C5205.svg) `#9C5205` | ![](swatches/354FAD.svg) `#354FAD` | ![](swatches/8ED6FA.svg) `#8ED6FA` |
-| 主操作文字 | `--theme-on-primary` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/192A40.svg) `#192A40` | ![](swatches/101B29.svg) `#101B29` | ![](swatches/191826.svg) `#191826` | ![](swatches/061C1B.svg) `#061C1B` | ![](swatches/FFFDF7.svg) `#FFFDF7` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/13161D.svg) `#13161D` |
-| 正文与读数 | `--theme-text` | ![](swatches/1C344D.svg) `#1C344D` | ![](swatches/192A40.svg) `#192A40` | ![](swatches/F0F6FC.svg) `#F0F6FC` | ![](swatches/F8F4FF.svg) `#F8F4FF` | ![](swatches/F1FBF5.svg) `#F1FBF5` | ![](swatches/26392D.svg) `#26392D` | ![](swatches/1A284C.svg) `#1A284C` | ![](swatches/1A353F.svg) `#1A353F` | ![](swatches/F8F6F4.svg) `#F8F6F4` |
-| 辅助文字 | `--theme-text-secondary` | ![](swatches/52677D.svg) `#52677D` | ![](swatches/4F6178.svg) `#4F6178` | ![](swatches/B4C6D9.svg) `#B4C6D9` | ![](swatches/C9C3DE.svg) `#C9C3DE` | ![](swatches/ACD0C7.svg) `#ACD0C7` | ![](swatches/586558.svg) `#586558` | ![](swatches/4E5F7E.svg) `#4E5F7E` | ![](swatches/44606A.svg) `#44606A` | ![](swatches/C2C9D3.svg) `#C2C9D3` |
-| 深色导航底 | `--theme-nav` | ![](swatches/1C344D.svg) `#1C344D` | ![](swatches/1D2D43.svg) `#1D2D43` | ![](swatches/0B1420.svg) `#0B1420` | ![](swatches/191826.svg) `#191826` | ![](swatches/061C1B.svg) `#061C1B` | ![](swatches/26392D.svg) `#26392D` | ![](swatches/1A284C.svg) `#1A284C` | ![](swatches/1A353F.svg) `#1A353F` | ![](swatches/13161D.svg) `#13161D` |
-| 导航文字 | `--theme-on-nav` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/F0F6FC.svg) `#F0F6FC` | ![](swatches/F8F4FF.svg) `#F8F4FF` | ![](swatches/F1FBF5.svg) `#F1FBF5` | ![](swatches/FFFDF7.svg) `#FFFDF7` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/FFFFFF.svg) `#FFFFFF` | ![](swatches/F8F6F4.svg) `#F8F6F4` |
-| 焦点轮廓 | `--theme-focus` | ![](swatches/285EAB.svg) `#285EAB` | ![](swatches/192A40.svg) `#192A40` | ![](swatches/77C8FF.svg) `#77C8FF` | ![](swatches/C8B6FF.svg) `#C8B6FF` | ![](swatches/64E3B9.svg) `#64E3B9` | ![](swatches/256846.svg) `#256846` | ![](swatches/344DB0.svg) `#344DB0` | ![](swatches/006864.svg) `#006864` | ![](swatches/FFAA60.svg) `#FFAA60` |
-| ● 运行 | `--theme-running` | ![](swatches/087456.svg) `#087456` | ![](swatches/087456.svg) `#087456` | ![](swatches/62DBAC.svg) `#62DBAC` | ![](swatches/68DDB5.svg) `#68DDB5` | ![](swatches/74E5A1.svg) `#74E5A1` | ![](swatches/207049.svg) `#207049` | ![](swatches/0B7054.svg) `#0B7054` | ![](swatches/146D40.svg) `#146D40` | ![](swatches/7CE0AC.svg) `#7CE0AC` |
-| ▲ 预警 | `--theme-warning` | ![](swatches/985400.svg) `#985400` | ![](swatches/985400.svg) `#985400` | ![](swatches/FFD078.svg) `#FFD078` | ![](swatches/FFD57E.svg) `#FFD57E` | ![](swatches/FFD077.svg) `#FFD077` | ![](swatches/965211.svg) `#965211` | ![](swatches/915510.svg) `#915510` | ![](swatches/8C5204.svg) `#8C5204` | ![](swatches/FFD67F.svg) `#FFD67F` |
-| ◆ 故障 | `--theme-fault` | ![](swatches/BA303D.svg) `#BA303D` | ![](swatches/BA303D.svg) `#BA303D` | ![](swatches/FF9199.svg) `#FF9199` | ![](swatches/FF938C.svg) `#FF938C` | ![](swatches/FF938E.svg) `#FF938E` | ![](swatches/B93737.svg) `#B93737` | ![](swatches/B62B47.svg) `#B62B47` | ![](swatches/B72F40.svg) `#B72F40` | ![](swatches/FF939E.svg) `#FF939E` |
-| — 离线 | `--theme-offline` | ![](swatches/5A697B.svg) `#5A697B` | ![](swatches/5A697B.svg) `#5A697B` | ![](swatches/B4C6D9.svg) `#B4C6D9` | ![](swatches/C9C3DE.svg) `#C9C3DE` | ![](swatches/ACD0C7.svg) `#ACD0C7` | ![](swatches/586558.svg) `#586558` | ![](swatches/4E5F7E.svg) `#4E5F7E` | ![](swatches/44606A.svg) `#44606A` | ![](swatches/C2C9D3.svg) `#C2C9D3` |
+[配色1 · 雾蓝银白](#palette-1) · [配色2 · 海军蓝与琥珀](#palette-2) · [配色3 · 石墨冰蓝](#palette-3) · [配色4 · 紫夜玫瑰](#palette-4) · [配色5 · 松绿香槟](#palette-5) · [配色6 · 麦田暖白](#palette-6) · [配色7 · 冰灰靛青](#palette-7) · [配色8 · 瓷灰孔雀蓝](#palette-8) · [配色9 · 深灰熔橙](#palette-9) · [配色10 · 深青荧绿](#palette-10)
+
+<a id="palette-1"></a>
+
+#### 配色1 · 雾蓝银白
+
+[查看来源参考](P1-mist.png) · 主题：`data-hmi-palette="p1"`（默认）
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/EFF3F7.svg) `#EFF3F7` | `--theme-canvas` |
+| 面板底色 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/285EAB.svg) `#285EAB` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/00786C.svg) `#00786C` | `--theme-series` |
+| 主操作文字 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/1C344D.svg) `#1C344D` | `--theme-text` |
+| 辅助文字 | ![](swatches/52677D.svg) `#52677D` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/1C344D.svg) `#1C344D` | `--theme-nav` |
+| 导航文字 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/285EAB.svg) `#285EAB` | `--theme-focus` |
+| ● 运行 | ![](swatches/087456.svg) `#087456` | `--theme-running` |
+| ▲ 预警 | ![](swatches/985400.svg) `#985400` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/BA303D.svg) `#BA303D` | `--theme-fault` |
+| — 离线 | ![](swatches/5A697B.svg) `#5A697B` | `--theme-offline` |
+
+<a id="palette-2"></a>
+
+#### 配色2 · 海军蓝与琥珀
+
+[查看来源参考](P2-amber.png) · 主题：`data-hmi-palette="p2"`
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/F1F4F8.svg) `#F1F4F8` | `--theme-canvas` |
+| 面板底色 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/F6B344.svg) `#F6B344` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/285EAB.svg) `#285EAB` | `--theme-series` |
+| 主操作文字 | ![](swatches/192A40.svg) `#192A40` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/192A40.svg) `#192A40` | `--theme-text` |
+| 辅助文字 | ![](swatches/4F6178.svg) `#4F6178` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/1D2D43.svg) `#1D2D43` | `--theme-nav` |
+| 导航文字 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/192A40.svg) `#192A40` | `--theme-focus` |
+| ● 运行 | ![](swatches/087456.svg) `#087456` | `--theme-running` |
+| ▲ 预警 | ![](swatches/985400.svg) `#985400` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/BA303D.svg) `#BA303D` | `--theme-fault` |
+| — 离线 | ![](swatches/5A697B.svg) `#5A697B` | `--theme-offline` |
+
+<a id="palette-3"></a>
+
+#### 配色3 · 石墨冰蓝
+
+[查看来源参考](P3-graphite.png) · 主题：`data-hmi-palette="p3"`
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/101B29.svg) `#101B29` | `--theme-canvas` |
+| 面板底色 | ![](swatches/1D2D40.svg) `#1D2D40` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/77C8FF.svg) `#77C8FF` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/45D9CE.svg) `#45D9CE` | `--theme-series` |
+| 主操作文字 | ![](swatches/101B29.svg) `#101B29` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/F0F6FC.svg) `#F0F6FC` | `--theme-text` |
+| 辅助文字 | ![](swatches/B4C6D9.svg) `#B4C6D9` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/0B1420.svg) `#0B1420` | `--theme-nav` |
+| 导航文字 | ![](swatches/F0F6FC.svg) `#F0F6FC` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/77C8FF.svg) `#77C8FF` | `--theme-focus` |
+| ● 运行 | ![](swatches/62DBAC.svg) `#62DBAC` | `--theme-running` |
+| ▲ 预警 | ![](swatches/FFD078.svg) `#FFD078` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/FF9199.svg) `#FF9199` | `--theme-fault` |
+| — 离线 | ![](swatches/B4C6D9.svg) `#B4C6D9` | `--theme-offline` |
+
+<a id="palette-4"></a>
+
+#### 配色4 · 紫夜玫瑰
+
+[查看来源参考](large-screen/S14-crystal.webp) · 主题：`data-hmi-palette="p4"`
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/191826.svg) `#191826` | `--theme-canvas` |
+| 面板底色 | ![](swatches/29263A.svg) `#29263A` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/C8B6FF.svg) `#C8B6FF` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/F3B2C8.svg) `#F3B2C8` | `--theme-series` |
+| 主操作文字 | ![](swatches/191826.svg) `#191826` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/F8F4FF.svg) `#F8F4FF` | `--theme-text` |
+| 辅助文字 | ![](swatches/C9C3DE.svg) `#C9C3DE` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/191826.svg) `#191826` | `--theme-nav` |
+| 导航文字 | ![](swatches/F8F4FF.svg) `#F8F4FF` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/C8B6FF.svg) `#C8B6FF` | `--theme-focus` |
+| ● 运行 | ![](swatches/68DDB5.svg) `#68DDB5` | `--theme-running` |
+| ▲ 预警 | ![](swatches/FFD57E.svg) `#FFD57E` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/FF938C.svg) `#FF938C` | `--theme-fault` |
+| — 离线 | ![](swatches/C9C3DE.svg) `#C9C3DE` | `--theme-offline` |
+
+<a id="palette-5"></a>
+
+#### 配色5 · 松绿香槟
+
+[查看来源参考](large-screen/S5-regional.webp) · 主题：`data-hmi-palette="p5"`
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/061C1B.svg) `#061C1B` | `--theme-canvas` |
+| 面板底色 | ![](swatches/103531.svg) `#103531` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/64E3B9.svg) `#64E3B9` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/EDCB80.svg) `#EDCB80` | `--theme-series` |
+| 主操作文字 | ![](swatches/061C1B.svg) `#061C1B` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/F1FBF5.svg) `#F1FBF5` | `--theme-text` |
+| 辅助文字 | ![](swatches/ACD0C7.svg) `#ACD0C7` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/061C1B.svg) `#061C1B` | `--theme-nav` |
+| 导航文字 | ![](swatches/F1FBF5.svg) `#F1FBF5` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/64E3B9.svg) `#64E3B9` | `--theme-focus` |
+| ● 运行 | ![](swatches/74E5A1.svg) `#74E5A1` | `--theme-running` |
+| ▲ 预警 | ![](swatches/FFD077.svg) `#FFD077` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/FF938E.svg) `#FF938E` | `--theme-fault` |
+| — 离线 | ![](swatches/ACD0C7.svg) `#ACD0C7` | `--theme-offline` |
+
+<a id="palette-6"></a>
+
+#### 配色6 · 麦田暖白
+
+[查看来源参考](large-screen/S9-schedule.webp) · 主题：`data-hmi-palette="p6"`
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/F2EFE5.svg) `#F2EFE5` | `--theme-canvas` |
+| 面板底色 | ![](swatches/FFFDF7.svg) `#FFFDF7` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/256846.svg) `#256846` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/AC4E16.svg) `#AC4E16` | `--theme-series` |
+| 主操作文字 | ![](swatches/FFFDF7.svg) `#FFFDF7` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/26392D.svg) `#26392D` | `--theme-text` |
+| 辅助文字 | ![](swatches/586558.svg) `#586558` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/26392D.svg) `#26392D` | `--theme-nav` |
+| 导航文字 | ![](swatches/FFFDF7.svg) `#FFFDF7` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/256846.svg) `#256846` | `--theme-focus` |
+| ● 运行 | ![](swatches/207049.svg) `#207049` | `--theme-running` |
+| ▲ 预警 | ![](swatches/965211.svg) `#965211` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/B93737.svg) `#B93737` | `--theme-fault` |
+| — 离线 | ![](swatches/586558.svg) `#586558` | `--theme-offline` |
+
+<a id="palette-7"></a>
+
+#### 配色7 · 冰灰靛青
+
+[查看来源参考](large-screen/S13-lithography.webp) · 主题：`data-hmi-palette="p7"`
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/ECF0FA.svg) `#ECF0FA` | `--theme-canvas` |
+| 面板底色 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/344DB0.svg) `#344DB0` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/9C5205.svg) `#9C5205` | `--theme-series` |
+| 主操作文字 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/1A284C.svg) `#1A284C` | `--theme-text` |
+| 辅助文字 | ![](swatches/4E5F7E.svg) `#4E5F7E` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/1A284C.svg) `#1A284C` | `--theme-nav` |
+| 导航文字 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/344DB0.svg) `#344DB0` | `--theme-focus` |
+| ● 运行 | ![](swatches/0B7054.svg) `#0B7054` | `--theme-running` |
+| ▲ 预警 | ![](swatches/915510.svg) `#915510` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/B62B47.svg) `#B62B47` | `--theme-fault` |
+| — 离线 | ![](swatches/4E5F7E.svg) `#4E5F7E` | `--theme-offline` |
+
+<a id="palette-8"></a>
+
+#### 配色8 · 瓷灰孔雀蓝
+
+[查看来源参考](large-screen/S15-sorting.webp) · 主题：`data-hmi-palette="p8"`
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/E7F1F2.svg) `#E7F1F2` | `--theme-canvas` |
+| 面板底色 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/006864.svg) `#006864` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/354FAD.svg) `#354FAD` | `--theme-series` |
+| 主操作文字 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/1A353F.svg) `#1A353F` | `--theme-text` |
+| 辅助文字 | ![](swatches/44606A.svg) `#44606A` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/1A353F.svg) `#1A353F` | `--theme-nav` |
+| 导航文字 | ![](swatches/FFFFFF.svg) `#FFFFFF` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/006864.svg) `#006864` | `--theme-focus` |
+| ● 运行 | ![](swatches/146D40.svg) `#146D40` | `--theme-running` |
+| ▲ 预警 | ![](swatches/8C5204.svg) `#8C5204` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/B72F40.svg) `#B72F40` | `--theme-fault` |
+| — 离线 | ![](swatches/44606A.svg) `#44606A` | `--theme-offline` |
+
+<a id="palette-9"></a>
+
+#### 配色9 · 深灰熔橙
+
+[查看来源参考](large-screen/S11-machine-energy.webp) · 主题：`data-hmi-palette="p9"`
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/13161D.svg) `#13161D` | `--theme-canvas` |
+| 面板底色 | ![](swatches/252C36.svg) `#252C36` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/FFAA60.svg) `#FFAA60` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/8ED6FA.svg) `#8ED6FA` | `--theme-series` |
+| 主操作文字 | ![](swatches/13161D.svg) `#13161D` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/F8F6F4.svg) `#F8F6F4` | `--theme-text` |
+| 辅助文字 | ![](swatches/C2C9D3.svg) `#C2C9D3` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/13161D.svg) `#13161D` | `--theme-nav` |
+| 导航文字 | ![](swatches/F8F6F4.svg) `#F8F6F4` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/FFAA60.svg) `#FFAA60` | `--theme-focus` |
+| ● 运行 | ![](swatches/7CE0AC.svg) `#7CE0AC` | `--theme-running` |
+| ▲ 预警 | ![](swatches/FFD67F.svg) `#FFD67F` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/FF939E.svg) `#FF939E` | `--theme-fault` |
+| — 离线 | ![](swatches/C2C9D3.svg) `#C2C9D3` | `--theme-offline` |
+
+<a id="palette-10"></a>
+
+#### 配色10 · 深青荧绿
+
+[查看来源参考](large-screen/S12-wafer-transfer.webp) · 主题：`data-hmi-palette="p10"`
+
+| 用途 | 色块与 HEX | CSS 变量 |
+| --- | --- | --- |
+| 画布底色 | ![](swatches/081D26.svg) `#081D26` | `--theme-canvas` |
+| 面板底色 | ![](swatches/112F3C.svg) `#112F3C` | `--theme-panel` |
+| 选中与主操作 | ![](swatches/76E8DC.svg) `#76E8DC` | `--theme-primary` |
+| 图表第二序列 | ![](swatches/C5EF86.svg) `#C5EF86` | `--theme-series` |
+| 主操作文字 | ![](swatches/081D26.svg) `#081D26` | `--theme-on-primary` |
+| 正文与读数 | ![](swatches/EEF9FB.svg) `#EEF9FB` | `--theme-text` |
+| 辅助文字 | ![](swatches/B4CED4.svg) `#B4CED4` | `--theme-text-secondary` |
+| 深色导航底 | ![](swatches/081D26.svg) `#081D26` | `--theme-nav` |
+| 导航文字 | ![](swatches/EEF9FB.svg) `#EEF9FB` | `--theme-on-nav` |
+| 焦点轮廓 | ![](swatches/76E8DC.svg) `#76E8DC` | `--theme-focus` |
+| ● 运行 | ![](swatches/7EE7A6.svg) `#7EE7A6` | `--theme-running` |
+| ▲ 预警 | ![](swatches/FFD077.svg) `#FFD077` | `--theme-warning` |
+| ◆ 故障 | ![](swatches/FF929E.svg) `#FF929E` | `--theme-fault` |
+| — 离线 | ![](swatches/B4CED4.svg) `#B4CED4` | `--theme-offline` |
+
 
 <!-- hmi-palette:end -->
 
@@ -97,7 +315,7 @@
 
 ## 大屏参考
 
-[大屏索引](large-screen/README.md)列出 16 套效果图和对应的布局与配色图。按任务选择一套即可，图中设备、读数和告警均为示意。可以直接说“参考大屏14画样品流转与取像光路，使用大屏配色13”。大屏配色与九套通用配色独立编号，大屏配色1沿用通用配色3。
+[大屏索引](large-screen/README.md)列出 16 套效果图和对应的布局与配色图。按任务选择一套即可，图中设备、读数和告警均为示意。可以直接说“参考大屏14画样品流转与取像光路，使用大屏配色13”。大屏配色与十套通用配色独立编号，大屏配色1沿用通用配色3。
 
 | [设备工艺 · 大屏10 至大屏16](large-screen/equipment.md) | [园区与运营 · 大屏1 至大屏9](large-screen/README.md#园区与运营) |
 | --- | --- |

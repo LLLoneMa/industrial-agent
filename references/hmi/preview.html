@@ -159,6 +159,7 @@
         <label class="theme"><input type="radio" name="theme" value="p7"><span class="dot"></span><span>配色7</span> 冰灰靛青</label>
         <label class="theme"><input type="radio" name="theme" value="p8"><span class="dot"></span><span>配色8</span> 瓷灰孔雀蓝</label>
         <label class="theme"><input type="radio" name="theme" value="p9"><span class="dot"></span><span>配色9</span> 深灰熔橙</label>
+        <label class="theme"><input type="radio" name="theme" value="p10"><span class="dot"></span><span>配色10</span> 深青荧绿</label>
       </div>
     </div>
   </header>
@@ -243,7 +244,7 @@
     }
     function renderColors() {
       document.getElementById('colors').replaceChildren()
-      const declarations = ['  color-scheme: ' + (['p3', 'p4', 'p5', 'p9'].includes(root.dataset.hmiPalette) ? 'dark' : 'light') + ';']
+      const declarations = ['  color-scheme: ' + (['p3', 'p4', 'p5', 'p9', 'p10'].includes(root.dataset.hmiPalette) ? 'dark' : 'light') + ';']
       for (const [role, text] of Object.entries(colors)) {
         const name = '--theme-' + role
         const value = get(name)

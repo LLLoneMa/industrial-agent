@@ -69,7 +69,7 @@
   --hmi-segment-hover-text: var(--theme-text);
 }
 
-/* 在 html 上设置 data-hmi-palette="p2" 至 "p9" 选用配色2至9；默认配色1。 */
+/* 在 html 上设置 data-hmi-palette="p2" 至 "p10" 选用配色2至10；默认配色1。 */
 :root[data-hmi-palette="p2"] {
   --theme-canvas: #F1F4F8;
   --theme-panel: #FFFFFF;
@@ -215,6 +215,25 @@
   --theme-on-nav: #F8F6F4;
   --theme-focus: #FFAA60;
   --theme-offline: #C2C9D3;
+}
+
+/* 配色10 · 深青荧绿，提取自大屏12。 */
+:root[data-hmi-palette="p10"] {
+  color-scheme: dark;
+  --theme-canvas: #081D26;
+  --theme-panel: #112F3C;
+  --theme-primary: #76E8DC;
+  --theme-series: #C5EF86;
+  --theme-text: #EEF9FB;
+  --theme-text-secondary: #B4CED4;
+  --theme-running: #7EE7A6;
+  --theme-warning: #FFD077;
+  --theme-fault: #FF929E;
+  --theme-on-primary: #081D26;
+  --theme-nav: #081D26;
+  --theme-on-nav: #EEF9FB;
+  --theme-focus: #76E8DC;
+  --theme-offline: #B4CED4;
 }
 
 @media (prefers-reduced-motion: reduce) {
