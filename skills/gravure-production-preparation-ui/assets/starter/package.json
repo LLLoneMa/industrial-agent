@@ -1,0 +1,27 @@
+{
+  "name": "gravure-process-workbench",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "vue": "3.5.43",
+    "vue-router": "4.6.4",
+    "element-plus": "2.14.7",
+    "echarts": "6.1.0",
+    "lucide-vue-next": "0.468.0",
+    "pinia": "2.3.1",
+    "@tdh-keyboard/vue": "1.1.0",
+    "@tdh-keyboard/pinyin": "1.1.0"
+  },
+  "devDependencies": {
+    "vite": "6.4.3",
+    "@vitejs/plugin-vue": "5.2.4",
+    "vue-tsc": "2.2.12",
+    "typescript": "5.7.3"
+  }
+}

@@ -9,6 +9,7 @@ import tempfile
 import zipfile
 from urllib.parse import urlsplit, unquote
 from conformance import frontmatter, load_manifest, read_json, validate_package, validate_tree
+import industry_catalog
 from skill_registry import load_registry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,14 +17,36 @@ BUILD_MARKER = '.industrial-build'
 # Keep the historical ownership marker so prior generated outputs remain replaceable.
 MARKER_TEXT = 'industrial-ai-assistant export v2\n'
 PLATFORMS = ('copilot', 'claude-code', 'codex', 'workbuddy')
-EXPORTS = ('agent-plugin',) + PLATFORMS
-IGNORE = shutil.ignore_patterns('.DS_Store', '__pycache__', '*.pyc', '.industrial-skill.json')
-RUNTIME_SCRIPTS = ('entry_merge.py', 'project_docs.py', 'host_installation.py', 'native_plugins.py', 'editor_workspace.py', 'uninstall.py', 'bootstrap.py', 'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py')
+EXPORTS = ('agent-plugin', 'cline') + PLATFORMS
+IGNORE = shutil.ignore_patterns('.DS_Store', '__pycache__', '*.pyc', '.industrial-skill.json',
+                                '.industrial-agent', '.industrial-agent-cache', 'node_modules', 'dist', '.git', '.env', '.env.*',
+                                'tests', '__tests__', 'test_*.py', 'test_*.cjs', '*.test.mjs', '*.test.js', '*.test.ts')
+INDUSTRY_SKILLS = {'gravure-machine-configuration', 'gravure-metallic-parts', 'gravure-process-engineering-ui',
+                   'gravure-production-preparation-ui', 'registration-monitor-ui'}
+
+
+def core_ignore(folder, names):
+    skipped = set(IGNORE(folder, names))
+    folder = Path(folder)
+    if folder.name == 'hmi-development':
+        skipped.update({'assets', 'scripts'})
+    if folder.name == 'hmi-screen-design':
+        skipped.add('examples')
+    return skipped
+
+
+RUNTIME_SCRIPTS = (
+    'entry_merge.py', 'project_docs.py', 'industry.py', 'industry_sources.py', 'industry_resources.py',
+    'industry_modules.py', 'industry_catalog.py', 'industry_match.py', 'module_upgrade.py', 'verification.py',
+    'level_simulation.py', 'gravure_demo.py', 'point_contract.py', 'file_transaction.py',
+    'host_installation.py', 'native_plugins.py', 'plugin_recovery.py', 'editor_workspace.py', 'uninstall.py', 'bootstrap.py',
+    'initialize.py', 'skill_registry.py', 'conformance.py', 'build.py', 'host_instructions.py',
+)
 
 
 def skill_sources():
     sources = {entry.parent.name: entry.parent for entry in sorted((ROOT / 'skills').glob('*/SKILL.md'))
-               if not entry.parent.name.startswith('industrial-role-')}
+               if entry.parent.name not in INDUSTRY_SKILLS and not entry.parent.name.startswith('industrial-role-')}
     for entry in (ROOT / 'skills').rglob('SKILL.md'):
         if len(entry.relative_to(ROOT / 'skills').parts) != 2:
             raise ValueError(f'source skills must be flat: {entry}')
@@ -70,10 +93,19 @@ def write(path, text):
 
 
 def copy_resources(destination, include_ui=False):
+    registry = read_json(ROOT / 'references/industries/registry.json')
+    if 'distribution' in registry:
+        industry_catalog.check_channel(registry.pop('distribution'))
+    industry_catalog.compatible(registry, {'industries': []})
+
     def ignore(folder, names):
         skipped = set(IGNORE(folder, names)) | set(names).intersection({'node_modules', 'dist'})
-        if not include_ui and Path(folder).resolve() == (ROOT / 'references').resolve():
-            skipped.add('hmi-common-components')
+        if Path(folder).resolve() == (ROOT / 'references').resolve():
+            skipped.update({'gravure-integration.md', 'industry-examples.md'})
+            if not include_ui:
+                skipped.add('hmi-common-components')
+        if Path(folder).resolve() == (ROOT / 'references/industries').resolve():
+            skipped.update(set(names) - {'registry.json'})
         return skipped
     shutil.copytree(ROOT / 'references', destination, ignore=ignore)
 
@@ -94,20 +126,22 @@ def copy_runtime(destination, include_ui=False):
     for name in RUNTIME_SCRIPTS:
         target = destination / 'scripts' / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / 'scripts' / name, target)
+        entry = ROOT / 'scripts/gravure_entry.py'
+        source = entry if name == 'gravure_demo.py' and entry.is_file() else ROOT / 'scripts' / name
+        shutil.copy2(source, target)
 
 
 def bundle_skill(source, destination, include_ui=False):
     """An explicitly standalone skill contains only its required shared resources."""
-    shutil.copytree(source, destination, ignore=IGNORE)
+    shutil.copytree(source, destination, ignore=core_ignore)
     entry = destination / 'SKILL.md'
     text = entry.read_text().replace('../../role-sources/', '../../agents/')
     context = destination / 'context'
     if source.name == 'industrial-initialize':
         copy_runtime(context, include_ui)
         for name, folder in skill_sources().items():
-            shutil.copytree(folder, context / 'skills' / name, ignore=IGNORE)
-        shutil.copytree(ROOT / ('role-sources' if (ROOT / 'role-sources').is_dir() else 'agents'), context / 'agents', ignore=IGNORE)
+            shutil.copytree(folder, context / 'skills' / name, ignore=core_ignore)
+        shutil.copytree(ROOT / ('role-sources' if (ROOT / 'role-sources').is_dir() else 'agents'), context / 'agents', ignore=core_ignore)
     else:
         needed = [ROOT / 'references' / unquote(link.split('#')[0])
                   for link in re.findall(r'\]\(../../references/([^)]+)\)', text)]
@@ -129,7 +163,7 @@ def bundle_skill(source, destination, include_ui=False):
                     if not parsed.scheme and not parsed.netloc and parsed.path:
                         needed.append(path.parent / unquote(parsed.path))
         if '../../agents/' in text:
-            shutil.copytree(ROOT / ('role-sources' if (ROOT / 'role-sources').is_dir() else 'agents'), context / 'agents', ignore=IGNORE)
+            shutil.copytree(ROOT / ('role-sources' if (ROOT / 'role-sources').is_dir() else 'agents'), context / 'agents', ignore=core_ignore)
         if '../../roles.json' in text:
             context.mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / 'roles.json', context / 'roles.json')
@@ -141,13 +175,14 @@ def bundle_skill(source, destination, include_ui=False):
 
 def populate(platform, output, include_ui=False):
     from host_instructions import agent_fields
-    base = output / {'copilot': '.github', 'codex': '.agents', 'workbuddy': '.codebuddy'}.get(platform, '.')
+    base = output / {'copilot': '.github', 'codex': '.agents', 'workbuddy': '.codebuddy',
+                     'cline': 'plugin'}.get(platform, '.')
     base.mkdir(parents=True, exist_ok=True)
     for name, source in skill_sources().items():
-        shutil.copytree(source, base / 'skills' / name, ignore=IGNORE)
+        shutil.copytree(source, base / 'skills' / name, ignore=core_ignore)
     copy_runtime(base, include_ui)
     if platform in PLATFORMS:
-        shutil.copytree(ROOT / 'agents', base / 'role-sources', ignore=IGNORE)
+        shutil.copytree(ROOT / 'agents', base / 'role-sources', ignore=core_ignore)
     for role, config in load_roles().items():
         body = role_file(role).read_text()
         if platform in ('copilot', 'claude-code', 'workbuddy'):
@@ -157,6 +192,17 @@ def populate(platform, output, include_ui=False):
         else:
             write(base / 'agents' / f'{role}.md', body)
     manifest = load_manifest(ROOT / 'plugin.json')
+    if platform == 'cline':
+        from cline_install import inventory
+        write(base / 'agents/industrial-agent.md', (ROOT / 'agents/industrial-agent.md').read_text())
+        shutil.copy2(ROOT / 'scripts/cline_install.py', output / 'install.py')
+        shutil.copy2(ROOT / 'scripts/cline_probe.py', base / 'scripts/cline_probe.py')
+        entry = output / 'industrial-agent/SKILL.md'
+        write(entry, frontmatter('industrial-agent', '工业工程开发与只读检查。生成凹版印刷、污水处理等项目，处理 HMI、RT、网关、工艺、点表、客户资料和仿真。Industrial automation, HMI and RT engineering.')
+              + (ROOT / 'scripts/cline_entry.md').read_text(encoding='utf-8'))
+        write(output / 'INSTALL.md', (ROOT / 'docs/cline.md').read_text(encoding='utf-8'))
+        write(output / 'manifest.json', json.dumps(inventory(output), sort_keys=True, indent=2) + '\n')
+        return
     if platform == 'agent-plugin':
         shutil.copytree(ROOT / 'com.github.copilot', output / 'com.github.copilot')
         write(output / 'agents/industrial-agent.md', (ROOT / 'agents/industrial-agent.md').read_text())
@@ -200,7 +246,7 @@ def populate(platform, output, include_ui=False):
               f"if __name__ == '__main__':\n    sys.argv[1:1] = ['--host', {platform!r}, '--native-plugin', str(root)]\n    sys.exit(main())\n")
     if platform == 'copilot':
         native_hint = (
-            '正式安装：在 Agent Customizations → Plugins → Workspace → + 输入 Git 仓库 URL，或本包 plugin/ 的实际路径；由宿主取得资源、确认信任并安装。code-server 本地路径属于服务端。'
+            '正式安装：在 Agent Customizations → Plugins → Workspace → + 输入 本包 plugin/ 的实际路径或仅含核心文件的发布仓库地址；由宿主取得资源、确认信任并安装。code-server 本地路径属于服务端。'
             '自然语言有宿主工具时可发起，没有则给出上述一步操作。宿主不执行 README 或自动构建 output。'
             'install-plugin.py 默认仅输出来源并返回 2（待宿主安装），不准备 Python、不写配置；--check 仅核对来源，不证明安装成功。'
             '只有用户明确开发调试时才加 --development-register，写入 chat.pluginLocations 属于开发注册，不是原生安装。'
@@ -212,11 +258,11 @@ def populate(platform, output, include_ui=False):
     else:
         native_hint = '本目录自身为 Agent Plugins 1.0 包，交给支持该格式的宿主安装。skills/ 为通用技能，com.github.copilot/agents 为 Copilot 原生角色；其他客户端不保证读取 Copilot 专属组件。'
     write(output / 'INSTALL.md', '# Industrial Agent\n\n' + native_hint +
-          '\n\n对外只使用 industrial-agent，四个内部专业角色按任务需要使用，不要求用户分别启动。Copilot 选择器仅主入口可见，管理页仍可能统计 5 个定义；其他宿主不保证隐藏内部定义。references/ 为通用方法；客户原件存入 Demo 的 documentation/，项目说明和业务 reference 分别存入客户独立资料区的 docs/ 和 references/，读取实际 docs/、documentation/ 或已有资料目录及子目录，不复制入插件。'
+          '\n\n对外只使用 industrial-agent，四个内部专业角色按任务需要使用，不要求用户分别启动。Copilot 选择器仅主入口可见，管理页仍可能统计 5 个定义；其他宿主不保证隐藏内部定义。references/ 为通用方法；客户原件存入 Demo 的 documentation/，项目说明和业务 reference 分别存入业务根的 `.industrial-agent/docs/` 和 `.industrial-agent/references/`，读取实际 docs/、documentation/ 或已有资料目录及子目录，不复制入插件。'
           '先读取 plugin/references/plugin-installation.md（通用包为 references/plugin-installation.md）。Codex／WorkBuddy 本地准备返回 2 表示待宿主步骤，不是安装失败或已安装；确认后查询并继续验收。安装文件校验、注册配置、宿主发现、子代理实际调用分别报告；刷新并新建会话，真实调用统一助手验证，不以文字模拟角色代替。'
           '\n\n兼容项目配置：只有用户指定或宿主确认不支持原生插件时，才使用外层 install.py --workspace /业务根目录。Copilot 多根兼容额外传 --multi-root --editor-workspace /活动.code-workspace，生成内部含 .github 的配置根，不逐项目安装；这不是原生插件注册。'
           '兼容配置用 install.py --workspace /原根 --uninstall 或 scripts/uninstall.py 卸载，不整目录删除宿主配置。'
-          '\n\n宿主接入后，由 industrial-initialize 的工程接入流程完整梳理实际项目，复用或创建工程总览与各项目说明；安装器不代替源码阅读，明确只安装插件时保持该范围。后续任务检查相关新增资料，开发完成后自动维护受影响说明。OD 与编译使用实际工具，仿真按任务需要启动；工具不可调用时由客户协助一步，检查产物后继续。第一版自动流程不含现场部署与设备重启。'
+          '\n\n宿主接入后，由 industrial-initialize 的工程接入流程完整梳理实际项目，复用或创建工程总览与各项目说明；安装器不代替源码阅读，明确只安装插件时保持该范围。首次生成前及后续任务检查相关资料，开发完成后自动维护受影响说明。OD 与编译使用实际工具，仿真按任务需要启动；工具不可调用时由客户协助一步，检查产物后继续。第一版自动流程不含现场部署与设备重启。'
           '\n\n升级由客户主动发起；已有规则、本地修改、显式禁用及客户文档保留。插件 hooks、MCP 和角色调用分开验证；本项目不额外启用 hooks 或连接设备。'
           '可选 HMI 组件默认不包含，显式 --with-components 构建时提供。\n')
 
@@ -252,6 +298,8 @@ def build(destination, platforms=EXPORTS, include_ui=False, archives=False):
         if archives:
             archive_root = staging / 'archives'
             archive_root.mkdir()
+            from package_industries import export
+            export(archive_root / 'industries')
             if 'workbuddy' in platforms:
                 skill_archives = archive_root / 'skills/workbuddy'
                 skill_archives.mkdir(parents=True)

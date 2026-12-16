@@ -66,6 +66,10 @@ OD／available_objects 是核心数据契约。纯 HMI 消费保持只读；已�
 | 正式交付或复杂证据需要专项核对 | verification-before-completion，按任务选择检查，结果须匹配当前变更 |
 | 工艺与 HMI 主任务、模块复用或扩展边界确认 | industrial-requirements，协同工艺与方案工程师 |
 | HMI 完整开发 | hmi-development |
+| 凹印 HMI 需要在交付后由现场人员调整机型，或要求本机配置、草稿预览与发布 | gravure-machine-configuration；已有配置入口就沿用。固定机型生成和套准单页按各自任务处理 |
+| 凹版印刷机生产准备页面，涉及配方草稿与应用、色组准备、卷材张力或启动检查 | gravure-production-preparation-ui |
+| 凹版印刷机工艺调试页面，涉及色组微调与反馈、检测与套色、相位与预对版或涂布 | gravure-process-engineering-ui |
+| 凹版印刷机套准监测／套准检测工作台，涉及当前偏差、历史曲线、偏差统计或检测与锁标 | registration-monitor-ui |
 | 凹版设备画面需要复用金属卷架、印刷双辊、走料带或八色整线模型 | gravure-metallic-parts |
 | Vue 3 页面设计／交互，或需要框架 API 与响应式指导 | hmi-screen-design 仅页面规则需要时；vue 仅框架指导需要时 |
 | React 页面与组件 | hmi-screen-design，沿用实际工程与现有可用技能 |

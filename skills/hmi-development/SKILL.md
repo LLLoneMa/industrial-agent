@@ -1,6 +1,6 @@
 ---
 name: hmi-development
-description: 按真实工艺开发 Vue 3 / React HMI 功能或完整应用，复用既有通信和服务，交付代码与相关验证；纯局部样式修改直接使用 hmi-screen-design。
+description: 开发 Vue 3 / React HMI 功能或完整应用，支持直接生成凹版印刷机整机 HMI。复用既有通信和服务，交付代码与相关验证。纯局部样式修改使用 hmi-screen-design。
 ---
 
 # HMI 功能与应用开发
@@ -13,6 +13,11 @@ description: 按真实工艺开发 Vue 3 / React HMI 功能或完整应用，复
 | --- | --- |
 | 选择组件库／识别已有技术栈 | 先看目标工程；必要时读 [组件库规则](../../references/hmi.md#ui-组件库选择)。Vue 3 默认 antdv-next，React 默认 Ant Design，用户选择及已有工程优先。 |
 | 新画面、业务组件、触屏布局或交互 | 用 hmi-screen-design。涉及界面实现时，先读[全局样式：字号、颜色、间距](../../references/hmi.md#全局样式字号颜色间距)，确定文字层级、主题与布局间距。按 [UX 设计原则](../../references/hmi.md#ux-设计原则)保持克制，非必要不新增交互。 |
+| 新建凹版印刷机或凹印整机 HMI | 按下方「生成凹印整机 HMI」执行。仅点名单个工作台时使用对应专项技能。 |
+| 现场换机型，或管理员需要保存、预览和发布本机配置 | 使用 `gravure-machine-configuration`，复用项目已有配置页和运行配置服务。 |
+| 凹版生产准备工作台 | 用 `gravure-production-preparation-ui` 的模板对接客户配方、色组准备检查和启停读回。 |
+| 凹版工艺调试工作台 | 用 `gravure-process-engineering-ui` 的模板对接色组微调、检测、相位保存与恢复、预对版及涂布读回。 |
+| 凹版套准监测／套准检测工作台 | 按需使用 `registration-monitor-ui` 的 Vue 模板或移植其中的监测组件。接入设备时按客户工程已有接口替换本地 Mock。 |
 | 工艺或用户参考 | 目标工程及 workspace 相关 docs/，按 [资料读取](../../references/workflow.md#用户工程资料读取) 查找所需文件，新增资料无需重装。 |
 | 变量绑定、参数或命令 | [变量文件](../../references/hmi.md#hmi-变量访问文件与缺失处理)、[命令与反馈](../../references/hmi.md#命令与反馈)；按需用 hmi-domain-modeling／hmi-device-integration。 |
 | 网关、报警、用户、配方接入 | [服务参考](../../references/services.md) 及对应 README、已有接口；优先复用，业务任务必要的源码调整按范围处理。 |
@@ -21,9 +26,21 @@ description: 按真实工艺开发 Vue 3 / React HMI 功能或完整应用，复
 
 需要额外视觉／交互方法时由 hmi-screen-design 选择内置设计技能，按共同来源规则复用用户／宿主适用副本；不一次加载全部设计方法。只读表中适用项和章节。当前会话已核实且未变的上下文直接复用；小功能不强制任务编号、四角色交接、复用台账或测试矩阵。
 
+## 生成凹印整机 HMI
+
+宿主缺少以上行业专项技能且任务需要模板时，按[行业资源流程](../../references/industry-planning.md)使用 fetch --request 获取对应模块及依赖，核对 decision 和回执后读取返回目录的 skills/。局部任务不默认取整包。
+
+在已有基础 Demo 生成完整项目时按[行业资源流程](../../references/industry-planning.md)获取凹印包，按包内 references/gravure-integration.md 接入原工程，复用实际组件和路由，核对来源、状态和断线表现。
+
+首次生成前按[行业选择与一致性检查](../../references/industry-planning.md)核实客户原件、目标模型及模拟范围。已有基础 Demo 时按原工程路由、状态与服务增量实施。需要隔离示范时用行业工具生成到临时目录并核对实际产物，不能覆盖已有应用或在客户工作区另建平行工程。
+
+仅明确新建独立整机界面示范时使用凹印 hmi 模块及依赖内 skills/hmi-development/ 下的整机生成器，例如 `node scripts/create-gravure-hmi.mjs <新目录> --units 5 --unwind 1 --rewind 2 --recipe PU1,PU2,PU3,PU4,PU5 --primary '#124e76'`。按模型传参，无资料时采用八色、双放双收、首单三组的本地模拟。需要对接实机时核对工程中的机型、对象和反馈，单个界面模块没有整机集成资料。
+
+在新工程运行 `npm ci`、`npm run build` 和 `npm run dev`。从整机总览选中一个色组，检查生产准备、工艺调试、套准与历史能打开并保留对象，再检查卷轴、张力和报警入口。向客户交付工程位置与打开方式。
+
 ## 接收业务参考与保留客户修改
 
-从该客户独立资料区的指南和资料索引取得适用业务 reference，按 [页面数据与身份规则](../../references/hmi.md#按项目业务资料实现页面) 核对对象、参数、操作和完成依据。资料尚未整理或语义变化时由 industrial-requirements 处理，前端不另造一套业务定义。
+从当前业务根下 `.industrial-agent/` 的指南和资料索引取得适用业务 reference，按 [页面数据与身份规则](../../references/hmi.md#按项目业务资料实现页面) 核对对象、参数、操作和完成依据。资料尚未整理或语义变化时由 industrial-requirements 处理，前端不另造一套业务定义。
 
 新增或持续修改在客户当前源码上增量实现，保留已认可文案、布局、配置、映射和行为；不从原 Demo 重建覆盖。实时 3D／运动／拾取时才读取 [3D 方法](../../references/hmi-3d.md)。开发完成后自动更新受影响项目说明及视觉／业务约定。
 

@@ -1,0 +1,235 @@
+.engineering-panel {
+  color: var(--ui-text);
+}
+.engineering-panel .row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.engineering-panel input,
+.engineering-panel select {
+  background: var(--ui-surface);
+  color: var(--ui-text);
+  padding: 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: 5px;
+  max-width: 180px;
+}
+.engineering-panel button {
+  background: var(--ui-soft);
+  border: 1px solid var(--ui-border);
+  color: var(--ui-text);
+  padding: 9px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.engineering-panel button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.engineering-panel label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.engineering-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+.engineering-panel td,
+.engineering-panel th {
+  padding: 10px;
+  border-bottom: 1px solid var(--ui-border);
+  text-align: left;
+}
+.engineering-panel .history {
+  width: 100%;
+  max-height: 180px;
+  background: var(--ui-surface);
+}
+.engineering-panel .box {
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 12px 0;
+}
+.engineering-panel p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.engineering-panel label {
+  width: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.engineering-panel input[type='checkbox'],
+.engineering-panel input[type='radio'] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  max-width: 18px;
+  padding: 0;
+  flex: 0 0 18px;
+}
+.engineering-panel td input {
+  width: 100px;
+}
+.engineering-panel button {
+  white-space: nowrap;
+}
+.engineering-panel select {
+  min-width: 80px;
+}
+.engineering-panel table {
+  display: block;
+  overflow: auto;
+}
+.engineering-panel table {
+  display: table;
+  width: 100%;
+}
+.engineering-panel th {
+  background: var(--ui-soft);
+  color: var(--ui-text);
+}
+.engineering-panel td {
+  color: var(--ui-text);
+}
+.engineering-panel tbody tr:hover {
+  background: var(--ui-hover);
+}
+.engineering-panel td input {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.engineering-panel {
+  background: var(--ui-panel);
+  padding: 20px;
+  border: 1px solid var(--ui-border);
+  border-radius: 12px;
+  min-width: 0;
+}
+.engineering-panel h3 {
+  font-size: 15px;
+  margin: 0 0 14px;
+}
+.engineering-panel > p {
+  color: var(--ui-muted);
+}
+.engineering-panel p[role='status']:empty {
+  display: none;
+}
+.engineering-panel p[role='status']:not(:empty) {
+  padding: 12px;
+  border: 1px solid var(--ui-accent);
+  border-radius: 8px;
+  background: var(--ui-selected);
+  color: var(--ui-text);
+}
+.engineering-panel input,
+.engineering-panel select {
+  min-height: 40px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+.engineering-panel button {
+  min-height: 42px;
+  font-size: 13px;
+  border-radius: 7px;
+  line-height: 1.5;
+  white-space: normal;
+}
+.engineering-panel button:hover:not(:disabled) {
+  background: var(--ui-hover);
+  border-color: var(--ui-accent);
+}
+.engineering-panel :is(button, input, select, summary):focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 3px;
+}
+.engineering-panel :is(input[type='checkbox'], input[type='radio']) {
+  min-height: 18px;
+  accent-color: var(--ui-accent);
+}
+.engineering-panel label {
+  color: var(--ui-muted);
+  flex-shrink: 1;
+  flex-wrap: wrap;
+  white-space: normal;
+  font-size: 12px;
+}
+.engineering-panel table {
+  display: block;
+  overflow-x: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: 9px;
+  font-size: 13px;
+}
+.engineering-panel th {
+  white-space: nowrap;
+  padding: 12px;
+  font-size: 12px;
+  color: var(--ui-muted);
+}
+.engineering-panel td {
+  padding: 12px;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.engineering-panel td button {
+  margin: 0 6px 6px 0;
+}
+.engineering-panel details {
+  border: 1px solid var(--ui-border);
+  background: var(--ui-soft);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 16px 0;
+}
+.engineering-panel summary {
+  color: var(--ui-muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.engineering-panel .row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ui-border);
+}
+.engineering-panel .history {
+  color: var(--ui-accent);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+}
+.engineering-panel .box {
+  background: var(--ui-surface);
+}
+.engineering-panel svg[aria-label='检测信号样本波形'] {
+  color: var(--ui-accent) !important;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border);
+  border-radius: 9px;
+  min-height: 150px;
+}
+.engineering-table-scroll {
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid var(--ui-border);
+  border-radius: 9px;
+}
+.engineering-table-scroll table {
+  display: table;
+  min-width: 720px;
+  width: 100%;
+  border: 0;
+  margin: 0;
+}
+.engineering-table-scroll td:last-child {
+  min-width: 200px;
+}
+.engineering-panel .process-explanation {
+  background: var(--ui-surface);
+}

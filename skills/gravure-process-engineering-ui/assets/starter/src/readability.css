@@ -1,0 +1,215 @@
+/* Shared operator typography. Editable canvas content keeps its configured scale. */
+:root {
+  --hmi-body: 18px;
+  --hmi-secondary: 16px;
+  --hmi-section: 22px;
+  --hmi-title: 30px;
+  --hmi-control-height: 48px;
+}
+.unified-console { font-size: var(--hmi-body); }
+.unified-console .page-heading { margin-bottom: 8px; padding-bottom: 8px; }
+.unified-console .page-heading h1 { font-size: var(--hmi-title); }
+.unified-console .page-heading .eyebrow { display: none; }
+.unified-console .page-heading p { font-size: var(--hmi-secondary); }
+.unified-console .outline-badge { font-size: 14px; }
+.unified-console .persistent-state { font-size: 15px; padding: 10px 14px; }
+.unified-console .console-title small,
+.unified-console .console-source small,
+.unified-console .console-user small { font-size: 15px; }
+.unified-console .console-source, .unified-console .console-user { font-size: 16px; }
+.unified-console .button:not(:where(.page-component-content *)), .process-modal .button { font-size: var(--hmi-body); min-height: var(--hmi-control-height); }
+.unified-console .icon-button { min-width: 48px; min-height: 48px; }
+.unified-console .data-page { font-size: var(--hmi-body); }
+.unified-console .data-page h3 { font-size: var(--hmi-section); }
+.unified-console .data-page :is(table, th, .muted, .empty-state p) { font-size: var(--hmi-secondary); }
+.unified-console .data-page :is(th,td) { padding: 14px 16px; }
+.unified-console .config-section :is(:is(label, .element-field), input, select),
+.unified-console .config-aside :is(p, button),
+.unified-console .configuration-feedback,
+.unified-console .configuration-guide { font-size: var(--hmi-secondary); }
+.unified-console .config-section h3, .unified-console .config-aside h3 { font-size: var(--hmi-section); }
+.unified-console .config-section :is(input,select) { min-height: 48px; font-size: var(--hmi-body); }
+.unified-console .config-section :is(p, small), .unified-console .config-tabs button { font-size: var(--hmi-secondary); }
+.unified-console .runtime-help { font-size: var(--hmi-secondary); }
+:is(.unified-console, .process-modal) .process-workbench { font-size: var(--hmi-body); }
+:is(.unified-console, .process-modal) .process-header { padding: 14px 22px; }
+:is(.unified-console, .process-modal) .process-header h2 { font-size: 28px; }
+:is(.unified-console, .process-modal) .process-header small { font-size: 14px; }
+:is(.unified-console, .process-modal) .process-body { grid-template-columns: 240px minmax(0,1fr); }
+:is(.unified-console, .process-modal) .process-nav button strong { font-size: 18px; }
+:is(.unified-console, .process-modal) .process-nav button small { font-size: 16px; line-height: 1.4; }
+:is(.unified-console, .process-modal) .process-content { padding: 16px 20px 0; }
+:is(.unified-console, .process-modal) .process-main :is(p,:is(label, .element-field),th,td,small),
+:is(.unified-console, .process-modal) .process-feedback,
+:is(.unified-console, .process-modal) .process-active-recipe { font-size: var(--hmi-secondary); }
+:is(.unified-console, .process-modal) .process-main :is(h3,h4):not(:where(.page-component-content *, .custom-page-board *, .visual-board *)) { font-size: var(--hmi-section); }
+:is(.unified-console, .process-modal) .process-main :is(input:not([type=checkbox]):not([type=radio]),select,button) { font-size: 18px; min-height: 48px; }
+:is(.unified-console, .process-modal) .process-readback { font-size: 16px; }
+:is(.unified-console, .process-modal) .engineering-panel :is(p,:is(label, .element-field),th,td) { font-size: 16px; }
+:is(.unified-console, .process-modal) .engineering-panel h3 { font-size: 22px; }
+:is(.unified-console, .process-modal) .engineering-panel :is(input:not([type=checkbox]):not([type=radio]),select,button) { font-size: 18px; min-height: 48px; }
+:is(.unified-console, .process-modal) .process-main table { table-layout: auto; }
+.unified-console .lock-grid { grid-template-columns: minmax(0,1fr) 410px; }
+.unified-console .lock-page :is(h2) { font-size: 28px; }
+.unified-console .lock-page :is(h3) { font-size: 22px; }
+.unified-console .lock-controls :is(p,:is(label, .element-field),table), .unified-console .window-fields :is(label, .element-field) { font-size: 16px; }
+.unified-console .lock-controls .button { min-height: 48px; font-size: 18px; }
+.unified-console .lock-controls { max-height: 630px; overflow-y: auto; }
+.unified-console .lock-tools { gap: 16px; }
+.unified-console .window-fields input { width: 100px; }
+.unified-console .monitor-legend, .unified-console .monitor-note,
+.unified-console .unit-heading :is(span,strong), .unified-console .unit-footer,
+.unified-console .deviation-values span, .unified-console .detail-status p { font-size: 16px; }
+.unified-console .deviation-values b { font-size: 28px; }
+.unified-console .monitor-body { grid-template-columns: minmax(0,1fr) 440px; }
+.unified-console .detail-heading button { font-size: 16px; }
+.unified-console .correction-panel { font-size: 16px; }
+.unified-console .correction-panel :is(button,select) { font-size: 18px; min-height: 48px; }
+.unified-console .correction-panel :is(p,small,:is(label, .element-field)) { font-size: 16px; }
+/* Editor chrome is separate from .custom-page-board and its authored content. */
+.unified-console .custom-page-editor > aside :is(:is(label, .element-field),p,button,input,select),
+.unified-console .module-palette :is(p,button) { font-size: 16px; }
+.unified-console .custom-page-editor > aside :is(button,input,select) { min-height: 48px; }
+.unified-console .demo-console :is(p,:is(label, .element-field)) { font-size: 16px; }
+.unified-console .demo-console :is(input,select,button) { font-size: 18px; }
+.unified-console .demo-console { width: 470px; }
+:is(.unified-console, .process-modal) .preparation-item { font-size: 16px; }
+:is(.unified-console, .process-modal) .production-preparation > :is(label, .element-field) { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.unified-console .alarm-drawer :is(p,small,.alarm-meta-row,.alarm-section-head,.drawer-note) { font-size: 16px; }
+.unified-console .alarm-drawer :is(button,.alarm-copy strong) { font-size: 18px; }
+.unified-console .alarm-drawer button { min-height: 48px; }
+.unified-console .more-menu-grid strong { font-size: 18px; }
+.unified-console .more-menu-panel > p { font-size: 16px; }
+.unified-console .module-library :is(p,button,small),
+.unified-console .palette :is(p,button,small) { font-size: 16px; }
+
+.unified-console .help-page { font-size: var(--hmi-body); line-height: 1.6; }
+.unified-console .help-page h2 { font-size: var(--hmi-title); }
+.unified-console .help-page h3 { font-size: var(--hmi-section); }
+/* Keep the signal controls inside the available runtime content height. */
+.unified-console .page-content:has(> .lock-page) { overflow: hidden; display: flex; }
+.unified-console .page-content > .lock-page { min-height: 0; padding-bottom: 0; }
+.unified-console .page-content > .lock-page > :not(.lock-grid) { flex-shrink: 0; }
+.unified-console .lock-heading small { display: none; }
+.unified-console .page-content > .lock-page > .lock-grid { flex: 1; min-height: 0; }
+.unified-console .page-content > .lock-page .lock-controls { min-height: 0; overflow: hidden; max-height: none; }
+.unified-console .page-content > .lock-page .lock-grid > section { min-height: 0; overflow-y: auto; max-height: none; }
+.unified-console .page-content > .lock-page .lock-wave { container: lock-wave / size; }
+.unified-console .lock-controls :is(th,td) { font-size: 16px; }
+.unified-console .help-page :is(p,li) { font-size: var(--hmi-body); }
+.unified-console .help-page { max-width: 1200px; }
+.unified-console .config-sections b { font-size: var(--hmi-body); }
+.unified-console .config-sections small { font-size: var(--hmi-secondary); }
+
+/* System surfaces only: do not style authored canvas content or the dashboard. */
+.unified-console :is(.detail-card, .config-section-panel, .config-aside, .modal,
+  .alarm-drawer, .demo-console, .tension-history-panel, .custom-page-editor > aside,
+  .preset-properties, .module-library, .process-main, .lock-controls,
+  .correction-panel, .correction-readback)
+  :is(p, li, :is(label, .element-field), dt, dd, th, td, legend):not(:where(.page-component-content *, .custom-page-board *, .visual-board *)) {
+  font-size: var(--hmi-body);
+  line-height: 1.5;
+}
+.unified-console :is(.detail-card, .config-section-panel, .config-aside, .modal,
+  .alarm-drawer, .demo-console, .tension-history-panel, .custom-page-editor > aside,
+  .preset-properties, .module-library, .process-main, .lock-controls,
+  .correction-panel, .correction-readback)
+  :is(button, select, textarea, input:not([type='checkbox']):not([type='radio'])):not(:where(.page-component-content *, .custom-page-board *, .visual-board *)) {
+  font-size: var(--hmi-body);
+  min-height: var(--hmi-control-height);
+}
+.unified-console :is(.detail-card, .config-section-panel, .config-aside, .modal,
+  .alarm-drawer, .demo-console, .tension-history-panel, .custom-page-editor > aside,
+  .preset-properties, .module-library, .process-main, .lock-controls,
+  .correction-panel, .correction-readback)
+  :is(small, .muted, .storage-note, .capability-description, .detail-note):not(:where(.page-component-content *, .custom-page-board *, .visual-board *)) {
+  font-size: var(--hmi-secondary);
+  line-height: 1.5;
+}
+.unified-console :is(.detail-card, .config-section-panel, .config-aside, .modal,
+  .alarm-drawer, .demo-console, .custom-page-editor > aside, .preset-properties,
+  .module-library, .tension-history-panel) :is(h3,h4):not(:where(.page-component-content *, .custom-page-board *, .visual-board *)) {
+  font-size: var(--hmi-section);
+  line-height: 1.35;
+}
+.unified-console :is(.modal, .alarm-drawer) h2 { font-size: 28px; }
+.unified-console :is(.detail-card, .config-section-panel, .config-aside, .demo-console,
+  .process-main, .lock-page, .tension-history-panel, .correction-panel, .correction-readback)
+  summary:not(:where(.page-component-content *, .custom-page-board *, .visual-board *)) {
+  font-size: var(--hmi-secondary);
+  min-height: var(--hmi-control-height);
+  align-content: center;
+}
+.unified-console :is(.alert-banner, .inline-warning, .warning-text, .success-text,
+  .toast, .configuration-feedback, .preview-banner, .empty-state, .custom-empty):not(:where(.page-component-content *, .custom-page-board *, .visual-board *)) {
+  font-size: var(--hmi-body);
+  line-height: 1.5;
+}
+.unified-console .workflow-capability strong { font-size: var(--hmi-body); }
+.unified-console .workflow-capability .capability-description { font-size: var(--hmi-secondary); }
+.unified-console :is(.process-nav > span, .process-active-recipe, .recipe-result span,
+  .recipe-pagination, .recipe-facts, .recipe-badge, .recipe-status, .jog-readback,
+  .correction-readback, .lock-units small, .history-times, .persistent-state,
+  .console-title small, .console-source small, .console-user small) { font-size: var(--hmi-secondary); }
+.unified-console :is(.process-feedback, .recipe-result strong) { font-size: var(--hmi-body); }
+.unified-console .custom-page-editor { grid-template-columns: 260px minmax(0,1fr) 320px; }
+.unified-console .custom-page-editor > aside { min-width: 0; overflow-y: auto; }
+.unified-console .presentation-option { gap: 10px; }
+.unified-console .presentation-option :is(label, .element-field) { flex: 1; min-width: 0; }
+.unified-console .presentation-option button { min-width: 48px; flex-shrink: 0; }
+.unified-console :is(.detail-card, .config-aside, .preset-properties) { overflow-wrap: anywhere; }
+.unified-console .detail-card { min-height: 0; overflow-y: auto; }
+.unified-console .detail-card dl { grid-template-columns: minmax(95px,.8fr) minmax(0,1.2fr); gap: 10px; }
+.unified-console .detail-card dd { min-width: 0; }
+.unified-console .modal { width: min(900px, calc(100vw - 64px)); max-height: calc(100vh - 64px); overflow-y: auto; }
+.unified-console .modal-actions { position: sticky; bottom: -1px; background: var(--ui-surface); padding-top: 16px; flex-wrap: wrap; }
+.unified-console .modal :is(.publish-summary,.publish-changes) { font-size: var(--hmi-body); }
+.unified-console .demo-console { width: 560px; max-height: calc(100% - 240px); overflow-y: auto; }
+.unified-console .demo-console > :is(header,.section-heading) { flex-shrink: 0; }
+.unified-console .alarm-drawer :is(.alarm-meta-row,.alarm-section-head,.drawer-note,.alarm-impact,.alarm-status) { font-size: var(--hmi-secondary); }
+.unified-console .alarm-drawer .alarm-copy strong { font-size: var(--hmi-body); }
+.unified-console .alarm-drawer .alarm-row { min-height: max-content; }
+.unified-console :is(.text-button,.runtime-help summary) { font-size: var(--hmi-secondary); min-height: 48px; }
+/* Teleported confirmations retain the same scale as system dialogs. */
+:is(.lock-confirm,.process-modal) { font-size: var(--hmi-body); }
+:is(.lock-confirm,.process-modal) :is(button,input,select) { font-size: var(--hmi-body); min-height: 48px; }
+:is(.lock-confirm,.process-modal) :is(p,:is(label, .element-field),li,td,th) { font-size: var(--hmi-body); line-height: 1.5; }
+:is(.lock-confirm,.process-modal) :is(small,.muted) { font-size: var(--hmi-secondary); }
+.lock-confirm { max-height: calc(100vh - 64px); overflow-y: auto; }
+.unified-console :is(.metric-bottom,.axis-badge,.reel-values small,.settings-heading,
+  .console-source b,.console-user b,.console-alarm strong,.subtle-chip) { font-size: var(--hmi-secondary); }
+.unified-console .machine-unit-target:not(:where(.page-component-content *, .custom-page-board *, .visual-board *)) { font-size: var(--hmi-secondary); }
+.unified-console .sidebar .dock-navigation .nav-item { font-size: var(--hmi-body); }
+
+.unified-console .overview-layout :is(.view-caption,.stage-bottom) { font-size: var(--hmi-secondary); }
+
+.unified-console :is(.protected-bar,.canvas-help,.canvas-notice),
+.unified-console .custom-editor-stage > .muted { font-size: var(--hmi-secondary); line-height: 1.5; }
+.unified-console .custom-editor-stage > .section-heading h3 { font-size: var(--hmi-section); }
+.unified-console .data-page :is(th,td,.empty-state p) { font-size: var(--hmi-body); }
+.unified-console .outline-badge,
+:is(.unified-console,.process-modal) .process-header small { font-size: var(--hmi-secondary); }
+.unified-console .alarm-drawer .alarm-copy p { font-size: var(--hmi-body); line-height: 1.5; }
+.unified-console .alarm-drawer :is(.alarm-badge,.impact-badge) { font-size: var(--hmi-secondary); }
+.unified-console.is-overview .reel-summaries .reel-values small { font-size: var(--hmi-secondary); }
+.unified-console .machine-stage .machine-unit-target > span { font-size: var(--hmi-secondary); }
+.unified-console .lock-page :is(.signal-surface p,.cursor-tools :is(label, .element-field),.lock-grid > section > .muted) { font-size: var(--hmi-secondary); line-height: 1.5; }
+.unified-console .lock-page .cursor-tools select { font-size: var(--hmi-body); min-height: 48px; }
+/* Tension subpages own one scroll area and a separate touch paging rail. */
+:is(.unified-console,.process-modal) .process-main:has(> .tension-workspace) { overflow:hidden; padding-bottom:12px; }
+:is(.unified-console,.process-modal) .tension-workspace .zone-page :is(td,th) { padding:10px 12px; }
+:is(.unified-console,.process-modal) .tension-workspace .zone-page table { display:table; width:100%; }
+
+.tension-workspace button { background:var(--ui-soft); color:var(--ui-text); border:1px solid var(--ui-border); border-radius:8px; padding:10px 14px; cursor:pointer; touch-action:pan-y; }
+.tension-workspace button:disabled { opacity:.45; cursor:default; }
+.tension-workspace button:focus-visible { outline:3px solid var(--ui-accent); outline-offset:2px; }
+.tension-workspace .row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin:14px 0; }
+.tension-workspace .row :is(label, .element-field) { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.tension-workspace .box { border:1px solid var(--ui-border); background:var(--ui-surface); border-radius:10px; padding:18px; margin-bottom:20px; }
+.tension-workspace .history { height:150px; width:100%; background:var(--ui-soft); border:1px solid var(--ui-border); border-radius:8px; }
+.tension-workspace .zone-page th,.tension-workspace .zone-page td { text-align:left; border-bottom:1px solid var(--ui-border); }
+.tension-workspace .zone-page thead { background:var(--ui-soft); }
+
+:is(.unified-console, .process-modal) .process-main .engineering-panel.tension-workspace .touch-scroll-rail button {
+  min-height: 90px;
+}

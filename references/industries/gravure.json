@@ -1,0 +1,23 @@
+{
+  "id": "gravure",
+  "version": "1.0.9",
+  "mode": "simulation",
+  "generator": "skills/hmi-development/scripts/create-gravure-hmi.mjs",
+  "resources": {
+    "application": "skills/hmi-development/assets/gravure-hmi",
+    "structure": "skills/gravure-machine-configuration",
+    "overview": "skills/hmi-screen-design/examples/industrial-3d/assets/gravure",
+    "preparation": "skills/gravure-production-preparation-ui/assets/starter",
+    "engineering": "skills/gravure-process-engineering-ui",
+    "registration": "skills/registration-monitor-ui",
+    "knowledge": "references/industry-examples.md"
+  },
+  "fields": {
+    "units": {"default":8, "min":3, "max":14, "affects":["overview","3D","preparation","registration","history","alarms","simulation"]},
+    "unwind": {"default":2, "min":1, "max":2, "affects":["overview","3D","reels","tension","simulation"]},
+    "rewind": {"default":2, "min":1, "max":2, "affects":["overview","3D","reels","tension","simulation"]},
+    "recipeUnits": {"default":["PU1","PU2","PU3"], "affects":["preparation","engineering","registration","history","simulation"]},
+    "primaryColor": {"affects":["brand","navigation","buttons"]}
+  },
+  "requiresEvidence": ["生产点位与单位","联锁与控制条件","设备完成反馈"]
+}
