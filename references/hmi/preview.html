@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>HMI 全局样式</title>
+  <link rel="stylesheet" href="index.css">
+  <style>
+    * { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
+    body { font-variant-numeric: tabular-nums; }
+    button {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      border-radius: var(--hmi-radius-control);
+      min-height: var(--hmi-touch-size);
+      transition: background-color var(--hmi-motion-duration) var(--hmi-motion-easing);
+    }
+    button:focus-visible, label:has(:focus-visible) {
+      outline: var(--hmi-focus-width) solid var(--theme-focus);
+      outline-offset: var(--hmi-focus-offset);
+    }
+    code, .code {
+      font: var(--hmi-font-body)/var(--hmi-line-height) "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+    h2 { font-size: var(--hmi-font-control); font-weight: var(--hmi-weight-strong); }
+    .bar { background: var(--theme-nav); color: var(--theme-on-nav); }
+    .wrap { width: min(1240px, 100%); margin-inline: auto; }
+    .bar .wrap, .themes, .theme, .sample, .pair, .section-head {
+      display: flex;
+      align-items: center;
+      gap: var(--hmi-touch-gap);
+    }
+    .bar .wrap, .section-head, .sample { justify-content: space-between; }
+    .bar .wrap { padding: var(--hmi-space-3) var(--hmi-page-padding); }
+    .theme {
+      cursor: pointer;
+      position: relative;
+      justify-content: center;
+      padding-inline: var(--hmi-space-3);
+      min-height: var(--hmi-touch-size);
+      border-radius: var(--hmi-radius-control);
+    }
+    .theme input { position: absolute; opacity: 0; }
+    .theme:has(:checked) {
+      background: var(--theme-panel);
+      color: var(--theme-text);
+      box-shadow: inset 0 0 0 var(--hmi-border-width) var(--theme-border);
+    }
+    .theme:has(:focus-visible) { outline-color: var(--theme-on-nav); }
+    .dot { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+    main { grid-template-columns: 1.22fr 1fr; align-items: start; }
+    .sample {
+      grid-column: 1/-1;
+      padding: var(--hmi-space-4) var(--hmi-space-6);
+      gap: var(--hmi-space-4);
+    }
+    .pump { color: var(--theme-text); width: 126px; }
+    .status { color: var(--theme-running); font-weight: var(--hmi-weight-strong); }
+    .pair { gap: var(--hmi-space-4); }
+    .unit { margin-inline-start: var(--hmi-space-1); }
+    #copy-palette { padding-inline: var(--hmi-space-4); font-weight: var(--hmi-weight-strong); }
+    .column { display: grid; gap: var(--hmi-panel-gap); min-width: 0; }
+    .colors-panel { align-self: stretch; display: grid; grid-template-rows: auto 1fr; }
+    #colors { display: grid; }
+    .section-head { flex-wrap: wrap; min-height: var(--hmi-touch-size); }
+    .hmi-panel { min-width: 0; }
+    .row {
+      display: grid;
+      align-items: center;
+      grid-template-columns: minmax(0,1fr) auto auto;
+      column-gap: var(--hmi-touch-gap);
+      border-top: var(--hmi-border-width) solid var(--theme-border);
+      min-height: calc(var(--hmi-touch-size) + var(--hmi-touch-gap));
+    }
+    .name { display: flex; align-items: center; gap: var(--hmi-space-3); }
+    .swatch {
+      width: 64px;
+      height: 28px;
+      border: var(--hmi-border-width) solid color-mix(in srgb, var(--theme-text) 22%, transparent);
+      border-radius: var(--hmi-space-1);
+    }
+    .code { color: var(--theme-text-secondary); padding-inline: var(--hmi-space-2); }
+    .hex { color: var(--theme-text); font-weight: var(--hmi-weight-strong); }
+    .code:hover { color: var(--theme-text); background: var(--theme-canvas); }
+    .size { text-align: right; min-width: 5ch; }
+    #type .row { min-height: calc(var(--hmi-touch-primary) + var(--hmi-touch-gap)); }
+    .measure { display: grid; grid-template-columns: 40px 1fr; align-items: center; }
+    .measure i { height: var(--hmi-space-4); background-color: var(--theme-focus); }
+    #copied {
+      position: fixed;
+      inset: auto 50% var(--hmi-space-6) auto;
+      transform: translateX(50%);
+      max-width: calc(100% - var(--hmi-page-padding) * 2);
+      width: max-content;
+      overflow-wrap: anywhere;
+      background: var(--theme-nav);
+      color: var(--theme-on-nav);
+      border-radius: var(--hmi-radius-control);
+      box-shadow: var(--hmi-shadow-overlay);
+    }
+    #copied:not(:empty) { padding: var(--hmi-space-3) var(--hmi-space-4); }
+    dialog { color: var(--theme-text); box-shadow: var(--hmi-shadow-overlay); }
+    dialog textarea { display: block; width: min(520px, 75vw); margin-block: var(--hmi-space-3); }
+    @media (max-width: 1080px) {
+      .pump { width: 92px; }
+      .swatch { width: 40px; }
+      .name { gap: var(--hmi-space-2); }
+      .row { column-gap: var(--hmi-space-2); }
+      .code { padding-inline: var(--hmi-space-1); }
+    }
+    @media (max-width: 1000px) {
+      main { grid-template-columns: 1fr; }
+      .sample { display: grid; grid-template-columns: 1fr 1fr; }
+      .pair { grid-column: 1/-1; }
+      #copy-palette { grid-column: 1/-1; }
+    }
+    @media (max-width: 740px) {
+      .bar .wrap, main.wrap { padding-inline: var(--hmi-space-3); }
+      .bar .wrap { flex-direction: column; }
+      .themes { width: 100%; flex-wrap: wrap; justify-content: center; }
+      .theme { padding-inline: var(--hmi-space-2); }
+      .sample { padding: var(--hmi-panel-padding); }
+    }
+    @media (max-width: 540px) {
+      .theme { flex: auto; flex-direction: column; gap: var(--hmi-space-1); padding: var(--hmi-space-2) 0; text-align: center; }
+      .row { grid-template-columns: 1fr auto; row-gap: var(--hmi-touch-gap); padding-top: var(--hmi-touch-gap); }
+      .row .code:not(.hex) { grid-area: 2/1/3/3; text-align: left; padding: 0; }
+      .swatch { width: 60px; }
+      .pump { width: 72px; }
+      .sample p { white-space: nowrap; }
+    }
+    @media (max-width: 350px) {
+      .sample { grid-template-columns: 1fr; }
+      .sample > div:not(.pair) { display: flex; justify-content: space-between; align-items: baseline; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <h1 class="hmi-title">HMI 全局样式</h1>
+      <div class="themes" role="radiogroup" aria-label="选择主题">
+        <label class="theme"><input type="radio" name="theme" value="p1" checked><span class="dot"></span><span>配色1</span> 雾蓝银白</label>
+        <label class="theme"><input type="radio" name="theme" value="p2"><span class="dot"></span><span>配色2</span> 海军蓝与琥珀</label>
+        <label class="theme"><input type="radio" name="theme" value="p3"><span class="dot"></span><span>配色3</span> 石墨冰蓝</label>
+      </div>
+    </div>
+  </header>
+  <main class="wrap hmi-page">
+    <section class="sample hmi-panel" aria-label="模拟读数示例">
+      <div class="pair">
+        <svg class="pump" viewBox="0 0 132 70" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+          <path d="M0 36h41m-41 9h41M22 32v17m6-17v17M66 17V6h66M81 21v-6h51m-24-13v17m6-17v17M49 56l-7 10h48l-7-10"/>
+          <circle cx="66" cy="40" r="25" fill="var(--theme-canvas)"/>
+          <path d="M56 27l26 13-26 13z" fill="var(--theme-primary)"/>
+        </svg>
+        <div><h2 class="hmi-title">循环供水</h2><span class="status">● 运行</span> <span class="hmi-aux">模拟数据</span></div>
+      </div>
+      <div>总管流量<p><b class="hmi-value">128.6</b><span class="unit hmi-aux">m³/h</span></p></div>
+      <div>出口压力<p><b class="hmi-value">0.42</b><span class="unit hmi-aux">MPa</span></p></div>
+      <button class="hmi-control hmi-primary" id="copy-palette">复制配色 CSS</button>
+    </section>
+    <section class="hmi-panel colors-panel">
+      <div class="section-head"><h2>颜色</h2><span class="hmi-aux">点击变量名或色值复制</span></div>
+      <div id="colors"></div>
+    </section>
+    <div class="column">
+      <section class="hmi-panel">
+        <div class="section-head"><h2>字号</h2><span class="hmi-aux">按实际字号显示</span></div>
+        <div id="type"></div>
+      </section>
+      <section class="hmi-panel">
+        <div class="section-head"><h2>间距</h2><span class="hmi-aux">色条为实际宽度</span></div>
+        <div id="space"></div>
+      </section>
+    </div>
+  </main>
+  <div id="copied" role="status"></div>
+  <dialog class="hmi-panel"><label>选中后复制<textarea readonly rows="8"></textarea></label>
+    <form method="dialog"><button class="hmi-control">关闭</button></form>
+  </dialog>
+  <script>
+    const root = document.documentElement
+    const get = name => getComputedStyle(root).getPropertyValue(name).trim()
+    const themes = document.querySelectorAll('[name=theme]')
+    const colors = {
+      canvas: '画布底色', panel: '面板底色', primary: '选中与主操作', 'on-primary': '主操作文字',
+      text: '正文与读数', 'text-secondary': '辅助文字', nav: '深色导航底', 'on-nav': '导航文字',
+      focus: '焦点轮廓', running: '● 运行', warning: '▲ 预警', fault: '◆ 故障', offline: '— 离线'
+    }
+    const type = { aux: '辅助与单位', body: '正文与导航', control: '输入与操作', title: '页面标题', value: '128.6' }
+    const spaces = { 1: '读数与单位', 2: '独立操作', 3: '相邻面板', 4: '面板内边距', 6: '页面内边距', 8: '区块分隔' }
+    const notice = document.getElementById('copied')
+    let timer
+    async function copy(value) {
+      clearTimeout(timer)
+      try {
+        await navigator.clipboard.writeText(value)
+        notice.textContent = value.startsWith(':root') ? '已复制当前配色 CSS' : '已复制 ' + value
+        timer = setTimeout(() => { notice.textContent = '' }, 2000)
+      } catch {
+        notice.textContent = ''
+        const dialog = document.querySelector('dialog')
+        const field = dialog.querySelector('textarea')
+        field.value = value
+        dialog.showModal()
+        field.select()
+      }
+    }
+    function make(tag, className, text = '') {
+      const element = document.createElement(tag)
+      element.className = className
+      element.textContent = text
+      return element
+    }
+    function copyButton(label, value, cls = '') {
+      const button = make('button', cls ? 'code ' + cls : 'code', label)
+      button.title = '复制 ' + value
+      button.setAttribute('aria-label', button.title)
+      button.addEventListener('click', () => copy(value))
+      return button
+    }
+    function row(group, name, label, value) {
+      const line = make('div', 'row')
+      line.append(label, copyButton(name, 'var(' + name + ')'), value)
+      document.getElementById(group).append(line)
+    }
+    function renderColors() {
+      document.getElementById('colors').replaceChildren()
+      const declarations = ['  color-scheme: ' + (root.dataset.hmiPalette === 'p3' ? 'dark' : 'light') + ';']
+      for (const [role, text] of Object.entries(colors)) {
+        const name = '--theme-' + role
+        const value = get(name)
+        const label = make('span', 'name', text)
+        const swatch = make('span', 'swatch')
+        swatch.style.backgroundColor = 'var(' + name + ')'
+        label.prepend(swatch)
+        row('colors', name, label, copyButton(value, value, 'hex'))
+        declarations.push('  ' + name + ': ' + value + ';')
+      }
+      document.getElementById('copy-palette').onclick = () => copy(':root {\n' + declarations.join('\n') + '\n}')
+    }
+    for (const theme of themes) {
+      root.dataset.hmiPalette = theme.value
+      theme.nextElementSibling.style.setProperty('--accent', get('--theme-primary'))
+      theme.addEventListener('change', () => {
+        root.dataset.hmiPalette = theme.value
+        renderColors()
+      })
+    }
+    root.dataset.hmiPalette = document.querySelector('[name=theme]:checked').value
+    renderColors()
+    for (const [role, text] of Object.entries(type)) {
+      const name = '--hmi-font-' + role
+      const label = make('span', role === 'value' || role === 'title' ? 'hmi-' + role : '', text)
+      label.style.fontSize = 'var(' + name + ')'
+      row('type', name, label, make('code', 'size', get(name)))
+    }
+    for (const [step, text] of Object.entries(spaces)) {
+      const name = '--hmi-space-' + step
+      const label = make('span', 'measure', text)
+      const bar = make('i', '')
+      bar.style.width = 'var(' + name + ')'
+      label.prepend(bar)
+      row('space', name, label, make('code', 'size', get(name)))
+    }
+  </script>
+</body>
+</html>

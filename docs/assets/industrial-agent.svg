@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="440" height="360" viewBox="0 0 440 360" role="img" aria-labelledby="title description">
+  <title id="title">industrial-agent 自带的通用资料</title>
+  <desc id="description">agents 定义助手角色，skills 提供开发技能。references 包含开发流程、HMI 规范、RT 编程和测试方法，hmi 子目录中有大屏与 HMI 参考图集。</desc>
+  <defs>
+    <g id="folder">
+      <path fill="#08675F" d="M0 3Q0 1 2 1H8L11 4H20Q22 4 22 6V16Q22 18 20 18H2Q0 18 0 16Z"/>
+      <rect y="6" width="22" height="12" rx="2" fill="#299889"/>
+    </g>
+    <g id="file" stroke="#728297" stroke-width="1.5" fill="none" stroke-linejoin="round">
+      <path d="M4 1H13L18 6V19H4ZM13 1V6H18M7 10H15M7 14H13"/>
+    </g>
+  </defs>
+  <rect width="440" height="360" rx="9" fill="#F7FAFA"/>
+  <rect x="10" y="10" width="420" height="37" rx="6" fill="#DEF2EE"/>
+  <path d="M30 47V136H48 M30 70H48 M30 103H48 M65 150V301H83 M65 169H83 M65 202H83 M65 235H83 M65 268H83 M100 315V334H118" fill="none" stroke="#A6C4C0" stroke-width="1.6"/>
+  <use xlink:href="#folder" x="19" y="18"/>
+  <use xlink:href="#folder" x="54" y="60"/>
+  <use xlink:href="#folder" x="54" y="93"/>
+  <use xlink:href="#folder" x="54" y="126"/>
+  <use xlink:href="#file" x="89" y="159"/>
+  <use xlink:href="#file" x="89" y="192"/>
+  <use xlink:href="#file" x="89" y="225"/>
+  <use xlink:href="#file" x="89" y="258"/>
+  <use xlink:href="#folder" x="89" y="291"/>
+  <use xlink:href="#file" x="124" y="324"/>
+  <g font-family="ui-monospace, Consolas, 'PingFang SC', 'Microsoft YaHei', monospace" font-size="17" fill="#23354B">
+    <text x="52" y="35" font-size="20" font-weight="700" fill="#08645A">industrial-agent/</text>
+    <text x="86" y="76">agents/</text>
+    <text x="86" y="109">skills/</text>
+    <text x="86" y="142" font-weight="700" fill="#08645A">references/</text>
+    <text x="121" y="175">workflow.md</text>
+    <text x="121" y="208">hmi.md</text>
+    <text x="121" y="241">rt.md</text>
+    <text x="121" y="274">testing.md</text>
+    <text x="121" y="307">hmi/</text>
+    <text x="156" y="340">gallery.md</text>
+  </g>
+  <g font-family="system-ui, sans-serif" font-size="15" text-anchor="end" fill="#50657F">
+    <text x="414" y="75">助手角色</text>
+    <text x="414" y="108">开发技能</text>
+    <text x="414" y="141" fill="#08645A" font-weight="600">通用资料</text>
+    <text x="414" y="174">开发流程</text>
+    <text x="414" y="207">HMI 规范</text>
+    <text x="414" y="240">RT 编程</text>
+    <text x="414" y="273">测试方法</text>
+    <text x="414" y="339">界面图集</text>
+  </g>
+</svg>

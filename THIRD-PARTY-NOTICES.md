@@ -21,7 +21,7 @@ GitHub 仓库、固定提交、目录与摘要统一记录在 skills.json。fron
 
 references/plugin.schema.json 是 Agent Plugins 1.0.0 官方清单 Schema 的离线副本，来源：https://agent-plugins.org/schemas/1.0.0/plugin.schema.json 。只用于结构校验，不是额外服务。
 
-references/hmi-common-components 保存四项 Vue 3 SFC 封装示例，每项有独立 README，保留必要辅助源码、键盘补丁和来源记录；不包含测试、Demo 工程或词库数据。原 hmi-ui.zip 已移除，避免重复维护。它不进入默认助手包，显式包含组件时才随包提供；采用时保留原说明和许可。组件自身未明确发布许可时不擅自标记为 MIT，React 项目也不能直接导入 .vue 组件。
+references/hmi-common-components 保存四项 Vue 3 组件示例，仅在显式包含组件时随包提供。HmiKeyboard 的拼音引擎、baseDict.json 和 phrases.json 随组件迁移。phrases.json 转换自 hotoo 的 pinyin 4.0.0 词组数据，原始声明和 MIT 许可全文保留在 `hmi-keyboard/dicts/NOTICE.md`。该声明不扩展至基础字典或组件源码。文件来源与摘要记录在组件目录的 provenance.json。
 
 ## 自有指导与用户资料
 

@@ -1,0 +1,243 @@
+/* 大屏参考的可选色板。合入项目全局样式时放在基础主题之后。
+   在根元素设置 data-screen-palette="10" 选用大屏配色10。
+   不设置时不改变通用 HMI 主题。--theme-series 用于图表的第二组数据。 */
+
+:root[data-screen-palette="1"],
+:root[data-screen-palette="2"],
+:root[data-screen-palette="3"],
+:root[data-screen-palette="4"],
+:root[data-screen-palette="5"],
+:root[data-screen-palette="6"],
+:root[data-screen-palette="7"],
+:root[data-screen-palette="10"],
+:root[data-screen-palette="11"],
+:root[data-screen-palette="12"],
+:root[data-screen-palette="14"],
+:root[data-screen-palette="16"] {
+  color-scheme: dark;
+  --theme-on-primary: var(--theme-canvas);
+  --theme-nav: var(--theme-canvas);
+  --theme-on-nav: var(--theme-text);
+  --theme-focus: var(--theme-primary);
+  --theme-offline: var(--theme-text-secondary);
+}
+
+:root[data-screen-palette="8"],
+:root[data-screen-palette="9"],
+:root[data-screen-palette="13"],
+:root[data-screen-palette="15"] {
+  color-scheme: light;
+  --theme-on-primary: var(--theme-panel);
+  --theme-nav: var(--theme-text);
+  --theme-on-nav: var(--theme-panel);
+  --theme-focus: var(--theme-primary);
+  --theme-offline: var(--theme-text-secondary);
+}
+
+/* 大屏配色1 · 石墨冰蓝 / 园区能碳监测 */
+:root[data-screen-palette="1"] {
+  --theme-canvas: #101B29;
+  --theme-panel: #1D2D40;
+  --theme-primary: #77C8FF;
+  --theme-series: #45D9CE;
+  --theme-text: #F0F6FC;
+  --theme-text-secondary: #B4C6D9;
+  --theme-running: #62DBAC;
+  --theme-warning: #FFD078;
+  --theme-fault: #FF9199;
+}
+
+/* 大屏配色2 · 靛蓝鎏金 / 商圈运营 */
+:root[data-screen-palette="2"] {
+  --theme-canvas: #050D21;
+  --theme-panel: #0D2040;
+  --theme-primary: #62BCFF;
+  --theme-series: #F7C764;
+  --theme-text: #F0F6FF;
+  --theme-text-secondary: #AFC5E4;
+  --theme-running: #58DEAD;
+  --theme-warning: #FFD688;
+  --theme-fault: #FF909D;
+}
+
+/* 大屏配色3 · 深海水青 / 校园设施巡检 */
+:root[data-screen-palette="3"] {
+  --theme-canvas: #071C2B;
+  --theme-panel: #0E2B3E;
+  --theme-primary: #50E2D2;
+  --theme-series: #85BEFF;
+  --theme-text: #EEF9FC;
+  --theme-text-secondary: #B1D0D9;
+  --theme-running: #65E5AF;
+  --theme-warning: #FFD37E;
+  --theme-fault: #FF9291;
+}
+
+/* 大屏配色4 · 冰川雾蓝 / 流域雨情 */
+:root[data-screen-palette="4"] {
+  --theme-canvas: #0E1C2D;
+  --theme-panel: #1B3046;
+  --theme-primary: #9BDFFE;
+  --theme-series: #E9BD85;
+  --theme-text: #F1F7FB;
+  --theme-text-secondary: #B9CDD9;
+  --theme-running: #63DCBC;
+  --theme-warning: #FFD27A;
+  --theme-fault: #FF908A;
+}
+
+/* 大屏配色5 · 松绿香槟 / 区域能源调度 */
+:root[data-screen-palette="5"] {
+  --theme-canvas: #061C1B;
+  --theme-panel: #103531;
+  --theme-primary: #64E3B9;
+  --theme-series: #EDCB80;
+  --theme-text: #F1FBF5;
+  --theme-text-secondary: #ACD0C7;
+  --theme-running: #74E5A1;
+  --theme-warning: #FFD077;
+  --theme-fault: #FF938E;
+}
+
+/* 大屏配色6 · 炭灰电青 / 城市供水调度 */
+:root[data-screen-palette="6"] {
+  --theme-canvas: #151C25;
+  --theme-panel: #222D3A;
+  --theme-primary: #48E0E7;
+  --theme-series: #9C9BFF;
+  --theme-text: #F2F7FA;
+  --theme-text-secondary: #B7C9D6;
+  --theme-running: #62DBAB;
+  --theme-warning: #FFD174;
+  --theme-fault: #FF939C;
+}
+
+/* 大屏配色7 · 林夜薄荷 / 农场生产总览 */
+:root[data-screen-palette="7"] {
+  --theme-canvas: #081F25;
+  --theme-panel: #102F36;
+  --theme-primary: #59E0AE;
+  --theme-series: #7FC7FF;
+  --theme-text: #EFFBF6;
+  --theme-text-secondary: #B2D2D1;
+  --theme-running: #7DE5AE;
+  --theme-warning: #FFD078;
+  --theme-fault: #FF9992;
+}
+
+/* 大屏配色8 · 晴空钴蓝 / 温室环境对比 */
+:root[data-screen-palette="8"] {
+  --theme-canvas: #E9F1FA;
+  --theme-panel: #FFFFFF;
+  --theme-primary: #185BC4;
+  --theme-series: #00786C;
+  --theme-text: #132D51;
+  --theme-text-secondary: #48617C;
+  --theme-running: #087355;
+  --theme-warning: #915408;
+  --theme-fault: #BD3243;
+}
+
+/* 大屏配色9 · 麦田暖白 / 农事作业进度 */
+:root[data-screen-palette="9"] {
+  --theme-canvas: #F2EFE5;
+  --theme-panel: #FFFDF7;
+  --theme-primary: #256846;
+  --theme-series: #AC4E16;
+  --theme-text: #26392D;
+  --theme-text-secondary: #586558;
+  --theme-running: #207049;
+  --theme-warning: #965211;
+  --theme-fault: #B93737;
+}
+
+/* 大屏配色10 · 藏蓝电橙 / 供配电能流 */
+:root[data-screen-palette="10"] {
+  --theme-canvas: #091B31;
+  --theme-panel: #132D49;
+  --theme-primary: #79CDFF;
+  --theme-series: #FFB46D;
+  --theme-text: #EFF7FE;
+  --theme-text-secondary: #B4CADF;
+  --theme-running: #70E5B1;
+  --theme-warning: #FFD375;
+  --theme-fault: #FF999E;
+}
+
+/* 大屏配色11 · 深灰熔橙 / 注塑工序能耗 */
+:root[data-screen-palette="11"] {
+  --theme-canvas: #13161D;
+  --theme-panel: #252C36;
+  --theme-primary: #FFAA60;
+  --theme-series: #8ED6FA;
+  --theme-text: #F8F6F4;
+  --theme-text-secondary: #C2C9D3;
+  --theme-running: #7CE0AC;
+  --theme-warning: #FFD67F;
+  --theme-fault: #FF939E;
+}
+
+/* 大屏配色12 · 深青荧绿 / 晶圆清洗转运 */
+:root[data-screen-palette="12"] {
+  --theme-canvas: #081D26;
+  --theme-panel: #112F3C;
+  --theme-primary: #76E8DC;
+  --theme-series: #C5EF86;
+  --theme-text: #EEF9FB;
+  --theme-text-secondary: #B4CED4;
+  --theme-running: #7EE7A6;
+  --theme-warning: #FFD077;
+  --theme-fault: #FF929E;
+}
+
+/* 大屏配色13 · 冰灰靛青 / 光刻图形转移 */
+:root[data-screen-palette="13"] {
+  --theme-canvas: #ECF0FA;
+  --theme-panel: #FFFFFF;
+  --theme-primary: #344DB0;
+  --theme-series: #9C5205;
+  --theme-text: #1A284C;
+  --theme-text-secondary: #4E5F7E;
+  --theme-running: #0B7054;
+  --theme-warning: #915510;
+  --theme-fault: #B62B47;
+}
+
+/* 大屏配色14 · 紫夜玫瑰 / 晶体光学检测 */
+:root[data-screen-palette="14"] {
+  --theme-canvas: #191826;
+  --theme-panel: #29263A;
+  --theme-primary: #C8B6FF;
+  --theme-series: #F3B2C8;
+  --theme-text: #F8F4FF;
+  --theme-text-secondary: #C9C3DE;
+  --theme-running: #68DDB5;
+  --theme-warning: #FFD57E;
+  --theme-fault: #FF938C;
+}
+
+/* 大屏配色15 · 瓷灰孔雀蓝 / 芯片测试分选 */
+:root[data-screen-palette="15"] {
+  --theme-canvas: #E7F1F2;
+  --theme-panel: #FFFFFF;
+  --theme-primary: #006864;
+  --theme-series: #354FAD;
+  --theme-text: #1A353F;
+  --theme-text-secondary: #44606A;
+  --theme-running: #146D40;
+  --theme-warning: #8C5204;
+  --theme-fault: #B72F40;
+}
+
+/* 大屏配色16 · 夜蓝暖金 / 半导体视觉检测 */
+:root[data-screen-palette="16"] {
+  --theme-canvas: #090D23;
+  --theme-panel: #182440;
+  --theme-primary: #67DAFF;
+  --theme-series: #FFD08B;
+  --theme-text: #F1F6FF;
+  --theme-text-secondary: #B7C8E4;
+  --theme-running: #7BE6BE;
+  --theme-warning: #FFD36F;
+  --theme-fault: #FF959F;
+}

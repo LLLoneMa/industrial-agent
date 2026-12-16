@@ -1,64 +1,92 @@
 {
-  "reference": "web-hmi reusable touchscreen components",
-  "source_archive_sha256": "1d757519fa41c71d9eed58c7cae8181b33e5e11b63734dbe67e3b60b7c12983e",
+  "reference": "HMI touchscreen components",
+  "source": "print/hmi-p",
+  "revision": "d8e5779fd2192af25fd5d9a01eefa709ad06a05d",
   "source_files": [
     {
-      "path": "src/components/hmi/KeyboardEngine.mjs",
-      "sha256": "d9698b4801ecdb7fcc9e77ef97160ef0cae8d5a5af5990d7b91387b546e46b50"
+      "path": "src/components/HmiInput/index.vue",
+      "sha256": "33af8df1ddf8d431df578e70aeede05c9d56e377c5e1c69be9dd263ad0f30568",
+      "target": "hmi-input/HmiInput.vue"
     },
     {
-      "path": "src/components/hmi/HmiSegmented.vue",
-      "sha256": "a810ee27668606f9850a25e7ea1f0619d3b0c5dff1b5c48ac338069ca58d06de"
+      "path": "src/components/HmiKeyboard/KeyboardEngine.mjs",
+      "sha256": "7c2c8d739d4f7bb17fbe49cb9ffe02541298939693f50bead37d07b2fa7cc94b",
+      "target": "hmi-keyboard/KeyboardEngine.mjs"
     },
     {
-      "path": "src/components/hmi/HmiRepeatButton.vue",
-      "sha256": "3548a08b0de6d318d07214b9adcdca1b31e62b169f87125159d1a4f7f251034a"
+      "path": "src/components/HmiKeyboard/dicts/NOTICE.md",
+      "sha256": "575babf95a1bf7abed8fd8b8114181852322e78637c383fbe7346640dbf0e107",
+      "target": "hmi-keyboard/dicts/NOTICE.md"
     },
     {
-      "path": "src/components/hmi/numberPanelOutline.mjs",
-      "sha256": "825c335e3dd08df80290ead96eb62e229e7daa99b85724fea0544ad40b92d334"
+      "path": "src/components/HmiKeyboard/dicts/baseDict.json",
+      "sha256": "028cb5729953b947eca60391cf24cc688e9bb4328eb0bd6375be69dc65c973e2",
+      "target": "hmi-keyboard/dicts/baseDict.json"
     },
     {
-      "path": "src/components/hmi/selectLayout.mjs",
-      "sha256": "82c3455e58e9961bd6ace82ac88c15f12ea28e90992641985aea4a210df1c631"
+      "path": "src/components/HmiKeyboard/dicts/phrases.json",
+      "sha256": "91d1d272ee69c59dcf140fad4f6b51bd626e8a8cdf13c3c41a7fd62356fd644c",
+      "target": "hmi-keyboard/dicts/phrases.json"
     },
     {
-      "path": "src/components/hmi/keyboardModel.mjs",
-      "sha256": "1e9a8704d89ff7553ed9a96ad71b6251d3dd550c6443e39709d304b886e42169"
+      "path": "src/components/HmiKeyboard/index.vue",
+      "sha256": "e397a6cf44a6c91c09701343c8cb31ec386f2eb7d6bf9e5ca723896d4b0862b3",
+      "target": "hmi-keyboard/HmiKeyboard.vue"
     },
     {
-      "path": "src/components/hmi/repeat-button.css",
-      "sha256": "c385cf15eb65da5200b4d2892ef9eec6205d4d4ed2f91a05db6ae194a59a09b2"
+      "path": "src/components/HmiKeyboard/keyboard.css",
+      "sha256": "4513b0b6a55800d1653186efa85946d2cc3ce872d07743896423c2c2b46d8da5",
+      "target": "hmi-keyboard/keyboard.css"
     },
     {
-      "path": "src/components/hmi/keyboard.css",
-      "sha256": "4513b0b6a55800d1653186efa85946d2cc3ce872d07743896423c2c2b46d8da5"
+      "path": "src/components/HmiKeyboard/keyboardDictionary.mjs",
+      "sha256": "291e1ef6c8ee77c5a0f2ee36dabd1662cc9208c8bb1e532d65ef0e16593a58fe",
+      "target": "hmi-keyboard/keyboardDictionary.mjs"
     },
     {
-      "path": "src/components/hmi/HmiKeyboard.vue",
-      "sha256": "2b4f03e7b86bea50d0b54d7a29bdb3da44f34c6c6243505ad0be2334673c0545"
+      "path": "src/components/HmiKeyboard/keyboardModel.mjs",
+      "sha256": "1e9a8704d89ff7553ed9a96ad71b6251d3dd550c6443e39709d304b886e42169",
+      "target": "hmi-keyboard/keyboardModel.mjs"
     },
     {
-      "path": "src/components/hmi/HmiInput.vue",
-      "sha256": "c2946376ab3435f1e0a0c01a78ecf51c3f312e84eb7b14ec11c02e5f7f765aff"
+      "path": "src/components/HmiKeyboard/keyboardPinyin.mjs",
+      "sha256": "e8be58c15a80d233480f837bad436ca43bd532ad6ac3ad650b0ebc30b4ea9e75",
+      "target": "hmi-keyboard/keyboardPinyin.mjs"
     },
     {
-      "path": "src/components/hmi/README.md",
-      "sha256": "6f8f2c4acfd6b6acc94986b0a16245442134168cccec16d14017deade98afe06"
+      "path": "src/components/HmiKeyboard/numberPanelOutline.mjs",
+      "sha256": "825c335e3dd08df80290ead96eb62e229e7daa99b85724fea0544ad40b92d334",
+      "target": "hmi-keyboard/numberPanelOutline.mjs"
     },
     {
-      "path": "src/components/hmi/segmented.css",
-      "sha256": "33c804e56661af789b51cdfa0bfbbcc0b294de6cfc49ee7d9151ed614aa4679c"
+      "path": "src/components/HmiSegmented/index.vue",
+      "sha256": "70bbd393f4b413ce98e62c79a28c6335a933859cbd2c35f61749f80f6d7eca69",
+      "target": "hmi-segmented/HmiSegmented.vue"
     },
     {
-      "path": "patches/vue3-virtual-keyboard-cn@1.0.5.patch",
-      "sha256": "e63eb0a643eaa4bc2e405da4b90ad359d61a6a30c3a16a6c2d71a810814c2fa4"
+      "path": "src/components/HmiSegmented/segmented.css",
+      "sha256": "33c804e56661af789b51cdfa0bfbbcc0b294de6cfc49ee7d9151ed614aa4679c",
+      "target": "hmi-segmented/segmented.css"
+    },
+    {
+      "path": "src/components/HmiRepeatButton/index.vue",
+      "sha256": "a368fa1e250dab5c8424c5170317ac909c5bfd283285e42dbab5b527b28b9597",
+      "target": "hmi-repeat-button/HmiRepeatButton.vue"
+    },
+    {
+      "path": "src/components/HmiRepeatButton/repeat-button.css",
+      "sha256": "c385cf15eb65da5200b4d2892ef9eec6205d4d4ed2f91a05db6ae194a59a09b2",
+      "target": "hmi-repeat-button/repeat-button.css"
+    },
+    {
+      "path": "src/components/shared/selectLayout.mjs",
+      "sha256": "82c3455e58e9961bd6ace82ac88c15f12ea28e90992641985aea4a210df1c631",
+      "target": "hmi-segmented/selectLayout.mjs"
     }
   ],
-  "organization": "Four focused SFC examples, one folder per component; no tests, demo app, dictionaries, package manifest or lockfile.",
   "adaptations": [
-    "HmiInput imports the sibling hmi-keyboard example.",
-    "HmiSegmented uses a local minimal theme adapter and keeps only its option normalization helper.",
-    "Each component has a focused README describing origin, dependencies, local files, usage and device boundaries."
+    "Keep the existing per-component directory and Vue filenames, with a relative HmiInput import of HmiKeyboard.",
+    "HmiSegmented uses the local theme adapter and only normalizeSelectOptions from shared/selectLayout.mjs.",
+    "Include the keyboard engine, both dictionaries and the original dictionary notice. Tests and demo application stay outside the reference package."
   ]
 }

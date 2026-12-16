@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目对照 · 大屏与触屏 HMI</title>
+<style>
+:root {
+  color-scheme:light;
+  --paper:#edf1f5; --ink:#172f48; --muted:#52667a; --line:#c9d4de;
+  --accent:#205b9f; --panel:#fff; --shadow:0 4px 12px #172f4810;
+  --gap:clamp(14px,1.8vw,36px); --touch:44px;
+}
+* { box-sizing:border-box }
+body { margin:0; min-width:320px; color:var(--ink); font:16px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif; background:var(--paper) }
+[hidden] { display:none!important }
+button,select { color:inherit; font:inherit; font-size:16px; font-weight:550; min-height:var(--touch); padding:0 14px; background:var(--panel); border:1px solid var(--line); border-radius:7px; cursor:pointer; white-space:nowrap }
+button:hover, select:hover { background:#f0f5fa }
+:focus-visible { outline:3px solid #328bf2; outline-offset:2px }
+button svg { width:19px; height:19px; vertical-align:middle; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round }
+.title,header,nav,.step,.modes,section>div,footer,aside,.label,.actions { display:flex; align-items:center }
+header { padding:14px var(--gap); min-height:78px; background:var(--panel); border-bottom:1px solid var(--line); gap:16px; flex-wrap:wrap }
+.title { margin:0 8px 0 0; gap:12px; font-size:21px; white-space:nowrap; line-height:1.3 }
+.title svg { width:32px; height:32px; fill:none; stroke:var(--accent); stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+nav { gap:8px; flex:1 }
+.step,.actions { gap:8px }
+.step button,#expand { width:44px; padding:0 }
+#project { min-width:236px; max-width:100%; padding-right:10px }
+.modes { gap:8px; padding:4px; background:#eaf0f6; border-radius:9px }
+.modes button { background:transparent; color:var(--muted); border:0 }
+button[aria-pressed=true] { color:white; background:var(--accent) }
+.modes button:hover:not([aria-pressed=true]) { background:#dce6ef; color:var(--ink) }
+main { margin:auto; max-width:3600px; display:flex; min-height:calc(100svh - 82px); flex-direction:column; justify-content:center; gap:22px; padding:24px var(--gap) }
+aside { justify-content:space-between; flex-wrap:wrap; gap:8px }
+h2 { font-size:clamp(23px,2vw,32px); margin:0; letter-spacing:.02em; line-height:1.3 }
+#match { font-size:18px; font-weight:650; color:var(--accent) }
+#pair { display:grid; gap:var(--gap); grid-template-columns:repeat(2,minmax(0,1fr)) }
+section { min-width:0 }
+section>div { gap:8px; margin-bottom:10px; min-height:44px; flex-wrap:wrap }
+.label { gap:12px; flex:1; font-weight:600; font-size:18px; white-space:nowrap }
+.label b { font-size:16px; padding:3px 11px; color:#ecf6ff; background:#1f3a59; border-radius:5px }
+#local b { background:#2466a9 }
+.drawing { color:var(--muted); font-size:15px; font-weight:500 }
+#drawing,#screenDrawing { color:var(--accent); border-color:#92b1d5; padding-inline:10px }
+.slot { display:block; margin:0; background:var(--panel); outline:1px solid #142c4526; border-radius:6px; box-shadow:var(--shadow); overflow:auto }
+img { margin:0; display:block; width:100%; border:0; aspect-ratio:16/9 }
+footer { border-top:1px solid var(--line); gap:16px; padding-top:18px; color:var(--muted); flex-wrap:wrap }
+#tip { color:var(--ink); flex:1; min-width:min(100%,340px) }
+#scope { font-size:14px; white-space:nowrap }
+body:not([data-view=both]) main { max-width:min(2050px,calc((100svh - 202px)*16/9 + 2*var(--gap))); min-width:min(100%,800px); padding-block:10px; gap:12px }
+body:not([data-view=both]) #pair { grid-template-columns:minmax(0,1fr) }
+body:not([data-view=both]) aside { display:none }
+body[data-view=screen] #local,body[data-view=hmi] #wall { display:none }
+body[data-view=screen] #wallMode,body[data-view=hmi] #localMode { display:none }
+body.native main { max-width:100%; min-width:0 }
+body.native .slot { max-height:calc(100svh - 210px) }
+body.native img { width:1920px; height:1080px; margin:auto }
+.slot:fullscreen { display:flex; align-items:center; justify-content:center; background:#0c1826 }
+.slot:fullscreen img { width:min(100vw,177.7778vh); height:auto; aspect-ratio:16/9; margin:auto }
+@media(max-width:1160px) {
+  header { gap:10px; padding-block:10px }
+  .title { font-size:18px; margin:0; gap:8px }
+  .modes button { padding:0 10px }
+  #project { min-width:0; width:235px }
+  .label { font-size:16px; gap:8px }
+}
+@media(max-width:1000px) {
+  main { gap:14px; min-height:0; padding-block:18px }
+  #pair { grid-template-columns:minmax(0,1fr); gap:24px }
+  header .title { display:none }
+  body:not([data-view=both]) main { min-height:0 }
+}
+@media(max-width:768px) {
+  header { gap:10px; justify-content:space-between }
+  header nav { width:100%; flex:auto; min-width:0 }
+  #project { flex:1; width:0; padding-left:8px }
+  body:not([data-view=both]) header .actions { justify-content:flex-end; margin-left:auto }
+  .actions:has(> [hidden]:only-child), .actions:has(> #native[hidden]) { display:none }
+  header .modes { flex:1 }
+  .modes button { flex:1 }
+  #scope { white-space:normal }
+  .label { white-space:normal; font-size:16px }
+  .label b { white-space:nowrap; font-size:15px }
+  button { padding:0 10px }
+  #tip { font-size:15px }
+  footer { gap:4px }
+}
+@media(max-width:460px) {
+  .label { flex-basis:100% }
+  section>div { justify-content:space-between }
+  #wall .label { flex-basis:100% }
+  #wallMode,#localMode { font-size:15px }
+}
+</style>
+</head>
+<body data-view="both">
+<header>
+  <h1 class="title"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="4" width="24" height="17" rx="2"/><path d="M8 26h7m-2-5v5M7 14h4l3-5 3 5h2"/><rect x="19" y="15" width="11" height="14" fill="white" rx="2"/><path d="M23 26h3"/></svg>工艺对照</h1>
+  <nav aria-label="切换项目">
+    <select id="project" aria-label="选择项目"></select>
+    <div class="step">
+      <button id="prev" aria-label="上一组" title="上一组"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+      <button id="next" aria-label="下一组" title="下一组"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+  </nav>
+  <div class="modes" role="group" aria-label="查看方式">
+    <button data-mode="both" aria-pressed="true">两端对照</button>
+    <button data-mode="screen" aria-pressed="false">大屏</button>
+    <button data-mode="hmi" aria-pressed="false">触屏 HMI</button>
+  </div>
+  <div class="actions">
+    <button id="native" aria-pressed="false">原尺寸</button>
+    <button id="expand" aria-label="全屏" title="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+  </div>
+</header>
+<main>
+  <aside><h2 id="scene"></h2><span id="match"></span></aside>
+  <div id="pair">
+    <section id="wall">
+      <div><span class="label"><b id="wallNumber"></b><span id="wallTitle"></span><span id="wallStyle" class="drawing"></span></span>
+        <select id="screenDrawing" aria-label="大屏工艺画法" hidden></select>
+        <button type="button" id="wallMode">放大大屏</button></div>
+      <figure class="slot"><img id="board" alt=""></figure>
+    </section>
+    <section id="local">
+      <div><span class="label"><b id="caseNumber"></b><span id="name"></span><span id="localStyle" class="drawing"></span></span>
+        <select id="drawing" aria-label="触屏工艺画法" hidden></select>
+        <button type="button" id="localMode">放大触屏</button>
+      </div>
+      <figure class="slot"><img id="hmi" alt=""></figure>
+    </section>
+  </div>
+  <footer><span id="tip" aria-live="polite"></span><span id="scope"></span></footer>
+</main>
+<script>
+// 按项目加载当前两张图。半导体环线允许独立选择两端画法。
+const cases=[
+  [1,"园区能碳监测","S1-campus.png",14,"园区馈线监测","operations/E14-feeders.webp",3,3,"L3 · 710 kW","3D","2D"],
+  [2,"商圈运营","S2-district.webp",15,"车库进出与计位","operations/E15-parking.webp",4,2,"912 / 1,200 个","3D","2.5D"],
+  [3,"校园设施巡检","S3-campus-ops.webp",16,"场馆照明巡检","operations/E16-lighting.webp",3,3,"L-04 · 离线","3D","2.5D"],
+  [4,"流域雨情","S4-basin.webp",17,"雨量采集站","operations/E17-rainfall.webp",1,1,"高桥 · 62 mm","2.5D","2.5D"],
+  [5,"区域能源调度","S5-regional.webp",18,"分区电量汇集","operations/E18-metering.webp",2,3,"江湾 · 324 MWh","2.5D","2.5D"],
+  [6,"城市供水调度","S6-water.webp",19,"滨河供水管网","operations/E19-pipeline.webp",3,1,"P-03 · 0.28 MPa","2D","2D"],
+  [7,"农场生产总览","S7-farm.webp",20,"水肥混配单元","operations/E20-fertigation.webp",2,2,"EC 1.8 mS/cm · pH 6.2","3D","2.5D"],
+  [8,"温室环境对比","S8-houses.webp",21,"温室墒情采集","operations/E21-moisture.webp",4,1,"G03 · 22.4%","2.5D","2.5D"],
+  [9,"农事作业进度","S9-schedule.webp",22,"轮灌作业跟踪","operations/E22-irrigation.webp",1,1,"G06 · 11:00 截止","2D","2D"],
+  [10,"供配电能流","S10-distribution.webp",23,"车间供配电","equipment/E23-distribution.webp",3,3,"F02 · 284 kW","2D","3D"],
+  [11,"注塑工序能耗","S11-machine-energy.webp",24,"注塑成型单元","equipment/E24-injection.webp",1,2,"第 1,201 模 · 保压","3D","2D"],
+  [12,"晶圆清洗转运","S12-wafer-transfer.webp",25,"整篮晶圆清洗","equipment/E25-basket.webp",1,1,"C-07 · 二级漂洗","3D","2.5D"],
+  [13,"光刻图形转移","S13-lithography.webp",26,"光刻涂显单元","equipment/E26-resist.webp",1,1,"W-08 · 显影中","3D","2D"],
+  [14,"晶体光学检测","S14-crystal.webp",27,"晶体双路取像","equipment/E27-optics.webp",2,3,"样品 024 · 2 / 6 张","2.5D","3D"],
+  [15,"芯片测试分选","S15-sorting.webp",28,"芯片测试分选","equipment/E28-retest.webp",4,2,"IC-0913 · 待复测 12 颗","2.5D","2.5D"],
+  [16,"半导体视觉检测","S16-belt-inspection.webp",29,"半导体检测环线","equipment/E29-belt-vision.webp",3,1,"IC-048 · 焊球 C3","3D","2D"]
+].map(([s,board,asset,id,name,image,layout,palette,match,wallStyle,hmiStyle])=>({s,board,asset,id,name,image,layout,palette,match,wallStyle,hmiStyle}))
+const names=['','雾蓝银白','海军蓝与琥珀','石墨冰蓝']
+const patterns=['','横向通栏','中心辐射','右侧详情','并行对照']
+
+</script>
+<script>
+const el=id=>document.getElementById(id)
+const project=el('project'),hmi=el('hmi'),wall=el('board')
+const drawing=el('drawing')
+const screenDrawing=el('screenDrawing')
+// 每组可选画法中的首项为打开对照页时的默认值。省略文件名时复用案例主图。
+const alternatives={
+  12:{
+    hmi:[
+      ['3d','透明双槽 · 3D','styles/basket-3d.webp'],
+      ['2-5d','双槽插画 · 2.5D'],
+      ['inline','六工位流程','styles/basket-inline.webp']
+    ]
+  },
+  16:{
+    wall:[
+      ['3d','3D 写实'],
+      ['2-5d','2.5D 插画','styles/belt-inspection-2-5d.webp'],
+      ['2d','2D 平面','styles/belt-inspection-2d.webp']
+    ],
+    hmi:[
+      ['2d','2D 平面'],
+      ['2-5d','2.5D 插画','styles/belt-vision-2-5d.webp'],
+      ['3d','3D 写实','styles/belt-vision-3d.webp']
+    ]
+  }
+}
+const list=[...cases.filter(m=>m.s>=10),...cases.filter(m=>m.s<10)]
+const label=key=>key===10?'设备工艺':'园区与运营'
+for(const i of [10,1]){
+  const set=document.createElement('optgroup')
+  set.label=label(i)
+  for(const m of list.filter(m=>(i===10)===(m.s>=10)))set.append(new Option('大屏'+m.s+' · '+m.board,m.s))
+  project.append(set)
+}
+const viewButtons=[...document.querySelectorAll('[data-mode]')]
+let current,mode
+const original=el('native')
+const nativeMode=yes=>{
+  document.body.classList.toggle('native',yes)
+  original.setAttribute('aria-pressed',String(yes))
+  original.textContent=yes?'适应窗口':'原尺寸'
+}
+function selectMode(next){
+  if(!['both','screen','hmi'].includes(next))return
+  mode=next
+  nativeMode(false)
+  document.body.dataset.view=next
+  for(const b of viewButtons)b.setAttribute('aria-pressed',String(b.dataset.mode===next))
+  original.hidden=next==='both'
+  el('expand').hidden=next==='both'||!document.fullscreenEnabled
+}
+const setMode=selectMode
+viewButtons.forEach(b=>b.onclick=()=>setMode(b.dataset.mode))
+el('localMode').onclick=()=>setMode('hmi')
+el('wallMode').onclick=()=>setMode('screen')
+original.onclick=()=>nativeMode(!document.body.classList.contains('native'))
+el('expand').onclick=async()=>{
+  const s=(mode==='screen'?wall:hmi).parentElement
+  if(document.fullscreenElement)await document.exitFullscreen()
+  else{nativeMode(false);try{await s.requestFullscreen()}catch{nativeMode(true)}}
+}
+function setPicture(selector,styleLabel,img,key,variants,title,style,source){
+  const options=variants||[['default',style]]
+  const [value,name,file=source]=options.find(item=>item[0]===key)||options[0]
+  selector.hidden=!variants
+  styleLabel.textContent=variants?'':style
+  if(selector.dataset.project!==project.value){
+    selector.replaceChildren(...options.map(([v,n])=>new Option(n,v)))
+    selector.dataset.project=project.value
+  }
+  selector.value=value
+  img.alt=title+' · '+name
+  if(img.getAttribute('src')!==file)img.src=file
+  return name
+}
+function showDrawing(){
+  const [,wallKey,hmiKey]=location.hash.split('/')
+  const options=alternatives[current.s]||{}
+  const a=setPicture(screenDrawing,el('wallStyle'),wall,wallKey,options.wall,
+    '大屏'+current.s+' · '+current.board,current.wallStyle,'large-screen/'+current.asset)
+  const b=setPicture(drawing,el('localStyle'),hmi,hmiKey,options.hmi,
+    '案例'+current.id+' · '+current.name,current.hmiStyle,current.image)
+  el('scope').textContent='布局'+current.layout+'　/　配色'+current.palette+'　/　静态参考图'
+  let tip='触屏 HMI　 /　'+patterns[current.layout]+'　 /　'+names[current.palette]
+  if(current.s===16)tip='大屏 '+a+'　/　触屏 '+b+'　　两端画法可独立切换。三版均保留 2D 拍照与 3D 测高。'
+  if(current.s===12)tip='触屏 '+b+'　　跟踪 C-07，核对二级漂洗的剩余时间、水温和电导率。'
+  el('tip').textContent=tip
+}
+screenDrawing.onchange=drawing.onchange=()=>{
+  location.hash='screen-'+current.s+'/'+screenDrawing.value+'/'+drawing.value
+}
+function render(m){
+  if(!m)return
+  if(m===current)return showDrawing()
+  current=m
+  project.value=String(m.s)
+  el('wallNumber').textContent='大屏'+m.s
+  el('wallTitle').textContent=m.board
+  el('caseNumber').textContent='案例'+m.id
+  el('name').textContent=m.name
+  el('scene').textContent=label(m.s>=10?10:1)+'　/　'+m.board
+  el('match').textContent=m.match
+  showDrawing()
+  document.title=m.board+' · 大屏'+m.s+'与案例'+m.id
+}
+function findCase(){
+  const [key]=location.hash.split('/')
+  return cases.find(m=>key==='#case-'+m.id||key==='#screen-'+m.s)||cases.find(m=>m.s===12)
+}
+function go(m){
+  if(!m)return
+  location.hash='screen-'+m.s
+  render(m)
+}
+function step(by){go(list[(list.indexOf(current)+by+list.length)%list.length])}
+el('prev').onclick=()=>step(-1)
+el('next').onclick=()=>step(1)
+project.onchange=()=>go(cases.find(m=>m.s===Number(project.value)))
+addEventListener('hashchange',()=>render(findCase()))
+addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches('select,input,textarea'))return
+  if(e.key==='ArrowLeft')step(-1)
+  if(e.key==='ArrowRight')step(1)
+  if(e.key==='Escape'&&!document.fullscreenElement){if(document.body.classList.contains('native'))nativeMode(false);else setMode('both')}
+})
+selectMode('both')
+render(findCase())
+</script>
+</body>
+</html>

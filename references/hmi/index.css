@@ -1,0 +1,204 @@
+/* HMI 全局变量样板。按项目选用的 CSS、SCSS、Less 等语法合入全局入口，只加载一次。 */
+:root {
+  /* 字号与排版 */
+  --hmi-font-family: system-ui, "Microsoft YaHei", "PingFang SC", sans-serif;
+  --hmi-font-aux: 14px;
+  --hmi-font-body: 16px;
+  --hmi-font-control: 18px;
+  --hmi-font-title: 24px;
+  --hmi-font-value: 28px;
+  --hmi-weight-body: 400;
+  --hmi-weight-strong: 600;
+  --hmi-line-height: 1.5;
+  --hmi-line-height-tight: 1.25;
+
+  /* 间距以 4px 为一档。独立操作之间至少留 8px。 */
+  --hmi-space-1: 4px;
+  --hmi-space-2: 8px;
+  --hmi-space-3: 12px;
+  --hmi-space-4: 16px;
+  --hmi-space-6: 24px;
+  --hmi-space-8: 32px;
+  --hmi-page-padding: var(--hmi-space-6);
+  --hmi-panel-padding: var(--hmi-space-4);
+  --hmi-panel-gap: var(--hmi-space-3);
+  --hmi-touch-gap: var(--hmi-space-2);
+
+  /* 触控、图标与外观 */
+  --hmi-touch-compact: 40px;
+  --hmi-touch-size: 44px;
+  --hmi-touch-primary: 48px;
+  --hmi-icon-size: 20px;
+  --hmi-radius-control: 8px;
+  --hmi-radius-panel: 12px;
+  --hmi-border-width: 1px;
+  --hmi-focus-width: 2px;
+  --hmi-focus-offset: 2px;
+  --hmi-shadow-overlay: 0 8px 24px color-mix(in srgb, var(--theme-nav) 20%, transparent);
+  --hmi-motion-duration: 160ms;
+  --hmi-motion-easing: ease-out;
+
+  /* 配色1 · 雾蓝银白。画布、面板和强调色按 6∶3∶1 分配。 */
+  --theme-canvas: #EFF3F7;
+  --theme-panel: #FFFFFF;
+  --theme-primary: #285EAB;
+  --theme-on-primary: #FFFFFF;
+  --theme-text: #1C344D;
+  --theme-text-secondary: #52677D;
+  --theme-nav: #1C344D;
+  --theme-on-nav: var(--theme-panel);
+  --theme-focus: var(--theme-primary);
+  --theme-running: #087456;
+  --theme-warning: #985400;
+  --theme-fault: #BA303D;
+  --theme-offline: #5A697B;
+
+  /* 与 HMI 通用组件共用主题，切换配色时一起更新。 */
+  --theme-surface-soft: var(--theme-panel);
+  --theme-popover-bg: var(--theme-panel);
+  --theme-control: var(--theme-canvas);
+  --theme-border: color-mix(in srgb, var(--theme-text-secondary) 40%, var(--theme-panel));
+  --theme-panel-border: var(--theme-border);
+  --theme-text-danger: var(--theme-fault);
+  --theme-selected: var(--theme-primary);
+  --theme-on-selected: var(--theme-on-primary);
+  --theme-settings-selected-text: var(--theme-on-selected);
+  --theme-key-confirm-pressed-bg: color-mix(in srgb, var(--theme-primary) 90%, var(--theme-on-primary));
+  --hmi-segment-track: var(--theme-control);
+  --hmi-segment-hover-text: var(--theme-text);
+}
+
+/* 在 html 上设置 data-hmi-palette="p2" 选用配色2，设置为 "p3" 选用配色3。 */
+:root[data-hmi-palette="p2"] {
+  --theme-canvas: #F1F4F8;
+  --theme-panel: #FFFFFF;
+  --theme-primary: #F6B344;
+  --theme-on-primary: #192A40;
+  --theme-text: #192A40;
+  --theme-text-secondary: #4F6178;
+  --theme-nav: #1D2D43;
+  --theme-focus: var(--theme-text);
+  --theme-running: #087456;
+  --theme-warning: #985400;
+  --theme-fault: #BA303D;
+  --theme-offline: #5A697B;
+}
+
+:root[data-hmi-palette="p3"] {
+  color-scheme: dark;
+  --theme-canvas: #101B29;
+  --theme-panel: #1D2D40;
+  --theme-primary: #77C8FF;
+  --theme-on-primary: #101B29;
+  --theme-text: #F0F6FC;
+  --theme-text-secondary: #B4C6D9;
+  --theme-nav: #0B1420;
+  --theme-on-nav: var(--theme-text);
+  --theme-running: #62DBAC;
+  --theme-warning: #FFD078;
+  --theme-fault: #FF9199;
+  --theme-offline: #B4C6D9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --hmi-motion-duration: 0ms;
+  }
+}
+
+body {
+  font-family: var(--hmi-font-family);
+  font-size: var(--hmi-font-body);
+  font-weight: var(--hmi-weight-body);
+  line-height: var(--hmi-line-height);
+  color: var(--theme-text);
+  background-color: var(--theme-canvas);
+}
+
+:where(button, input, select, textarea) {
+  font-family: inherit;
+  font-size: var(--hmi-font-control);
+  line-height: inherit;
+}
+
+.hmi-page {
+  display: grid;
+  gap: var(--hmi-panel-gap);
+  padding: var(--hmi-page-padding);
+}
+
+.hmi-panel {
+  padding: var(--hmi-panel-padding);
+  background-color: var(--theme-panel);
+  border: var(--hmi-border-width) solid var(--theme-border);
+  border-radius: var(--hmi-radius-panel);
+}
+
+.hmi-title,
+.hmi-value {
+  font-weight: var(--hmi-weight-strong);
+  line-height: var(--hmi-line-height-tight);
+}
+
+.hmi-title {
+  font-size: var(--hmi-font-title);
+}
+
+.hmi-value {
+  font-size: var(--hmi-font-value);
+  font-variant-numeric: tabular-nums;
+}
+
+.hmi-aux {
+  font-size: var(--hmi-font-aux);
+  color: var(--theme-text-secondary);
+}
+
+/* 将类加到实际命中元素上。主操作同时使用 hmi-control 和 hmi-primary。 */
+.hmi-control {
+  box-sizing: border-box;
+  min-width: var(--hmi-touch-size);
+  min-height: var(--hmi-touch-size);
+  font-size: var(--hmi-font-control);
+  border-radius: var(--hmi-radius-control);
+}
+
+.hmi-control:focus-visible {
+  outline: var(--hmi-focus-width) solid var(--theme-focus);
+  outline-offset: var(--hmi-focus-offset);
+}
+
+.hmi-icon {
+  width: var(--hmi-icon-size);
+  height: var(--hmi-icon-size);
+}
+
+.hmi-control.hmi-primary {
+  min-width: var(--hmi-touch-primary);
+  min-height: var(--hmi-touch-primary);
+  color: var(--theme-on-primary);
+  background-color: var(--theme-primary);
+}
+
+.hmi-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hmi-touch-gap);
+}
+
+/* 可选 Vue 通用组件会注入自己的 font 简写，在这里接入项目字号。 */
+.hmi-input-host input.hmi-input,
+.hmi-repeat-button,
+.hmi-segmented .hmi-segment-label {
+  min-height: var(--hmi-touch-size);
+  font-size: var(--hmi-font-control);
+}
+
+.hmi-keyboard .hmi-keyboard-submit button {
+  font-size: var(--hmi-font-control);
+}
+
+.hmi-keyboard[popover] {
+  font-family: var(--hmi-font-family);
+  font-size: var(--hmi-font-body);
+}
