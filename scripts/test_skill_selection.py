@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import tempfile
 import subprocess
@@ -11,11 +12,32 @@ from unittest.mock import patch
 
 from build import ROOT, skill_sources
 from initialize import ensure_skills, initialize, RECEIPT
+from optional_extension import route, template_request
 from skill_registry import load_registry, tree_digest
 from uninstall import uninstall
 
 
 class SkillSelectionTests(unittest.TestCase):
+    def test_template_limits_precede_discovery_even_for_explicit_providers(self):
+        with patch.dict(os.environ), patch('optional_extension.discover') as discover:
+            os.environ.pop('INDUSTRIAL_AGENT_EXTENSION', None)
+            for explicit in (False, True):
+                if explicit:
+                    os.environ['INDUSTRIAL_AGENT_EXTENSION'] = '/configured'
+                for limit in ('不能联网', '不准下载', '不 使用 模板', '不获取模板', '先分析', '如何生成？', '禁止连接设备，不取包'):
+                    with self.subTest(explicit=explicit, limit=limit):
+                        result = route('生成凹印套准历史页面，' + limit, fetch=True)
+                        self.assertEqual('disabled', result['decision']['status'])
+            discover.assert_not_called()
+            self.assertEqual('自定义请求', template_request('自定义请求', automatic=False))
+
+    def test_template_creation_and_local_edits(self):
+        for request in ('写个凹版印刷机', '写一个园区 3D 场景', '添加凹印套准历史页面',
+                        '在现有工程中增加污水处理界面', '新增转运作业三维界面，禁止连接设备'):
+            self.assertEqual(request, template_request(request))
+        for request in ('在现有凹印界面添加一个按钮', '在现有凹印页面增加一行说明', '调整园区场景颜色'):
+            self.assertIsNone(template_request(request))
+
     def user_skill(self, root, name, broken=False):
         folder = root / name
         folder.mkdir(parents=True)

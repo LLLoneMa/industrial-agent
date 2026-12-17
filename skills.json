@@ -161,12 +161,12 @@
     {
       "name": "industrial-templates",
       "repository": "eagerjiang/industrial-agent-extensions",
-      "revision": "510c122a7df291261f9ff61b757dbaf8fcfe3e38",
+      "revision": "d74175f2fe9ce84b8c1100efafa68ac869a0bd65",
       "path": "skills/industrial-templates",
-      "skill_sha256": "32b365c5ddefe4b0068f1190cefbd698de60c42393e101ad8ad994486cab8f2f",
-      "archive_sha256": "bf7a479215ed93bce1714867ce610b0c45bb7c2e0222f0c11e68cda6fcbfdcbc",
+      "skill_sha256": "ff67e2c984feb6ec4fec6b7ef15eccd8bb1a8def23ab24eaa6fe0f942fdab7fb",
+      "archive_sha256": "fa2e5337744d12c9e13e013182336c411edf23d02172eea2448264ff717b5eea",
       "bundled": false,
-      "tree_sha256": "27b3d3379defa1e03e427651cf16878c08326bc2aaa711296679ea2c87fba217",
+      "tree_sha256": "cb62e4dddde2c51bb60945be9dd207b571dc789892e60e03c227d64db4d4877d",
       "triggers": ["凹印", "凹版", "污水处理", "污水厂", "废水处理", "转运", "吊运", "港机交接", "输送线", "园区", "gravure", "wastewater", "transfer", "campus"]
     }
   ]

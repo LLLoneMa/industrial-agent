@@ -7,18 +7,28 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import unicodedata
 
 
-def template_request(request):
-    # Ignore only standalone device restrictions for matching. Preserve download vetoes.
-    text = re.sub(r'(?:禁止|不要|无需|不允许|不需要|严禁|不)(?:连接|接入|接)(?:真实|现场|实际)?设备'
-                  r'(?=\s*(?:[，,。；;！!]|$))', '', request)
-    if (not re.search(r'生成|新建|创建|新增|开发|搭建|制作|做个|做一|帮我做|帮我写|需要一个|想要一个|create|build', text, re.I)
-            or re.search(r'怎么|如何|是否|能否|解释|介绍|[?？]|不要|无需|禁止|严禁|不允许|不需要|不(?:下载|联网|取包)|'
-                         r'别(?:下载|联网|用)|不用(?:模板|扩展)|不使用(?:模板|扩展)|不从网络|只读|方案|升级|回滚|回退|'
-                         r'样式|颜色|字号|间距|文案|布局|不写代码|不改代码|不修改', text)):
+def template_request(request, *, automatic=True):
+    # Check both discovery paths before installation. Keep the original request for the provider.
+    text = re.sub(r'\s+', '', unicodedata.normalize('NFKC', request))
+    text = re.sub(r'(?:禁止|不要|无需|不允许|不需要|严禁|不)(?:连接|接入|接|使用)(?:真实|现场|实际)?设备'
+                  r'(?=[,。;!]|$)', '', text)
+    if re.search(r'怎么|如何|是否|能否|可否|请问|解释|介绍|\?|吗[。!]*$|只读|方案|(?:只|仅|先)(?:要|需|做)?(?:分析|讨论|评估|说明)|'
+                 r'不要|无需|禁止|严禁|不允许|不需要|不能|不准|不得|拒绝|禁用|'
+                 r'(?:不|别|勿|不必|无须)(?:再|去|自动|直接|在线)*(?:下载|联网|上网|取包|拉包|从网|访问网络|'
+                 r'写代码|改代码|修改|用|使用|调用|启用|安装|获取|拉取|加载|接入扩展|模板|模版|扩展|资源包)|'
+                 r'(?:仅|只)(?:用|使用|复用)?(?:本地|缓存|离线)|离线使用', text):
         return None
-    return text
+    if not automatic:
+        return request
+    if re.search(r'升级|回滚|回退|样式|颜色|字号|间距|文案|布局|按钮|标题', text):
+        return None
+    if re.search(r'生成|新建|创建|新增|开发|搭建|制作|做个|做一|帮我做|帮我写|需要一个|想要一个|create|build|'
+                 r'(?:写一个|写个|添加|增加)[^,。;!]*(?:页面|界面|模块|应用|项目|工程|场景|看板|机(?=[,。;!]|$)|HMI|3D)', text, re.I):
+        return request
+    return None
 
 
 def prepare_cli(workspace, offline, prepare):
@@ -129,10 +139,8 @@ def invoke(entry, action, args, business_root, offline=False):
 
 
 def route(request, fetch=False, business_root=None, host=None, workspace=None, offline=False, prepare_runtime=None):
-    if 'INDUSTRIAL_AGENT_EXTENSION' not in os.environ:
-        request = template_request(request)
-        if not request:
-            return {'decision': {'status': 'disabled'}}
+    if not template_request(request, automatic='INDUSTRIAL_AGENT_EXTENSION' not in os.environ):
+        return {'decision': {'status': 'disabled'}}
     entry = discover(request, host, workspace, offline, prepare_runtime)
     if entry is None:
         return {'decision': {'status': 'disabled'}}
