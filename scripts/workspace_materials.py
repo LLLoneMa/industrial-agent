@@ -47,12 +47,14 @@ def search(locations, *, explicit=False, name='', text='', limit=20, data_root=N
                     raise ValueError('--root 需要目录')
                 sources = []
                 area = Path(data_root).absolute() if data_root else root.with_name(root.name + '-agent-data')
-                manifest = area / 'project.json'
+                manifest = area / 'project.json' if data_root else root / '.industrial-agent/materials.json'
                 if manifest.exists() or manifest.is_symlink():
                     try:
                         real(manifest)
                         record = json.loads(manifest.read_text())
-                        if (area / record['businessRoot']).resolve() != root:
+                        if not isinstance(record, dict):
+                            raise ValueError('资料位置记录需要是对象')
+                        if data_root and (area / record['businessRoot']).resolve() != root:
                             raise ValueError('资料区归属不匹配')
                         entries = record.get('materialRoots', [])
                         if not isinstance(entries, list) or any(not isinstance(x, str) or not x.strip() for x in entries):

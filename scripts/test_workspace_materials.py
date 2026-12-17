@@ -39,8 +39,10 @@ class MaterialTests(unittest.TestCase):
         external.mkdir()
         (external / 'a.txt').write_text('张力 20 N')
         update_source(self.root, self.area, external)
-        manifest = self.area / 'project.json'
+        manifest = self.root / '.industrial-agent/materials.json'
         before = manifest.read_bytes()
+        self.assertFalse(self.area.exists())
+        self.assertEqual({'materials.json'}, {x.name for x in manifest.parent.iterdir()})
         self.assertFalse(search([self.root])['matches'])
         for _ in range(2):
             self.assertEqual(1, len(search([self.root], allowed=[external])['matches']))
@@ -63,6 +65,6 @@ class MaterialTests(unittest.TestCase):
         self.assertEqual(2, len(found['matches']))
         self.assertEqual(2, found['skipped_text'])
         self.assertTrue(search([self.area], explicit=True)['issues'])
-        (self.area / 'project.json').write_text('{bad')
+        (self.root / '.industrial-agent/materials.json').write_text('{bad')
         self.assertFalse(search([self.root])['matches'])
         self.assertTrue(search([self.root])['issues'])

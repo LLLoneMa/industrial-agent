@@ -216,7 +216,7 @@ def populate(platform, output, include_ui=False):
           '先读取 plugin/references/plugin-installation.md（通用包为 references/plugin-installation.md）。Codex／WorkBuddy 本地准备返回 2 表示待宿主步骤，不是安装失败或已安装；确认后查询并继续验收。安装文件校验、注册配置、宿主发现、子代理实际调用分别报告；刷新并新建会话，真实调用统一助手验证，不以文字模拟角色代替。'
           '\n\n兼容项目配置：只有用户指定或宿主确认不支持原生插件时，才使用外层 install.py --workspace /业务根目录。Copilot 多根兼容额外传 --multi-root --editor-workspace /活动.code-workspace，生成内部含 .github 的配置根，不逐项目安装；这不是原生插件注册。'
           '兼容配置用 install.py --workspace /原根 --uninstall 或 scripts/uninstall.py 卸载，不整目录删除宿主配置。'
-          '\n\n宿主接入后，由 industrial-initialize 的工程接入流程完整梳理实际项目，复用或创建工程总览与各项目说明；安装器不代替源码阅读，明确只安装插件时保持该范围。后续任务仅检查已指定资料范围内的相关变化，开发完成后自动维护受影响说明。OD 与编译使用实际工具，仿真按任务需要启动；工具不可调用时由客户协助一步，检查产物后继续。第一版自动流程不含现场部署与设备重启。'
+          '\n\n用户明确要求工程梳理或建档时，由 industrial-initialize 整理实际项目并生成说明；安装器不代替源码阅读，明确只安装插件时保持该范围。后续任务仅检查已指定资料范围内的相关变化，开发完成后自动维护受影响说明。OD 与编译使用实际工具，仿真按任务需要启动；工具不可调用时由客户协助一步，检查产物后继续。第一版自动流程不含现场部署与设备重启。'
           '\n\n升级由客户主动发起；已有规则、本地修改、显式禁用及客户文档保留。插件 hooks、MCP 和角色调用分开验证；本项目不额外启用 hooks 或连接设备。'
           '可选 HMI 组件默认不包含，显式 --with-components 构建时提供。\n')
 

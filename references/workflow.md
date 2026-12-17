@@ -6,7 +6,7 @@
 
 ## 首次接入与日常开发
 
-首次业务接入先按 [完整工程接入](engineering-onboarding.md) 识别全部实际项目，在客户独立资料区 docs/ 保存工程总览、项目说明和索引，已有工程资料用链接引用。之后按本次任务读取相关内容，不重复全量建档。纯问答、只读分析或用户明确只安装插件时保持原范围。
+用户明确要求工程梳理或建档时，才按 [工程接入](engineering-onboarding.md) 生成总览、项目说明和索引，保存位置按交付要求确定。普通开发和资料读取不自动建档。纯问答、只读分析或用户明确只安装插件时保持原范围。
 
 客户新增资料在下一次任务开始时按 [业务资料整理](customer-knowledge.md) 检查并更新适用 reference。开发完成后自动维护受影响说明。按 [工程任务](project-tasks.md) 发现 OD、编译和仿真入口；RT 源码修改后重新编译，仿真按任务需要启动。第一版自动流程不含真实设备部署、设备重启和现场验证。
 
@@ -30,7 +30,7 @@ HMI 与 RT 是应用类型，不要求固定目录名。没有接入工程时明
 
 ## 用户工程资料读取
 
-主入口仅在用户指定资料路径或已有明确长期目录时查阅，未指定不自动扫描，缺少依据时提示用户指定。临时读取不登记，明确要求长期使用才保存到工程独立资料区 project.json 的 materialRoots；取消记录保留原件。指定目录后按任务读取，不重复确认，但始终遵守宿主访问范围。源码和项目配置的开发定位不受此资料目录规则替代。
+主入口仅在用户指定资料路径或已有明确长期目录时查阅，未指定不自动扫描，缺少依据时提示用户指定。临时读取不登记，明确要求长期使用才保存到工程内 `.industrial-agent/materials.json` 的 `materialRoots`；取消记录保留原件。指定目录后按任务读取，不重复确认，但始终遵守宿主访问范围。源码和项目配置的开发定位不受此资料目录规则替代。
 
 可用 `scripts/workspace_materials.py`：`--path <文件或目录>` 临时只读；`--root <业务根>` 只检索已保存的 materialRoots；自定义资料区用 `--data-root`，外部记录目录需当前宿主已允许并传 `--allow-root`。`--name` 按路径筛选，`--text` 搜索 2 MiB 以内常用 UTF-8 文本，`--limit` 限制结果。核对 issues、skipped_text 和 truncated。PDF、表格和图片需实际可用工具解析，不能把候选命中当作已读内容；返回真实路径、行号或页码及冲突，不执行附件或改写原件。
 
@@ -100,4 +100,4 @@ OD 与 available_objects 是 HMI、RT 及相关应用共享的数据契约。字
 
 ## 工程资料检索入口
 
-长期自定义目录由 industrial-initialize 调用 `project_docs.py add-source/remove-source` 登记到工程资料区 `project.json` 的 `materialRoots`；临时查阅不登记，外部记录不等于当前授权。检索不触发安装或建档，也不执行附件脚本、宏和设备操作。
+长期自定义目录由 industrial-initialize 调用 `project_docs.py add-source/remove-source` 保存到本工程 `.industrial-agent/materials.json` 的 `materialRoots`；临时查阅不登记，外部记录不等于当前授权。检索不触发安装或建档，也不执行附件脚本、宏和设备操作。

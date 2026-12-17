@@ -9,9 +9,9 @@ industrial-agent 是唯一对外入口；四个内部专业角色仅在复杂任
 
 ## 首次接入与持续开发
 
-首次业务接入或首次在尚未接入的工程开发时，用 industrial-initialize 完成 [完整工程梳理](../../references/engineering-onboarding.md)，保存工程总览和所有项目说明，再继续任务；纯问答与只读分析保持只读；明确只安装插件时仅准备客户原件目录。已接入工程使用下表的最小流程。
+用户明确要求工程梳理或建档时，用 industrial-initialize 完成 [完整工程梳理](../../references/engineering-onboarding.md)，保存工程总览和所有项目说明，再继续任务；纯问答与只读分析保持只读；明确只安装插件时不创建客户原件目录。已接入工程使用下表的最小流程。
 
-新任务检查相关资料变化，涉及新增业务资料时按 [客户资料整理](../../references/customer-knowledge.md) 更新 reference；开发完成后自动更新受影响说明。RT 修改后重新编译，OD、构建或仿真读取 [实际工具流程](../../references/project-tasks.md)，仿真按影响选择。
+新任务只核对用户已指定资料的相关变化；明确要求整理说明时按 [客户资料整理](../../references/customer-knowledge.md) 处理，普通任务不自动生成 reference。RT 修改后重新编译，OD、构建或仿真读取 [实际工具流程](../../references/project-tasks.md)，仿真按影响选择。
 
 ## 先分流，再读取
 
@@ -48,3 +48,5 @@ industrial-agent 是唯一对外入口；四个内部专业角色仅在复杂任
 外部技能按 [来源选择规则](../../references/workflow.md#按需技能)：用户明确指定优先，其次复用宿主已有适用技能与真实路径，再用插件备用；一次只选一份，不混用资源或改用户版本。确需补齐时才用 industrial-initialize 和 安装器 scripts/initialize.py（独立技能使用 industrial-initialize 包内 context/scripts/initialize.py） 的 --ensure，仅传本次 --skill、实际 --host 与安装 --workspace；已知其他技能目录可传 --search-dir。遵循该技能的 Python 环境规则，不修改系统 Python，不覆盖本地修改或自动升级。缺失时提示“正在安装 xxx 技能”，报告结果后继续原任务；文件可读不代表原生工具或 hooks 已注册。
 
 验证与影响匹配：局部修改做相关 lint／类型／页面检查，公共组件或构建链变化再扩大回归；项目要求的必做检查仍执行。已有同基线有效结果可复用，未执行不报通过。小任务交付修改、检查结果和未验证项即可；复杂任务再使用正式记录、需求与质量复核。四角色是职责边界，不要求每次逐一规划、交接、读取或启动独立 Agent。
+
+资料读取与目录记忆不触发工程建档、业务规则提炼或独立资料区创建。仅在用户明确要求整理或生成说明时执行相应文档流程；普通开发不因缺少总览而扩大范围。

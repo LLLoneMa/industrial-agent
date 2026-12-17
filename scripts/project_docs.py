@@ -100,26 +100,40 @@ def update_source(root, area, source, remove=False):
         if path.is_symlink() or not path.is_dir() or path.resolve() != path:
             raise ValueError('请指定已有资料目录的实际路径')
         plugin = Path(__file__).resolve().parents[1]
-        if (path == root or path in root.parents or path == area or area in path.parents
+        if (path == root / '.industrial-agent' or root / '.industrial-agent' in path.parents
+                or path == root or path in root.parents or path == area or area in path.parents
                 or path in area.parents or path == plugin or plugin in path.parents
                 or (path / 'skills/industrial-initialize/SKILL.md').is_file()):
             raise ValueError('请指定业务资料原件目录')
-    record = read_manifest(root, area) if remove else ensure_record(root, area)
+    local = area == root.with_name(root.name + '-agent-data')
+    if local:
+        store = root / '.industrial-agent'
+        manifest = store / 'materials.json'
+        if store.is_symlink() or manifest.is_symlink():
+            raise ValueError('资料位置记录不能是符号链接')
+        record = json.loads(manifest.read_text()) if manifest.exists() else {'materialRoots': []}
+        if not isinstance(record, dict) or not isinstance(record.get('materialRoots'), list) or any(not isinstance(x, str) for x in record['materialRoots']):
+            raise ValueError('资料位置记录无效')
+    else:
+        record = read_manifest(root, area) if remove else ensure_record(root, area)
+        store = area
+        manifest = area / 'project.json'
     key = str(path.relative_to(root) if path.is_relative_to(root) else path)
     roots = record.setdefault('materialRoots', [])
     changed = key in roots if remove else key not in roots
     if changed:
         roots.remove(key) if remove else roots.append(key)
-        manifest = area / 'project.json'
-        with tempfile.NamedTemporaryFile(dir=area, delete=False) as tmp:
+        store.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=store, delete=False) as tmp:
             pending = Path(tmp.name)
         try:
             pending.write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n')
-            shutil.copymode(manifest, pending)
+            if manifest.exists():
+                shutil.copymode(manifest, pending)
             pending.replace(manifest)
         finally:
             pending.unlink(missing_ok=True)
-    return {'manifest': str(area / 'project.json'), 'changed': changed, 'materialRoots': roots}
+    return {'manifest': str(manifest), 'changed': changed, 'materialRoots': roots}
 
 
 def guide_path(area, relative):
