@@ -38,6 +38,7 @@ industrial-agent 是唯一对外入口；四个内部专业角色仅在复杂任
 - 用户指定文件且目标明确时直接定位；多套工程目标仍有歧义，读取 [目标判断规则](../../references/workflow.md#多套-hmirt-的目标判断)，只询问阻塞选择。不默认选第一个项目，不为局部任务建立整个 workspace 拓扑。
 - 需要资料时按 [用户工程资料读取](../../references/workflow.md#用户工程资料读取) 查找目标及 workspace 相关 docs/、documentation/ 或已有资料目录及子目录，各类格式均可参考；不预读无关资料。读取不自动授权修改其他工程。
 
+
 ## 必须保留的边界
 
 只读分析和纯页面修改保持 OD／available_objects 只读；已授权开发必要的源定义、真实导出与消费者同步按 [数据契约](../../references/workflow.md#od-与-available_objects-数据契约) 执行。缺文件、变量或调用能力时检查真实生成入口，必要时请客户完成导出后核对，不伪造点位、工艺或设备反馈。

@@ -531,9 +531,9 @@ def main(argv=None):
             from host_instructions import previous_entry_base
             demo_root = args.business_root or (args.workspace if not args.native_workspace_root else None)
             if whole_workspace and demo_root and not args.plan:
-                from project_docs import source_inbox
+                from project_docs import source_inboxes
                 if args.business_root or demo_root.exists():
-                    source_inbox(demo_root)
+                    source_inboxes(demo_root)
             old_base = (previous_entry_base(args.workspace, args.host, save=True)
                         if whole_workspace and args.update and not args.plan else None)
             results = initialize(destination, selected, args.plan, args.offline, args.update, args.cache)
@@ -548,8 +548,8 @@ def main(argv=None):
                 target = connect_workspace(args.workspace, args.host, editor_instructions=bool(args.attach_assistant_folder), old_base=old_base,
                                            accept_local=args.accept_local_rules)
                 if demo_root:
-                    inbox = source_inbox(demo_root, create=True)
-                    emit('workspace', path=str(inbox), message='客户原始资料目录已就绪')
+                    for inbox in source_inboxes(demo_root):
+                        emit('workspace', path=str(inbox), message='客户资料检索入口（不创建目录）')
                 emit('bootstrap', path=str(target), message='在此工程目录新建或刷新宿主会话后直接描述任务；可用 --check 核对入口文件')
                 if args.attach_assistant_folder:
                     outcome = attach_assistant(args.attach_assistant_folder, args.workspace, native_root=args.native_workspace_root)

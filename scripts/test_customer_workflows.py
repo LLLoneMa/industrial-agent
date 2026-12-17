@@ -104,6 +104,7 @@ class ProjectDocsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, '其他业务根'):
                 prepare_area(other, area)
             marker = root / 'documentation/手册'
+            marker.parent.mkdir(exist_ok=True)
             marker.write_text('客户资料')
             self.assertEqual(marker.parent, source_inbox(root, create=True))
             self.assertEqual('客户资料', marker.read_text())

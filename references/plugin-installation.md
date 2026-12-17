@@ -15,14 +15,14 @@
 
 进度只在阶段变化时显示：“正在准备插件来源”→“正在调用宿主原生安装”→“等待客户端确认”→“正在核对插件与组件”→“正在验证子代理调用”。交互确认后继续原任务：先查询现状再操作，不重复下载或安装。失败报告具体阶段及下一步；网络不确定时先查询，禁止盲目重试写请求。成功报告版本、作用域、入口和调用结果；用户已通过 UI 安装时从查询开始。
 
-确定本次安装面向的实际 Demo。插件注册或宿主 UI 安装流程中，由执行安装的 Agent 核对 Demo 根的 `documentation/`，缺少时创建并报告实际路径。宿主 UI 不运行项目脚本时，使用可写文件工具，或从插件的 scripts/ 调用 `project_docs.py inbox --business-root <Demo根>`。专用安装根与业务根分开时，脚本使用显式 `--business-root`。尚未打开具体 Demo 的全局安装，记录待接入工程，在首次关联 Demo 时完成目录准备。
+确定本次安装面向的实际 Demo。插件注册或宿主 UI 安装流程中，由执行安装的 Agent 仅使用用户指定的资料目录，不自动创建资料目录，其他名称可由用户指定，报告实际入口。宿主 UI 不运行项目脚本时，从插件的 scripts/ 调用 `project_docs.py inbox --business-root <Demo根>`。专用安装根与业务根分开时，脚本使用显式 `--business-root`。尚未打开具体 Demo 的全局安装，记录待接入工程，在首次关联 Demo 时核对资料入口。
 
 ## Copilot：VS Code／code-server
 
 - 使用宿主暴露的 Install Plugin from Source 操作；VS Code 命令 ID 为 `workbench.action.chat.installPluginFromSource`。当前实现会弹出来源输入，不接受用 URL 参数直接代替输入的约定。
 - 来源为 `https://github.com/LLLoneMa/industrial-agent` 或服务端可访问的完整本地插件根。保留当前多根布局，不复制 .github，不追加父目录。
 - 有宿主界面工具时完成来源输入；信任和安装作用域遵循宿主确认。无宿主操作能力时，只提示用户在 Agent Customizations → Plugins → Workspace → + 输入上述 URL；状态为待宿主操作。用户完成后继续核对，不再运行旧 install.py。
-- 查询当前 Plugins 及 Agents／Skills 面板（或当前宿主的等价工具），核对管理清单中 1 个主入口＋4 个内部角色及 15 skills，选择器只显示主入口，再真实调用统一入口；不为验证数量逐个启动四角色。User 作用域安装同样有效，不因 Workspace 显示 0 重装；插件缓存不必出现在 Explorer。
+- 查询当前 Plugins 及 Agents／Skills 面板（或当前宿主的等价工具），核对管理清单中 1 个主入口＋4 个内部角色及 随包技能，选择器只显示主入口，再真实调用统一入口；不为验证数量逐个启动四角色。User 作用域安装同样有效，不因 Workspace 显示 0 重装；插件缓存不必出现在 Explorer。
 - `install-plugin.py` 默认只交付来源，返回 2；`--check` 只校验来源。`chat.pluginLocations` 仅显式开发调试使用，不能作为正式安装替代。
 
 ## Codex 桌面
