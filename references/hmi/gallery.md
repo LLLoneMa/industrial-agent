@@ -87,6 +87,10 @@
 | **案例2 · 参考1 · 通栏工艺** | **案例2 · 参考2 · 经典侧栏** |
 | [![卫星式通栏工艺，含张力、纠偏与烘干](printing/E2-components.png)](printing/E2-components.png) | [![卫星式经典侧栏，收放卷底部对齐](printing/E2-classic.png)](printing/E2-classic.png) |
 
+| **案例1 · 现代机组式总览** | **案例2 · 现代卫星式总览** |
+| :---: | :---: |
+| [![现代机组式工艺总览](printing/E1-modern.webp)](printing/E1-modern.webp) | [![现代卫星式工艺总览](printing/E2-modern.webp)](printing/E2-modern.webp) |
+
 供水泵站采用右侧详情，物流分拣线将相同工序上下对齐。可结合[四种通用布局](#通用布局)查看各区占比。
 
 | 案例3 · 供水泵站 · 2.5D | 案例4 · 物流分拣线 · 2D |

@@ -224,8 +224,9 @@ def copilot_install_request(source, workspace, editor=None, plan=False, check=Fa
         print('待宿主操作：在 Agent Customizations → Plugins 中选择 industrial-agent，由宿主执行' + ('卸载' if uninstall else '更新') + '；不手工修改安装缓存。')
         return 2
     if business:
-        from project_docs import source_inbox
-        print('客户资料入口：' + str(source_inbox(business, create=True)))
+        from project_docs import source_inboxes
+        for inbox in source_inboxes(business):
+            print('客户资料检索入口（不创建目录）：' + str(inbox))
     print('待宿主操作：在 Agent Customizations → Plugins → Workspace → + 输入上述 source，或通过宿主可用命令发起。仓库 URL 也可作为来源。遵循宿主信任确认；未在宿主确认前不能报告安装完成。')
     return 2
 
@@ -338,8 +339,8 @@ def main(argv=None):
                               'bridge_agents': [str(path) for path, _ in bridges], 'runtime_verified': False}, ensure_ascii=False))
             return 0
         if demo_root:
-            from project_docs import source_inbox
-            source_inbox(demo_root)
+            from project_docs import source_inboxes
+            source_inboxes(demo_root)
         incoming = hashes(source)
         if previous and previous['files'] != incoming and not args.update:
             raise ValueError('插件版本变化，请显式 --update；不自动升级')
@@ -395,7 +396,8 @@ def main(argv=None):
                         rollback.rename(target)
                 raise
         if demo_root:
-            print('客户资料入口：' + str(source_inbox(demo_root, create=True)))
+            for inbox in source_inboxes(demo_root):
+                print('客户资料检索入口（不创建目录）：' + str(inbox))
         if args.host == 'workbuddy' and args.workbuddy_api_url:
             from host_installation import WorkBuddyRuntime
             version = json.loads((target / '.codebuddy-plugin/plugin.json').read_text()).get('version')

@@ -7,6 +7,11 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import tempfile
+
+if getattr(sys.flags, "safe_path", False):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+from workspace_materials import SOURCE_DIRS, material_dirs
 from urllib.parse import unquote, urlsplit
 
 
@@ -17,13 +22,21 @@ def business_root(path):
     return root
 
 
-def source_inbox(root, create=False):
-    inbox = business_root(root) / 'documentation'
-    if inbox.is_symlink() or (inbox.exists() and not inbox.is_dir()):
+def source_inboxes(root, create=False):
+    root = business_root(root)
+    existing = material_dirs(root)
+    if existing:
+        return existing
+    inbox = root / 'documentation'
+    if inbox.is_symlink() or inbox.exists():
         raise ValueError('资料入口路径已被其他文件占用：' + str(inbox))
     if create:
         inbox.mkdir(exist_ok=True)
-    return inbox
+    return [inbox]
+
+
+def source_inbox(root, create=False):
+    return source_inboxes(root, create)[0]
 
 
 def area_path(root, requested):
@@ -37,8 +50,7 @@ def area_path(root, requested):
     return area
 
 
-def prepare_area(root, area):
-    inbox = source_inbox(root, create=True)
+def ensure_record(root, area):
     manifest = area / 'project.json'
     if manifest.is_symlink() or any((area / name).is_symlink() for name in ('docs', 'references')):
         raise ValueError('客户资料区入口存在符号链接')
@@ -54,10 +66,15 @@ def prepare_area(root, area):
         with manifest.open('x', encoding='utf-8') as stream:
             json.dump(record, stream, ensure_ascii=False, indent=2)
             stream.write('\n')
-    read_manifest(root, area)
+    return read_manifest(root, area)
+
+
+def prepare_area(root, area):
+    ensure_record(root, area)
+    inboxes = source_inboxes(root)
     for name in ('docs', 'references'):
         (area / name).mkdir(exist_ok=True)
-    return {'inbox': str(inbox), 'dataRoot': str(area), 'manifest': str(manifest)}
+    return {'inbox': str(inboxes[0]), 'inboxes': list(map(str, inboxes)), 'dataRoot': str(area), 'manifest': str(area / 'project.json')}
 
 
 def read_manifest(root, area):
@@ -71,7 +88,52 @@ def read_manifest(root, area):
         raise ValueError('资料区已关联其他业务根目录')
     if not isinstance(record.get('projects'), list):
         raise ValueError('project.json 的 projects 需要是项目清单')
+    roots = record.get('materialRoots', [])
+    if not isinstance(roots, list) or any(not isinstance(x, str) or not x.strip() for x in roots):
+        raise ValueError('materialRoots 需要是目录路径列表')
     return record
+
+
+def update_source(root, area, source, remove=False):
+    path = Path(os.path.abspath(root / source))
+    if not remove:
+        if path.is_symlink() or not path.is_dir() or path.resolve() != path:
+            raise ValueError('请指定已有资料目录的实际路径')
+        plugin = Path(__file__).resolve().parents[1]
+        if (path == root / '.industrial-agent' or root / '.industrial-agent' in path.parents
+                or path == root or path in root.parents or path == area or area in path.parents
+                or path in area.parents or path == plugin or plugin in path.parents
+                or (path / 'skills/industrial-initialize/SKILL.md').is_file()):
+            raise ValueError('请指定业务资料原件目录')
+    local = area == root.with_name(root.name + '-agent-data')
+    if local:
+        store = root / '.industrial-agent'
+        manifest = store / 'materials.json'
+        if store.is_symlink() or manifest.is_symlink():
+            raise ValueError('资料位置记录不能是符号链接')
+        record = json.loads(manifest.read_text()) if manifest.exists() else {'materialRoots': []}
+        if not isinstance(record, dict) or not isinstance(record.get('materialRoots'), list) or any(not isinstance(x, str) for x in record['materialRoots']):
+            raise ValueError('资料位置记录无效')
+    else:
+        record = read_manifest(root, area) if remove else ensure_record(root, area)
+        store = area
+        manifest = area / 'project.json'
+    key = str(path.relative_to(root) if path.is_relative_to(root) else path)
+    roots = record.setdefault('materialRoots', [])
+    changed = key in roots if remove else key not in roots
+    if changed:
+        roots.remove(key) if remove else roots.append(key)
+        store.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=store, delete=False) as tmp:
+            pending = Path(tmp.name)
+        try:
+            pending.write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n')
+            if manifest.exists():
+                shutil.copymode(manifest, pending)
+            pending.replace(manifest)
+        finally:
+            pending.unlink(missing_ok=True)
+    return {'manifest': str(manifest), 'changed': changed, 'materialRoots': roots}
 
 
 def guide_path(area, relative):
@@ -102,8 +164,6 @@ def local_links(page):
 def check_project(root, area, tools, files, required_platform=None):
     record = read_manifest(root, area)
     missing = []
-    if not source_inbox(root).is_dir():
-        missing.append('客户原件目录 documentation/')
     for name in ('docs', 'references'):
         path = area / name
         if path.is_symlink() or not path.is_dir():
@@ -160,14 +220,17 @@ def check_project(root, area, tools, files, required_platform=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('inbox', 'prepare', 'check'))
+    parser.add_argument('action', choices=('inbox', 'prepare', 'check', 'add-source', 'remove-source'))
     parser.add_argument('--business-root', type=Path, required=True)
     parser.add_argument('--data-root', type=Path)
+    parser.add_argument('--source', type=Path)
     parser.add_argument('--task', choices=('build', 'simulation'))
     parser.add_argument('--require-platform', help='实际任务运行平台，例如 linux/x86_64')
     parser.add_argument('--require-tool', action='append', default=[])
     parser.add_argument('--require-file', action='append', default=[])
     args = parser.parse_args(argv)
+    if (args.action in ('add-source', 'remove-source')) != bool(args.source):
+        parser.error('仅 add-source/remove-source 需要 --source')
     requirements = args.require_tool or args.require_file or args.require_platform
     if args.task or requirements:
         if args.action != 'check' or not (args.task and requirements):
@@ -175,7 +238,10 @@ def main(argv=None):
     try:
         root = business_root(args.business_root)
         if args.action == 'inbox':
-            result = {'inbox': str(source_inbox(root, create=True))}
+            paths = source_inboxes(root)
+            result = {'inbox': str(paths[0]), 'inboxes': list(map(str, paths))}
+        elif args.source:
+            result = update_source(root, area_path(root, args.data_root), args.source, args.action == 'remove-source')
         else:
             area = area_path(root, args.data_root)
             result = (prepare_area(root, area) if args.action == 'prepare'

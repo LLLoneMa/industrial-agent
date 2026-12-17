@@ -73,71 +73,73 @@ https://github.com/LLLoneMa/industrial-agent
 
 插件安装、工程接入和 Demo 运行验证是三个独立步骤。**已有接入记录时，可以直接提开发任务。** 助手会自动更新受影响的工程说明。
 
-**升级由你发起。** 指定新版来源并要求升级。助手保留工程资料和本地修改，遇到改过的 Skill 会先比较差异。详见 [工程接入规则](references/engineering-onboarding.md)。
+### 如何升级
+
+**GitHub Copilot（VS Code）**：打开 **Agent Customizations → Plugins**，在已安装插件组旁点击 **Check for and Apply Updates**（刷新图标），按提示确认更新 industrial-agent。更新后新建会话，检查主入口和技能是否可用。不同 IDE 版本的入口可能不同，以客户端插件管理页为准，参见 [VS Code 插件更新说明](https://code.visualstudio.com/docs/agent-customization/agent-plugins)。
+
+**WorkBuddy、Codex、Claude Code 等客户端**，向助手发送：
+
+```text
+请将已安装的 industrial-agent 升级到
+https://github.com/LLLoneMa/industrial-agent 的最新版本，
+保留工程资料和本地修改。
+```
+
+需要固定版本时，补充版本号或新版包位置。若需在客户端确认，助手会提示具体操作。
 
 &nbsp;
 
 ## 准备项目资料
 
-### 资料放置原则
-
-**已有资料保留在原处，无需搬到助手安装目录。** 可按任务直接指定工艺说明、图纸、点位表、操作手册和界面参考的位置。安装时会为已确定的业务工程复用或创建 `documentation/`，已有 `docs/` 等目录中的资料也可以继续使用。
-
-下面区分业务工程的资料原件与助手自带的通用资料。左图以一个 `Demo/` 为例；这种区分同样适用于单根和多根 workspace。助手的实际安装位置由客户端决定，只需安装一套。
-
-| 用户提供的业务工程 | 助手自带的通用资料 |
-| :--- | :--- |
-| [![Demo 下的 hmi、realtime 和 docs 目录，docs 存放工艺说明、点位表、图纸和界面参考](docs/assets/business-project.svg)](docs/assets/business-project.svg) | [![industrial-agent 的助手角色、开发技能和通用参考，包括 HMI、RT、测试规范与界面图集](docs/assets/industrial-agent.svg)](docs/assets/industrial-agent.svg) |
-| 本例用 `Demo/docs/` 存放原件。HMI 和 RT 的专属资料可放在各自项目下。 | 助手会按需查阅 [HMI 设计规范](references/hmi.md)、[RT 开发指南](references/rt.md)、[测试方法](references/testing.md)和[大屏与 HMI 图集](references/hmi/gallery.md)。 |
-
-助手生成的工程说明和业务参考保存在客户独立资料区，默认位于已确定业务根的同级目录 `<业务根目录名>-agent-data/`。多根 workspace 需先明确各项目归属的业务工程，再确定资料区，不按 workspace 显示名称或首个文件夹推定。
-
-| 位置 | 保存内容 |
-| --- | --- |
-| 业务工程或明确指定的共用资料目录 | 你提供的资料原件，保留原有结构 |
-| 独立资料区的 `docs/` | 工程总览和各项目说明 |
-| 独立资料区的 `references/` | 从资料中提取的业务规则及来源，供开发时按需查阅 |
+资料目录可自行命名和组织，以下提供单根与多根 workspace 的结构示例。使用时通常只需提供资料文件夹名称；明确要求长期使用后，助手会记住其实际路径，供后续任务按需查阅，原文件保留在原处。
 
 ### 单根 workspace
 
-打开一个业务根目录，其中包含 HMI、RT 等子项目。共用资料可放在业务根的 `docs/` 或 `documentation/`，专属资料放在对应子项目中。以下示例与上方左图对应：
+打开一个业务根目录，HMI、RT 和资料位于其下：
 
 ```text
-Demo/                          ← workspace 的业务根
-├── docs/                      ← 共用工艺、点位表和界面参考
-├── hmi/
-│   └── docs/                  ← HMI 专属资料，可选
-└── realtime/
-    └── docs/                  ← RT 专属资料，可选
+Demo/
+├── hmi/                       界面工程
+├── realtime/                  控制工程
+└── 工艺资料/                   可选，名称自定
+    ├── 工艺说明.docx
+    ├── 点位表.xlsx
+    ├── 电气图纸.pdf
+    ├── 操作手册.pdf
+    └── 界面参考/
+        ├── 首页.png
+        └── 报警页.png
 ```
-
-> 请读取 `Demo/docs/` 中的工艺说明和界面参考，为 `Demo/hmi` 开发操作画面。对应的控制工程是 `Demo/realtime`，其专属控制资料在 `Demo/realtime/docs/`。
 
 ### 多根 workspace
 
-HMI、RT 可以位于不同磁盘路径，各自的专属资料保留在各自工程中。共用资料可作为独立文件夹加入同一 workspace，无需集中搬迁。确保宿主允许访问这些目录。
+HMI、RT 和共用资料可位于不同路径，作为三个文件夹加入同一 workspace：
 
 ```text
-engineering（Workspace）
-├── hmi-project/                ← /projects/hmi-project
-│   └── docs/
-│       └── 界面参考.png
-├── rt-project/                 ← /control/rt-project
-│   └── docs/
+产线工程（Workspace）
+├── hmi-project/               界面工程
+│   └── 界面参考/
+│       └── 首页.png
+├── rt-project/                控制工程
+│   └── 控制资料/
 │       └── 控制流程.md
-└── project-materials/          ← /shared/project-materials
-    └── docs/
-        ├── 工艺说明.pdf
-        └── 点位表.xlsx
+└── line-materials/            共用资料
+    ├── 工艺说明.docx
+    ├── 点位表.xlsx
+    └── 电气图纸.pdf
 ```
 
-> 请为 `hmi-project` 开发操作画面。对应的 RT 是 `rt-project`，共用工艺和点位资料在 `/shared/project-materials/docs/`；界面参考在 `/projects/hmi-project/docs/`，控制流程在 `/control/rt-project/docs/`。
+> 为 `hmi-project` 开发操作画面，对应 RT 为 `rt-project`。这次读取 `line-materials`、hmi-project 的 `界面参考` 和 rt-project 的 `控制资料`，不保存资料入口。
 
-任务中明确目标 HMI、对应 RT 和共用资料的实际路径，避免混用不同工程的资料。多根 workspace 仍只安装一套助手，无需为每个根重复安装，也无需把业务父目录加入 workspace。使用远程 VS Code 或 code-server 时，路径指向远程服务器或容器。
+### 指定资料范围
 
-**助手在下一次相关任务开始时检查资料变化**，按需读取目录及子目录。遇到工程归属不清时先核实，无法解析时说明缺失的工具或建议的导出格式。
+**指定后才查阅，未指定不自动检索。** 通常提供文件夹名称即可，多根 workspace 补充所属工程；同名目录无法区分时，助手再请你补充位置。指定读取即表示本次允许查阅，仍须客户端能够访问该目录。
 
-工程总览链接到项目说明和业务参考。工艺与方案工程师维护设备及参数含义，前端按任务查阅。升级和卸载均保留资料原件与独立资料区。
+- **本次读取**：“这次只查 `工艺资料` 中的张力要求。” 只用于当前任务，不保存入口。
+- **长期使用**：“以后本工程的资料都查 `工艺资料`。” 记住位置，后续相关任务按需查阅。
+- **取消使用**：“以后不用查这个目录了。” 移除入口，保留原件。
+
+告诉助手资料在哪个文件夹，助手会在需要时查阅，原文件保持不变。只有明确要求整理或建档时，才生成说明文档。
 
 &nbsp;
 
@@ -295,4 +297,5 @@ HMI 支持工艺总览、设备详情、调试维护、参数、报警、趋势�
 
 ## TODO
 
-- [ ] 完善工程资料管理：支持只读检索与出处追溯、已有及自定义资料目录复用和跨会话登记，核对访问权限、保留原件，并完成各宿主打包与验证。
+- [x] 指定资料目录后只读检索；长期目录保存、临时读取不登记，支持取消并保留原件。
+- [ ] 在真实宿主和实际 Demo 中验证长期资料目录的跨会话读取。
