@@ -1,6 +1,10 @@
 # Industrial Agent
 
-面向自动化工程师的 AI 开发助手，根据真实工艺完成 HMI、RT 应用开发，以及相关服务集成与综合测试。支持在 WorkBuddy、GitHub Copilot、Codex 和 Claude Code 中使用。
+面向自动化工程师的 AI 开发助手插件，为宿主 AI 提供工业领域的技能、参考资料和工作流程，辅助开展控制应用、HMI 界面及配套服务的开发与验证。
+
+支持 C／ST 实时控制（RT）应用、基于 Web 技术的 HMI，以及 Python 等技术实现的配套服务，沿用项目已有技术栈。
+
+支持在 WorkBuddy、GitHub Copilot、Codex 和 Claude Code 中使用。
 
 [安装](#安装与卸载) · [工程梳理](#可选梳理工程) · [资料](#准备项目资料) · [示例](#开始使用) · [设计](#设计技能) · [参考图](#大屏与-hmi-参考图) · [组件](#hmi-组件参考)
 
@@ -19,10 +23,27 @@
 
 在支持 Agent Plugins 的 VS Code 或 code-server 中，按下图安装。点击图片可查看原图，截图以 User 作用域为例。
 
-| 1. 打开配置入口 | 2. 添加插件 | 3. 选择并使用 |
-| :---: | :---: | :---: |
-| [![从 Agent 菜单打开 Configure Custom Agents](docs/assets/copilot-configure-agents.png)](docs/assets/copilot-configure-agents.png) | [![在 Plugins 中点击加号，输入仓库地址并确认安装](docs/assets/copilot-install-plugin.png)](docs/assets/copilot-install-plugin.png) | [![新建会话并选择 industrial-agent](docs/assets/copilot-select-agent.png)](docs/assets/copilot-select-agent.png) |
-| 展开 **Agent** 菜单，选择 **Configure Custom Agents…**。 | 选择 **Plugins**，点击 **User** 或 **Workspace** 旁的 `+`，输入下方地址。 | 确认插件已启用，新建会话，选择 **industrial-agent** 并描述任务。 |
+<table>
+  <thead>
+    <tr>
+      <th>1. 打开配置入口</th>
+      <th>2. 添加插件</th>
+      <th>3. 选择并使用</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="docs/assets/copilot-configure-agents.png"><img src="docs/assets/copilot-configure-agents.png" height="120" alt="从 Agent 菜单打开 Configure Custom Agents"></a></td>
+      <td><a href="docs/assets/copilot-install-plugin.png"><img src="docs/assets/copilot-install-plugin.png" height="120" alt="在 Plugins 中添加 industrial-agent，含完整安装与更新标注"></a></td>
+      <td><a href="docs/assets/copilot-select-agent.png"><img src="docs/assets/copilot-select-agent.png" height="120" alt="新建会话并选择 industrial-agent"></a></td>
+    </tr>
+    <tr>
+      <td>展开 <strong>Agent</strong> 菜单，选择 <strong>Configure Custom Agents…</strong>。</td>
+      <td>选择 <strong>Plugins</strong>，点击 <strong>User</strong> 或 <strong>Workspace</strong> 旁的 <code>+</code>，输入下方地址。</td>
+      <td>确认插件已启用，新建会话，选择 <strong>industrial-agent</strong> 并描述任务。</td>
+    </tr>
+  </tbody>
+</table>
 
 ```text
 https://github.com/LLLoneMa/industrial-agent
