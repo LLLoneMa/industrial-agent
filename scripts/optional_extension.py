@@ -1,5 +1,6 @@
 """Match a creation request against a trusted local or pinned template provider."""
 import argparse
+from contextlib import redirect_stdout
 import json
 import os
 from pathlib import Path
@@ -8,21 +9,43 @@ import subprocess
 import sys
 
 
-def registered(request, host, workspace, offline):
-    # Keep routine tasks offline. Only the provider decides the industry and module.
-    if (not re.search(r'生成|新建|创建|新增|开发|搭建|制作|做个|做一|帮我做|帮我写|需要一个|想要一个|create|build', request, re.I)
-            or re.search(r'怎么|如何|是否|能否|解释|介绍|[?？]|不要|无需|禁止|不下载|只读|方案|升级|回滚|回退|'
-                         r'样式|颜色|字号|间距|文案|布局|不写代码|不改代码|不修改', request)):
+def template_request(request):
+    # Ignore only standalone device restrictions for matching. Preserve download vetoes.
+    text = re.sub(r'(?:禁止|不要|无需|不允许|不需要|严禁|不)(?:连接|接入|接)(?:真实|现场|实际)?设备'
+                  r'(?=\s*(?:[，,。；;！!]|$))', '', request)
+    if (not re.search(r'生成|新建|创建|新增|开发|搭建|制作|做个|做一|帮我做|帮我写|需要一个|想要一个|create|build', text, re.I)
+            or re.search(r'怎么|如何|是否|能否|解释|介绍|[?？]|不要|无需|禁止|严禁|不允许|不需要|不(?:下载|联网|取包)|'
+                         r'别(?:下载|联网|用)|不用(?:模板|扩展)|不使用(?:模板|扩展)|不从网络|只读|方案|升级|回滚|回退|'
+                         r'样式|颜色|字号|间距|文案|布局|不写代码|不改代码|不修改', text)):
         return None
-    from contextlib import redirect_stdout
-    from initialize import HOST_PATHS, ROOT, RECEIPT, ensure_skills, external_identity
-    from skill_registry import load_registry, tree_digest
+    return text
 
-    item = next((s for s in load_registry(ROOT / 'skills.json') if s['name'] == 'industrial-templates'), None)
+
+def prepare_cli(workspace, offline, prepare):
+    from bootstrap import runtime
+    with redirect_stdout(sys.stderr):
+        python = runtime(workspace.resolve(), readonly=not prepare, offline=offline, host_only=True)
+    if python != sys.executable:
+        command = [python, '-E', '-s', '-B', str(Path(__file__).resolve()), *sys.argv[1:]]
+        raise SystemExit(subprocess.run(command).returncode)
+
+
+def registered(request, host, workspace, offline, prepare_runtime=None):
+    # Check triggers with the stdlib before importing the installer's dependencies.
+    from bootstrap import ROOT
+    from host_instructions import HOST_PATHS
+    registry = json.loads((ROOT / 'skills.json').read_text(encoding='utf-8'))
+    item = next((s for s in registry['skills'] if s['name'] == 'industrial-templates'), None)
     if not item or not any(word in request.casefold() for word in item['triggers']):
         return None
     if host not in HOST_PATHS or not workspace or not workspace.is_absolute() or not workspace.is_dir():
         raise ValueError('请提供已确认的宿主和助手安装工作区绝对路径')
+    if prepare_runtime is not None:  # CLI only. Imported callers keep their own interpreter.
+        prepare_cli(workspace, offline, prepare_runtime)
+    from initialize import RECEIPT, ensure_skills, external_identity
+    from skill_registry import tree_digest
+
+    # ensure_skills validates the full registry before installation or reuse.
     destination = workspace.resolve() / HOST_PATHS[host]
     downloads = destination.parent / '.industrial-agent-cache' / 'downloads'
     if destination == ROOT / 'skills':
@@ -48,14 +71,14 @@ def registered(request, host, workspace, offline):
     return root
 
 
-def discover(request, host, workspace, offline):
+def discover(request, host, workspace, offline, prepare_runtime=None):
     configured = os.environ.get('INDUSTRIAL_AGENT_EXTENSION')
     if configured is not None:
         if configured in ('', 'off'):
             return None
         root = Path(configured)
     elif host and workspace:
-        root = registered(request, host, workspace, offline)
+        root = registered(request, host, workspace, offline, prepare_runtime)
         if root is None:
             return None
     else:
@@ -105,8 +128,12 @@ def invoke(entry, action, args, business_root, offline=False):
     return data
 
 
-def route(request, fetch=False, business_root=None, host=None, workspace=None, offline=False):
-    entry = discover(request, host, workspace, offline)
+def route(request, fetch=False, business_root=None, host=None, workspace=None, offline=False, prepare_runtime=None):
+    if 'INDUSTRIAL_AGENT_EXTENSION' not in os.environ:
+        request = template_request(request)
+        if not request:
+            return {'decision': {'status': 'disabled'}}
+    entry = discover(request, host, workspace, offline, prepare_runtime)
     if entry is None:
         return {'decision': {'status': 'disabled'}}
     reply = invoke(entry, 'match', ['--request', request], business_root, offline)
@@ -137,16 +164,17 @@ def route(request, fetch=False, business_root=None, host=None, workspace=None, o
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('--request', required=True)
     parser.add_argument('--host', help='当前宿主，配合 --workspace 按需发现登记的技能')
     parser.add_argument('--workspace', type=Path, help='助手安装工作区绝对路径')
     parser.add_argument('--offline', action='store_true', help='仅用本地技能或安装缓存')
+    parser.add_argument('--prepare-runtime', action='store_true', help='获准后准备助手专用 Python 环境，不安装其他技能')
     parser.add_argument('--business-root', type=Path)
     parser.add_argument('--fetch', action='store_true', help='仅在授权范围内获取匹配的模板')
     try:
         print(json.dumps(route(**vars(parser.parse_args())), ensure_ascii=False))
     except subprocess.TimeoutExpired:
         sys.exit('扩展调用超时')
-    except (OSError, ValueError, RuntimeError) as error:
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))
