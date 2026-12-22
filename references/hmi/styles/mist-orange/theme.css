@@ -1,0 +1,24 @@
+/* 风格1 · 雾灰暖橙：参考图视觉归纳值，并非原设计精确取色。
+   先加载 ../../index.css，再在根元素设置 data-hmi-style="mist-orange"。
+   可选风格，不改变默认配色；工程已有变量与状态语义优先。 */
+:root[data-hmi-style="mist-orange"] {
+  color-scheme: light;
+  --theme-canvas: #DFE3E5;
+  --theme-panel: #F4F5F5;
+  --theme-surface-soft: #FFFFFF;
+  --theme-primary: #F58A28;
+  --theme-on-primary: #241A12;
+  --theme-series: #286BC1;
+  --theme-text: #171B1D;
+  --theme-text-secondary: #526068;
+  --theme-nav: #F4F5F5;
+  --theme-on-nav: #171B1D;
+  --theme-focus: #925018;
+  --theme-border: #BCC4C8;
+  --theme-running: #16734F;
+  --theme-warning: #925018;
+  --theme-fault: #B62E36;
+  --theme-offline: #59656D;
+  --hmi-radius-panel: 16px;
+  --hmi-radius-control: 10px;
+}

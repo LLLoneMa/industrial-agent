@@ -119,6 +119,18 @@
 | **布局3 · 右侧详情** | **布局4 · 并行对照** |
 | [![布局3 · 右侧详情](L3-inspector.png)](L3-inspector.png) | [![布局4 · 并行对照](L4-parallel.png)](L4-parallel.png) |
 
+## 风格参考
+
+[风格1 · 雾灰暖橙](styles/mist-orange/README.md)：提炼左侧设备主视觉、右侧分析卡片与灰白暖橙搭配，提供排版说明及可选 CSS 样板。适合单机详情与维护诊断，整线总览可只借材质和卡片风格。
+
+[![风格1 · 雾灰暖橙，用户提供的设备与分析卡片参考](styles/mist-orange/source.png)](styles/mist-orange/README.md)
+
+[风格2 · 深色场景与悬浮面板](styles/dark-scene/README.md)：设备或园区主场景搭配克制的信息覆盖；包含参考截图的 AI 编辑版本、来源说明与布局、配色、面板质感提炼。
+
+| 分拣整线 | 园区全景 |
+| :---: | :---: |
+| [![深色分拣整线参考](styles/dark-scene/sorting.png)](styles/dark-scene/README.md) | [![深色园区全景参考](styles/dark-scene/campus.png)](styles/dark-scene/README.md) |
+
 ## 触屏配色
 
 下列三套基础方案用同一画面比较层次，新增配色4–9见[完整配色模板](README.md#配色板)。画布、信息面板和强调色的建议比例为 **6∶3∶1**。日常操作可用配色1，深色侧栏可用配色2，低照度值守可用配色3。[查看色值、用途和样式变量](README.md#配色板)。

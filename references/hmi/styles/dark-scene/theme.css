@@ -1,0 +1,39 @@
+/* 风格2：视觉归纳值，非原设计令牌。先合入通用 index.css。
+   可选主题；实际状态语义与现有工程约定优先。 */
+:root[data-hmi-style="dark-scene"] {
+  color-scheme: dark;
+  --theme-canvas: #101820;
+  --theme-panel: #0B1B2B;
+  --theme-surface-soft: #172C3E;
+  --theme-primary: #FF963F;
+  --theme-on-primary: #211509;
+  --theme-series: #79D4EB;
+  --theme-text: #EEF4F8;
+  --theme-text-secondary: #A8B8C8;
+  --theme-nav: #0B1B2B;
+  --theme-on-nav: #EEF4F8;
+  --theme-focus: #FFBC80;
+  --theme-border: #53697D;
+  --theme-running: #46D7BA;
+  --theme-warning: #F4BC58;
+  --theme-fault: #FF858D;
+  --theme-offline: #A8B8C8;
+  --hmi-radius-panel: 14px;
+  --hmi-radius-control: 10px;
+  /* 遮罩只影响背景，文字与图表保持不透明；按实际场景检查对比度。 */
+  --scene-panel-fill: rgb(11 27 43 / 72%);
+  --scene-panel-blur: 12px;
+}
+:root[data-hmi-style="dark-scene"] .hmi-scene-panel {
+  background: var(--theme-panel);
+  border: 1px solid rgb(168 184 200 / 22%);
+  border-radius: var(--hmi-radius-panel);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  :root[data-hmi-style="dark-scene"] .hmi-scene-panel {
+    background: var(--scene-panel-fill);
+    -webkit-backdrop-filter: blur(var(--scene-panel-blur));
+    backdrop-filter: blur(var(--scene-panel-blur));
+  }
+}

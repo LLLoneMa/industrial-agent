@@ -38,7 +38,7 @@
   --hmi-motion-duration: 160ms;
   --hmi-motion-easing: ease-out;
 
-  /* 配色1 · 雾蓝银白。画布、面板和强调色按 6∶3∶1 分配。 */
+  /* 配色1 · 雾蓝银白。画布、面板和强调色的 6∶3∶1 仅作构图参考。 */
   --theme-canvas: #EFF3F7;
   --theme-panel: #FFFFFF;
   --theme-primary: #285EAB;

@@ -51,7 +51,7 @@ https://github.com/LLLoneMa/industrial-agent
 
 插件包含一个主入口、四个内部角色和 15 个 Skill。User 或 Workspace 作用域均可使用，多根 workspace 只需安装一套。
 
-找不到配置入口时，在命令面板搜索 `Chat: Open Customizations`，并检查 IDE 和 Copilot 是否支持插件。截图中的菜单名称和布局以实际客户端版本为准。
+也可使用 `Ctrl + Shift + P` / `F1` 使用命令 `Chat: Open Customizations`，打开 Chat 配置面板进行安装 **Plugins**。
 
 ### 其他 AI 客户端
 
